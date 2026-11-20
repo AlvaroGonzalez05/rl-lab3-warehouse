@@ -1,0 +1,146 @@
+# Lab 3 · Session 2 · Warehouse operation: lab notebook
+
+Handout: `P3S2_RL_MUIINT_2627.pdf` (4 pp.). Project guide: `P3_project_guide_2627.pdf` (2 pp.). Code: `session2_warehouse/`.
+Tools (Claude's, outside the handout code): `analysis/`. Setup: see `README.md` (`uv sync`). Every number here comes from a script named next to it, run with `uv run python <script>` from `analysis/`.
+
+**How this notebook is split.** §1–2 are facts and measuring tools. They contain no design choices.
+§3 is the design: the reward, the features, the algorithm and the training plan. **The ideas in §3 are Álvaro's.** Claude writes the code
+and asks questions, but doesn't propose the solution. §4 is the experiment log, including failures, as the guide requires.
+
+---
+
+## 0 · What is asked, and what is graded
+
+- **Task.** Train one agent per environment, solved in order 1 → 2 → 3 (mandatory). Env 1: reach and pick up an object in the fewest steps.
+  Env 2 and env 3: deliver an object to the zone in the fewest steps. Env 3 randomises the objects every episode, so the agent must generalise.
+- **Rules (guide §1).**
+  - Feature engineering is required, and *tile coding alone is not enough*. The env image can't be the input (that's deep RL).
+  - **No ensembles.** One set of weights solves each environment (no "reach" net plus a separate "deliver" net).
+  - The same algorithm is allowed in every env. Hyperparameters, training length and reward will likely differ.
+  - Ready-made agents (stable-baselines3) are allowed. **Non-linear approximation is recommended.** Eligibility traces and experience replay
+    "will be viewed favourably". Policy gradient is not required.
+- **Presentation (guide §2).** Last lab session, 15 min per group: **8 min hard limit**, then *individual* questions to each member.
+  Contents: intro (very short) · S1 results (optional) · methodology for S2 · MDP and hyperparameters · training results (metrics, plots)
+  · evaluation results (metrics **and videos**) · conclusions (results, difficulties, improvements).
+  Suggested metrics: mean reward, mean episode length, % successes, % collisions.
+  Slot choice: the S1 arrivals-ranking winner picks first, then the steps-ranking winner.
+- **Notebook (guide §3).** Everything done in the two work sessions: designs, experiments (*including those that didn't work*), results.
+  It's handed in on presentation day and read only if something looks odd.
+
+## 1 · Environment facts (verified 2026-11-20, `analysis/probe_env.py` → `analysis/results/probe_env.txt`)
+
+`env.py` is not to be modified. `env.py` md5 `08bf6c0d…`, `recompensa.py` md5 `d3fb4199…` (as received).
+
+**Geometry and dynamics**
+- The arena, shelves and agent are the same as in S1 (shelves = S1's walls: 0.2 × 5 m at x = 1.9, 4.9, 7.9, y 1–6). Step 0.25 m, radius 0.2 m.
+- The collision test is **inclusive** (`x <= r`, `sx − r <= x`). Example: centre at x = 1.7 touches shelf 1, and `reset(options={"posicion": (1.7, 3)})` raises.
+- Free area for the agent's centre: 82.4 m² of 100.
+- Delivery zone (2.5, 9)–(7.5, 10), but the centre can only be in **x 2.5–7.5, y 9.0–9.8** (4 m², not 5), because the top wall is at 10 − r.
+- Pick reach is 0.8 m from the centre. Each fixed object is pickable from **both sides** of its shelf (0.54 m² per side, 1.07 m² in total),
+  over y ± 0.73. In env 3 objects sit at y 1.5–5.5 on the shelf, at x = sx + 0.05 or sx + 0.15 (two values only).
+  An object at y ≈ 5.5 is also pickable **from above** the shelf end (centre at y ≥ 6.2, distance ≤ 0.8). The same holds from below for y ≈ 1.5.
+- With two objects in range, `_pick` takes the lowest index.
+
+**What one step looks like** (the reward gets `obs, accion, nueva_obs, evento`)
+| situation | event | `nueva_obs[0:2]` | flags `[8, 9, 10]` | ends? |
+|---|---|---|---|---|
+| move into a wall or shelf | `choque` | **unchanged** (stays put) | `[·, 1, 0]` | terminated |
+| move | `movimiento` | new position | — | no |
+| pick in range, empty-handed | `recogida` | same | `[1, 0, 0]` | env 1 yes, env 2/3 no |
+| pick out of range, or already holding | `sin_efecto` | same | — | no |
+| drop, holding, centre in zone | `entrega` | same | `[0, 0, 1]` | terminated |
+| drop, holding, outside zone | `entrega_fallida` | same | `[0, 0, 0]` | terminated |
+| drop, empty-handed | `sin_efecto` | same | — | no |
+| action 5 in env 1 | `ValueError` | | | |
+
+- ⚠ **This differs from S1.** There, on a collision, `nueva_pos` was where the agent *tried* to go. Here `nueva_obs` keeps the old position, and the crash shows up in `evento`/`obs[9]`.
+- ⚠ When the agent picks something up, that object's coordinates in `nueva_obs` **jump** to the agent's position (up to 0.8 m). Anything computed
+  from object coordinates sees that jump.
+- ⚠ `obs[9]` and `obs[10]` are only ever 1 in a terminal observation. The agent never chooses an action from a state where they're 1.
+- ⚠ No-effect actions (`sin_efecto`) don't end the episode. A policy can stand still forever, until truncation at **20 000** steps.
+  `max_steps` is a constructor argument, so you can shorten it for training without touching `env.py`.
+- Reproducibility: `step()` never uses `np_random`. A seed in the first `reset` fixes the whole sequence of starts (and objects in env 3),
+  whatever the policy does. `analysis/common.episodes(env_id, n, seed)` relies on this.
+- Is the observation Markov? Env 1 and env 2 have fixed objects, so (x, y, has_object) is the whole state. Env 3 is Markov too, since the object positions are in `obs[2:8]`.
+  Which object is held is implicit: the one whose coordinates equal the agent's.
+
+**Scale of the problem** (2000 validation episodes, seed 2627, exact BFS optimum on the 0.25 m lattice)
+| env | optimal steps mean · median · p95 · max · min | random policy, 200 episodes |
+|---|---|---|
+| 1 | 12.3 · 11 · 26 · 32 · 1 (3.9% start in range) | 9% pick, 91% crash, 79 steps on average |
+| 2 | 37.3 · 37 · 51 · 59 · 21 | **0 deliveries**, 6% failed drops, 94% crash |
+| 3 | 35.2 · 35 · 50 · 69 · 15 | **0 deliveries**, 10% failed drops, 90% crash |
+
+- Object used by the optimal env-2 path: object 1 38%, object 2 9%, object 3 53%. Which object is best depends on the start.
+- Raw env speed is ≈ 267k steps/s, so time goes to the learner, not to the env.
+
+## 2 · Tools (written by Claude, design-neutral; `analysis/`)
+
+| file | what it does | checked |
+|---|---|---|
+| `common.py` | path to the handout code, `make_env`, reproducible `episodes(env, n, seed)`, `start_episode` (restores the exact objects in env 3) | — |
+| `oracle.py` | `optimal_steps(env, ep)`: BFS over (lattice position, holding), using the env's own `is_collision`, `can_pick` and `in_delivery` | its plans replayed in the real env: 900/900 successes |
+| `evaluate.py` | `evaluate(policy, env, n, seed)`: greedy, 300-step cap. Outcome success / crash / failed_drop / timeout, steps, **extra over the optimum**, return | oracle policy 100%, 0 extra in all 3 envs |
+| `reward_check.py` | replays reference behaviours through *your* reward: optimal, +2 detour, idle, oscillate, crash now or late, pick then drop outside, pick then loop, loop in the zone. Flags any that earn ≥ the optimal path | mechanics tested with constant rewards only |
+| `features.py` | `FeatureWrapper(env, phi, dim)` (a gymnasium wrapper: works with your own agents and with SB3), `raw_scaled` | SB3 DQN runs 2000 steps through it (pipeline smoke test with raw inputs, not a design) |
+| `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
+
+- The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
+  In S1, PBRS geodesic did exactly that, and the methodological question was noted then.
+- Splits: validation `VALIDATION_SEED = 2627` for decisions, test `TEST_SEED = 500001` only for final numbers (same discipline as S1 §10).
+
+## 3 · Design (Álvaro's decisions; Claude only codes and questions them)
+
+Status: one decision so far (below). Each block lists the questions the handout or guide forces, and what a good answer must justify.
+
+**Decision D1 (Álvaro, 2026-11-20): no tile coding, and one approach for all three environments.**
+We know tile coding would most likely work for env 1, but we use the same approach for the whole lab, envs 1–3.
+Consequence: the value function is approximated non-linearly from engineered features (the guide recommends this and says tile coding alone isn't enough for the new envs).
+Why one approach for all three (to write in our own words for the presentation): ⏳
+
+### 3.1 Reward, one per environment (`recompensa.py`: `recompensa_1/2/3`, same signature)
+- Criterion (from `recompensa.py`'s docstring): maximising the return ⇔ succeed, without crashing, in the fewest steps. Check every design with
+  `uv run python reward_check.py --env N --fn recompensa_N`.
+- Questions to answer:
+  - Env 1 is S1's task with a different goal region. What carries over from the S1 reward comparison (course workspace `LAB_LOG.md` § Practice 3: sparse vs step cost vs PBRS) and what doesn't?
+  - Env 2 has two stages and two irreversible endings (a failed drop and a crash). How do they rank against each other, and against a slow success?
+  - A random policy delivers **0/200**. What does that mean for how often a sparse signal is ever seen during early training?
+  - The checker includes "pick, then loop" and "loop inside the zone". What kind of reward would those rows catch?
+  - If you shape: what is the shaping a function *of*, does it stay valid when `has_object` flips, and do you accept using the map?
+  - Env 3: does the env-2 reward still describe the task when the objects move, or does it secretly assume fixed objects?
+
+### 3.2 State representation (features)
+- Questions:
+  - S1 used only (x, y). Which of the 11 components does each env actually need, and which are constant or useless (§1)?
+  - Env 1 and env 2 have fixed objects. Is (x, y, has_object) already enough there? If env 1 is to validate the env-3 method (D1), should env 1 already use env 3's features?
+  - Env 3: with absolute coordinates, what has to be learned separately for every object placement? What representation would make
+    "go to the object" look the same in every episode?
+  - Which object should the agent go for, and does the representation let it compare them?
+  - Input scaling for the network. How does `has_object` enter: as one more input, or by changing what the other inputs mean?
+
+### 3.3 Algorithm and approximator
+- Since D1, the approximator is a neural network. What remains open (trade-offs only, the choice is yours):
+  | option | for | against |
+  |---|---|---|
+  | own DQN (torch MLP, replay, target net) | experience replay is explicitly "viewed favourably"; you know every line for the questions | more code and hyperparameters, slower to get working |
+  | stable-baselines3 DQN (or sb3-contrib QR-DQN) | quick to a working agent, logging built in, already installed | a black box in the individual questions; you still have to explain replay, target network and ε schedule |
+  | own NN-based Sarsa(λ) / Q(λ) (traces, no replay) | eligibility traces are also "viewed favourably" | traces plus non-linear FA is less standard and less stable; few references |
+- Questions: which one can you defend line by line in the individual questions? Does the same algorithm cover env 1 → 3?
+  Does transferring weights from env 1 to env 2 count as one agent (5 vs 6 actions)? (to confirm with the lecturer)
+
+### 3.4 Training and evaluation protocol
+- Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
+- Metrics: success %, crash %, failed-drop %, timeout %, mean steps, extra over optimum (`evaluate.py`), learning curves. Videos (`video.py`).
+- Order 1 → 2 → 3 is mandatory, so log each env's final agent before moving on.
+
+## 4 · Experiment log
+
+| date | env | what | result | kept? |
+|---|---|---|---|---|
+| 2026-11-20 | all | **D1**: no tile coding; same approach in envs 1–3 (Álvaro) | — | ✅ |
+| 2026-11-20 | 1 | pipeline smoke test: SB3 DQN, raw scaled obs, zero reward, 2000 steps | runs end to end (no learning expected) | tooling only |
+
+## 5 · Open questions for the lecturer
+- Presentation date and room split (handout: 1 work session + 1 presentation session).
+- Is map knowledge (e.g. a geodesic distance) acceptable as an engineered feature or a reward shaping term?
+- Does training on env 1 and fine-tuning the same weights on env 2 count as one agent? Env 2 adds the drop action.

@@ -1,0 +1,20 @@
+[project]
+name = "rl-lab3-warehouse"
+version = "0.1.0"
+description = "RL course (Comillas ICAI 2026/27), final project session 2: warehouse pick-and-deliver"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2.0",
+    "gymnasium>=1.0",
+    "matplotlib>=3.9",
+    "torch>=2.5",
+    "stable-baselines3>=2.4",
+    "tensorboard>=2.18",
+    "tqdm>=4.66",
+    "rich>=13",
+    "pandas>=2.2",
+    "ipykernel>=6.29",
+]
+
+[tool.uv]
+package = false
