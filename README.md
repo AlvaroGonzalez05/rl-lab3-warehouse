@@ -26,8 +26,11 @@ VS Code / Jupyter: pick `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`)
 uv run python probe_env.py                              # verified env facts → results/probe_env.txt
 uv run python evaluate.py                               # harness self-test: oracle 100 %, random baseline
 uv run python reward_check.py --env 2 --fn recompensa_2 # does max return ⇔ succeed fast without crashing?
+MPLBACKEND=Agg uv run python feature_probe.py           # reward-free test of the feature sets (~10 min, 10 cores)
+uv run python plot_feature_probe.py                     # → results/feature_probe/probe_outcomes.png
 ```
 - `oracle.py`: exact minimum steps per episode (BFS); `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
+- `feature_sets.py`: candidate representations; `feature_probe.py` scores each by imitating the exact optimal policy (`optimal_maps.py`), no reward needed.
 - `features.py`: `FeatureWrapper(env, phi, dim)` to plug a feature map into any agent (own or SB3). `video.py`: GIF/MP4 for the presentation.
 - Seeds: validation 2627 for decisions, test 500001 only for the final numbers.
 

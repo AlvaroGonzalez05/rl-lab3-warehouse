@@ -83,6 +83,9 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 | `evaluate.py` | `evaluate(policy, env, n, seed)`: greedy, 300-step cap. Outcome success / crash / failed_drop / timeout, steps, **extra over the optimum**, return | oracle policy 100%, 0 extra in all 3 envs |
 | `reward_check.py` | replays reference behaviours through *your* reward: optimal, +2 detour, idle, oscillate, crash now or late, pick then drop outside, pick then loop, loop in the zone. Flags any that earn ≥ the optimal path | mechanics tested with constant rewards only |
 | `features.py` | `FeatureWrapper(env, phi, dim)` (a gymnasium wrapper: works with your own agents and with SB3), `raw_scaled` | SB3 DQN runs 2000 steps through it (pipeline smoke test with raw inputs, not a design) |
+| `optimal_maps.py` | exact cost-to-go and optimal action set for every node of a 0.25 m lattice (Dijkstra over (position, holding)) | equals `oracle.py` on 450/450 episodes (envs 1–3) |
+| `feature_sets.py` | the candidate representations of §3.2 (Álvaro's wall-distance family, plus Claude's labelled counter-proposals) | `rays` vs real env crash step: 0/12 000 mismatches |
+| `feature_probe.py` | reward-free representation test (§3.2): imitate the optimal policy with a fixed MLP, score on unseen states and in real rollouts | — |
 | `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
 
 - The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
@@ -91,7 +94,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 
 ## 3 · Design (Álvaro's decisions; Claude only codes and questions them)
 
-Status: one decision so far (below). Each block lists the questions the handout or guide forces, and what a good answer must justify.
+Status: D1 decided; P1 (features) proposed and probed, not yet decided. Each block lists the questions the handout or guide forces, and what a good answer must justify.
 
 **Decision D1 (Álvaro, 2026-11-20): no tile coding, and one approach for all three environments.**
 We know tile coding would most likely work for env 1, but we use the same approach for the whole lab, envs 1–3.
@@ -118,6 +121,48 @@ Why one approach for all three (to write in our own words for the presentation):
   - Which object should the agent go for, and does the representation let it compare them?
   - Input scaling for the network. How does `has_object` enter: as one more input, or by changing what the other inputs mean?
 
+**Proposal P1 (Álvaro, 2026-11-25): describe the agent by its distances to the walls.** Each state = its distances to the 4 perimeter walls.
+Variants: subsets (any 3, any 2, 1 wall) and expansions (2 walls + the delivery zone). Goal: a representation that replaces tile coding and is the same in all three envs (D1).
+
+*Claude's challenge before testing.* d_L = x, d_R = 10 − x, d_B = y, d_T = 10 − y. So the 4 walls are an **affine transform of (x, y)**: no new information,
+and d_L + d_R = 10 is redundant. Any one vertical + one horizontal wall is (x, y) up to a sign and a shift. A parallel pair or one wall throws away an axis, so it can't be unique.
+The delivery zone is fixed, so (dx, dy) to it is affine in (x, y) again, and in env 1 the goal is the objects, not the zone.
+An MLP's first layer absorbs any affine map (and inputs are standardised), so prediction: every orthogonal set ≈ (x, y), and parallel or single-wall sets fail.
+Counter-proposal for discussion (Claude's, **not adopted**): `rays` = free distance to the nearest obstacle up, down, left and right, **shelves included**.
+That is not affine in (x, y): it's what "relative to the walls" adds once the inner walls (shelves) count.
+
+*How it's tested (`analysis/feature_probe.py`, reward-free and algorithm-free).* For each feature set, a fixed network (MLP 2×128 ReLU, Adam 1e-3, 60 epochs; or linear)
+learns the **exact optimal action set + cost-to-go** (`optimal_maps.py`). It trains on 24 random lattices (env 3: 600 object layouts) and is tested on 6 unseen ones (150 layouts).
+Then its argmax policy runs on 300 validation episodes in the real env. 3 seeds. It's an imitation upper bound: if a representation fails here, a reward or an RL algorithm won't rescue it.
+If it passes, RL may still struggle (it has no labels). Output `analysis/results/feature_probe/` (`probe_summary.txt`, `probe_runs.csv`, `probe_outcomes.png`).
+
+*Results 2026-11-25* (MLP, rollout success % mean ± sd over 3 seeds · test action accuracy):
+| set | env 1 | env 2 | env 3 |
+|---|---|---|---|
+| (x, y) baseline | 80.3 ± 3.5 · 98.4 | 79.3 ± 1.8 · 99.3 | 0.1 · 95.8 |
+| 4 walls | 80.3 ± 3.0 · 98.3 | 81.2 ± 5.3 · 99.3 | 0 |
+| any 3 walls (range of the 4) | 78.9–82.1 | 81.0–83.8 | 0 |
+| 2 orthogonal walls (range of the 4) | 79.6–81.8 | 79.3–85.4 | 0–0.1 |
+| 2 parallel walls (LR / BT) | **0** (100% crash) | 0 | 0 |
+| 1 wall (any) | **0** | 0 | 0 |
+| 2 walls + zone (dx, dy) / distance | 81.2 / 79.6 | 81.4 / 85.3 | 0 |
+| rays only (counter-proposal) | 40.7 (0 crashes, 59% loops) | 19.8 | 0 |
+| 4 walls + rays (counter-proposal) | **94.0 ± 2.3** · 99.6, 0 crashes | **88.6 ± 1.8** · 99.7, 0.4% crashes | 0 |
+| 4 walls + objects raw (env 3 only) | | | 81.3 ± 1.2 · 99.1 |
+| 4 walls + rays + objects raw | | | 83.7 ± 7.4 · 99.5 |
+| raw obs[0:9] | | | 82.6 ± 1.6 · 99.1 |
+| *linear*, every set | 0 | 0 | 0 |
+
+Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 91.7–97.3%. 4 walls + rays reaches 92.3–98.3%, with 0–0.3% crashes vs 1.3–3%.
+
+*What the numbers say (facts; the conclusions for the presentation are the team's):*
+1. The challenge holds: all sets with one vertical and one horizontal wall are **statistically identical to (x, y)** (differences < 1 seed sd). Adding redundant walls or the zone changes nothing.
+2. Parallel pairs and single walls are **not unique**: 0% in every env. Linear readouts fail with every set, so a non-linear approximator is required (consistent with D1).
+3. Rays alone keep the agent from crashing but alias states (same rays in different places), so it loops. Walls + rays was the only set that beat (x, y) at this network size.
+   With a bigger network (x, y) catches up, so the rays mainly make the problem **easier to learn** (and safer), not more informative.
+4. **Env 3: anything that doesn't see the objects is ~0%** (it learns the average layout and loops). Raw object coordinates bring it to ~82%. How the objects enter (raw, relative, nearest...) is the open §3.2 question.
+5. ~99% per-state accuracy still means ~80–95% episode success: errors compound over 12–40 steps, and one wrong action next to a shelf is a crash.
+
 ### 3.3 Algorithm and approximator
 - Since D1, the approximator is a neural network. What remains open (trade-offs only, the choice is yours):
   | option | for | against |
@@ -139,6 +184,8 @@ Why one approach for all three (to write in our own words for the presentation):
 |---|---|---|---|---|
 | 2026-11-20 | all | **D1**: no tile coding; same approach in envs 1–3 (Álvaro) | — | ✅ |
 | 2026-11-20 | 1 | pipeline smoke test: SB3 DQN, raw scaled obs, zero reward, 2000 steps | runs end to end (no learning expected) | tooling only |
+| 2026-11-25 | 1–3 | **P1** feature probe: wall-distance family (4/3/2/1 walls, + zone) vs (x, y), + counter-proposal rays; MLP and linear, 3 seeds (`feature_probe.py`) | orthogonal sets ≡ (x, y) ≈ 80%; parallel/1 wall 0%; walls+rays 94/89%; env 3 needs object info (0% without, ~82% with raw objects); linear 0% | open: team decides |
+| 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
 
 ## 5 · Open questions for the lecturer
 - Presentation date and room split (handout: 1 work session + 1 presentation session).
