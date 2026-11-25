@@ -1,10 +1,9 @@
-"""Candidate state representations (replacing tile coding, decision D1).
+"""Every representation the feature probe tested (experiment record, not the solution).
 
-Design: Álvaro, 2026-11-25. Describe the agent by its distances to the perimeter walls, and try
-subsets (3, 2, 1 walls) and expansions (2 walls + the delivery zone).
-Marked "counter-proposal" = added by Claude to challenge the idea, not adopted.
-
-Every feature map takes the env observation (11 values) and returns a 1-D array.
+The adopted representation and the shared building blocks (rays, can_pick, can_drop, corners, ...)
+live in features.py; this file adds the experiment-only features and the probe's candidate list.
+Names are kept exactly as logged in NOTEBOOK.md so every result stays reproducible.
+Origin of each set: Álvaro's proposals (P1-P3), Claude's labelled counter-proposals, and checks.
 """
 
 from __future__ import annotations
@@ -15,8 +14,8 @@ import numpy as np
 
 import geodesic
 from common import W
+from features import CORNERS, R, can_drop, can_pick, concat, corners, held, objects_raw, rays
 
-R = W.AGENT_RADIUS
 ZONE_C = (W.DELIVERY_AREA[0] + W.DELIVERY_AREA[2] / 2, W.DELIVERY_AREA[1] + W.DELIVERY_AREA[3] / 2)
 WALLS = {
     "L": lambda x, y: x,
@@ -39,45 +38,6 @@ def zone_rel(obs):
 
 def zone_dist(obs):
     return np.array([np.hypot(ZONE_C[0] - obs[0], ZONE_C[1] - obs[1])])
-
-
-def rays(obs):
-    """Counter-proposal: free distance the agent can travel up, down, left and right before
-    touching anything (perimeter or shelf). Not an affine function of (x, y)."""
-    x, y = float(obs[0]), float(obs[1])
-    up, down = (W.HEIGHT - R) - y, y - R
-    left, right = x - R, (W.WIDTH - R) - x
-    for sx, sy, sw, sh in W.SHELVES:
-        x0, x1, y0, y1 = sx - R, sx + sw + R, sy - R, sy + sh + R
-        if x0 <= x <= x1:
-            if y < y0:
-                up = min(up, y0 - y)
-            if y > y1:
-                down = min(down, y - y1)
-        if y0 <= y <= y1:
-            if x < x0:
-                right = min(right, x0 - x)
-            if x > x1:
-                left = min(left, x - x1)
-    return np.array([up, down, left, right])
-
-
-CORNERS = np.array([(sx + dx, sy + dy) for sx, sy, sw, sh in W.SHELVES for dx in (0, sw) for dy in (0, sh)])
-
-
-def can_pick(obs):
-    """1 if PICK would succeed now: holding nothing and an object within reach."""
-    if obs[8]:
-        return np.array([0.0])
-    pos = (float(obs[0]), float(obs[1]))
-    objs = np.asarray(obs[2:8], dtype=float).reshape(3, 2)
-    return np.array([float(any(W.can_pick(pos, tuple(o)) for o in objs))])
-
-
-def can_drop(obs):
-    """1 if DROP would deliver now: holding an object and the centre inside the zone.
-    Extension by analogy with can_pick (Claude, round 2)."""
-    return np.array([float(bool(obs[8]) and W.in_delivery(float(obs[0]), float(obs[1])))])
 
 
 def nearest_corner(obs):
@@ -130,25 +90,6 @@ def margins(obs):
     return np.array([pick, drop])
 
 
-def corners(obs):
-    """Distance from the agent's centre to each of the 12 shelf corners."""
-    return np.hypot(CORNERS[:, 0] - obs[0], CORNERS[:, 1] - obs[1])
-
-
-def held(obs):
-    return np.array([obs[8]])
-
-
-def objects_raw(obs):
-    return np.asarray(obs[2:8], dtype=float)
-
-
-def concat(*parts):
-    def phi(obs):
-        return np.concatenate([p(obs) for p in parts])
-    return phi
-
-
 def candidates(env_id: int) -> dict:
     """name -> (phi, origin). has_object is appended in envs 2-3 (the state needs it)."""
     sets = {"xy (baseline)": (walls("LB"), "baseline")}
@@ -182,6 +123,7 @@ def candidates(env_id: int) -> dict:
         sets["xy + rays + can_pick + can_drop"] = (concat(xy, rays, can_pick, can_drop), "Claude (round 2)")
     if env_id >= 2:
         sets = {k: (concat(p, held), o) for k, (p, o) in sets.items()}
+        sets["xy + rays + can_pick, without has_object"] = (concat(xy, rays, can_pick), "check (D3)")
     sets["unified: xy + rays + can_pick + can_drop + held + objects raw"] = (
         concat(xy, rays, can_pick, can_drop, held, objects_raw), "Álvaro + Claude (round 3)")
     for m in ("euclidean", "manhattan", "chebyshev", "geo4", "geo8"):
