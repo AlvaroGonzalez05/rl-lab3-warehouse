@@ -1,0 +1,8 @@
+,,,,,test_action_acc,test_action_acc,test_ctg_mae,test_ctg_mae,success,success,crash,crash,failed_drop,failed_drop,timeout,timeout,extra,extra
+,,,,,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+env,arch,features,origin,dim,,,,,,,,,,,,,,
+1,mlp,xy + rays + can_pick,Álvaro,7,99.84,0.03,0.45,0.05,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.01
+1,mlp,xy + rays + can_pick + nearest corner,Claude (round 2),9,99.84,0.11,0.45,0.04,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.01
+2,mlp,xy + rays + can_pick,Álvaro,8,99.71,0.14,0.55,0.06,94.6,3.53,0.53,0.3,4.87,3.57,0.0,0.0,0.17,0.06
+2,mlp,xy + rays + can_pick + nearest corner,Claude (round 2),10,99.79,0.14,0.51,0.02,96.67,2.2,0.4,0.15,2.93,2.23,0.0,0.0,0.1,0.05
+2,mlp,xy + rays + can_pick + can_drop,Claude (round 2),9,99.82,0.06,0.53,0.04,99.6,0.15,0.4,0.15,0.0,0.0,0.0,0.0,0.05,0.02

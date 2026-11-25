@@ -126,25 +126,28 @@ def main():
     p.add_argument("--envs", type=int, nargs="+", default=[1, 2, 3])
     p.add_argument("--seeds", type=int, default=3)
     p.add_argument("--arch", nargs="+", default=["mlp", "linear"])
+    p.add_argument("--only", nargs="+", help="exact feature-set names to run (default: all)")
+    p.add_argument("--tag", default="probe", help="prefix of the output files")
     a = p.parse_args()
     for e in a.envs:
         datasets(e)
-    tasks = [(e, n, ar, s) for e in a.envs for n in candidates(e) for ar in a.arch for s in range(a.seeds)]
+    tasks = [(e, n, ar, s) for e in a.envs for n in candidates(e) if not a.only or n in a.only
+             for ar in a.arch for s in range(a.seeds)]
     with get_context("spawn").Pool(max(1, (os.cpu_count() or 2) - 2)) as pool:
         rows = pool.map(run, tasks, chunksize=1)
     df = pd.DataFrame(rows)
-    df.to_csv(OUT / "probe_runs.csv", index=False)
+    df.to_csv(OUT / f"{a.tag}_runs.csv", index=False)
     summ = (df.groupby(["env", "arch", "features", "origin", "dim"], sort=False)
               [["test_action_acc", "test_ctg_mae", "success", "crash", "failed_drop", "timeout", "extra"]]
               .agg(["mean", "std"]).round(2))
-    summ.to_csv(OUT / "probe_summary.csv")
-    with open(OUT / "probe_summary.txt", "w") as f:
+    summ.to_csv(OUT / f"{a.tag}_summary.csv")
+    with open(OUT / f"{a.tag}_summary.txt", "w") as f:
         for (e, ar), g in df.groupby(["env", "arch"], sort=False):
             m = g.groupby("features", sort=False)[["dim", "test_action_acc", "test_ctg_mae", "success", "crash", "timeout", "extra"]].mean()
             sd = g.groupby("features", sort=False)["success"].std()
             m.insert(4, "success_sd", sd)
             f.write(f"\n=== env {e} · {ar} · {a.seeds} seeds ===\n{m.round(2).to_string()}\n")
-    print(open(OUT / "probe_summary.txt").read())
+    print(open(OUT / f"{a.tag}_summary.txt").read())
 
 
 if __name__ == "__main__":
