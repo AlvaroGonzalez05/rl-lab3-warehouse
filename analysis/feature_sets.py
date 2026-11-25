@@ -13,6 +13,7 @@ from itertools import combinations
 
 import numpy as np
 
+import geodesic
 from common import W
 
 R = W.AGENT_RADIUS
@@ -85,6 +86,34 @@ def nearest_corner(obs):
     return d[np.argmin(np.hypot(d[:, 0], d[:, 1]))]
 
 
+ZONE_BOX = (W.DELIVERY_AREA[0], W.DELIVERY_AREA[1], W.DELIVERY_AREA[0] + W.DELIVERY_AREA[2], W.HEIGHT - R)
+NORMS = {"euclidean": lambda dx, dy: np.hypot(dx, dy),
+         "manhattan": lambda dx, dy: abs(dx) + abs(dy),
+         "chebyshev": lambda dx, dy: max(abs(dx), abs(dy))}
+
+
+def distances(metric):
+    """Round 4 (Álvaro): distance from the agent to each object and to the zone under one metric.
+    Point metrics measure to the object's centre and to the nearest point of the zone the centre can
+    reach. Geodesic metrics measure the path around the shelves to the pick disc / the zone."""
+    def phi(obs):
+        x, y = float(obs[0]), float(obs[1])
+        out = []
+        for k in range(3):
+            ox, oy = float(obs[2 + 2 * k]), float(obs[3 + 2 * k])
+            if obs[8] and abs(ox - x) < 1e-4 and abs(oy - y) < 1e-4:
+                out.append(0.0)  # the held object travels with the agent
+            elif metric in NORMS:
+                out.append(NORMS[metric](ox - x, oy - y))
+            else:
+                out.append(geodesic.to_object(x, y, k, ox, oy, int(metric[-1])))
+        x0, y0, x1, y1 = ZONE_BOX
+        dx, dy = max(0.0, x0 - x, x - x1), max(0.0, y0 - y, y - y1)
+        out.append(NORMS[metric](dx, dy) if metric in NORMS else geodesic.to_zone(x, y, int(metric[-1])))
+        return np.array(out)
+    return phi
+
+
 def corners(obs):
     """Distance from the agent's centre to each of the 12 shelf corners."""
     return np.hypot(CORNERS[:, 0] - obs[0], CORNERS[:, 1] - obs[1])
@@ -138,6 +167,11 @@ def candidates(env_id: int) -> dict:
         sets = {k: (concat(p, held), o) for k, (p, o) in sets.items()}
     sets["unified: xy + rays + can_pick + can_drop + held + objects raw"] = (
         concat(xy, rays, can_pick, can_drop, held, objects_raw), "Álvaro + Claude (round 3)")
+    for m in ("euclidean", "manhattan", "chebyshev", "geo4", "geo8"):
+        sets[f"xy + rays + flags + held + dist {m}"] = (
+            concat(xy, rays, can_pick, can_drop, held, distances(m)), "Álvaro (round 4)")
+        sets[f"unified + dist {m}"] = (
+            concat(xy, rays, can_pick, can_drop, held, objects_raw, distances(m)), "Álvaro (round 4)")
     if env_id == 3:
         sets["4 walls + objects raw"] = (concat(walls("LRBT"), held, objects_raw), "probe")
         sets["4 walls + rays + objects raw"] = (concat(walls("LRBT"), rays, held, objects_raw), "probe")

@@ -1,0 +1,60 @@
+
+=== env 1 · mlp · 5 seeds · 0.01 of the training data ===
+                                                                dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                                      
+unified: xy + rays + can_pick + can_drop + held + objects raw  15.0            90.02          1.86    35.80        5.87  50.80    13.40   0.63
+unified + dist euclidean                                       19.0            93.08          1.56    67.93        9.96  26.40     5.67   0.83
+unified + dist manhattan                                       19.0            93.24          1.30    69.00        6.71  26.53     4.47   0.82
+unified + dist chebyshev                                       19.0            92.83          1.60    63.87       14.19  29.07     7.07   0.93
+unified + dist geo4                                            19.0            93.38          1.36    65.80       14.06  31.53     2.67   0.74
+unified + dist geo8                                            19.0            92.97          1.58    56.60       15.73  41.00     2.40   0.93
+
+=== env 1 · mlp · 5 seeds · 0.05 of the training data ===
+                                                                dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                                      
+unified: xy + rays + can_pick + can_drop + held + objects raw  15.0            97.07          1.13    73.60        4.97  25.80     0.60   0.13
+unified + dist euclidean                                       19.0            97.52          0.84    80.60        6.32  17.80     1.60   0.12
+unified + dist manhattan                                       19.0            97.64          0.74    81.87        4.88  16.20     1.93   0.11
+unified + dist chebyshev                                       19.0            97.45          0.91    80.20        6.64  18.80     1.00   0.12
+unified + dist geo4                                            19.0            97.73          0.78    82.13        4.53  15.93     1.93   0.10
+unified + dist geo8                                            19.0            97.76          0.88    79.73        4.58  18.07     2.20   0.10
+
+=== env 2 · mlp · 5 seeds · 0.01 of the training data ===
+                                                                dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                                      
+unified: xy + rays + can_pick + can_drop + held + objects raw  15.0            96.31          1.83    21.33       10.10  63.60    15.07   0.55
+unified + dist euclidean                                       19.0            97.51          1.86    30.27       14.05  54.60    15.13   0.63
+unified + dist manhattan                                       19.0            97.62          1.76    35.93       15.82  47.07    17.00   0.65
+unified + dist chebyshev                                       19.0            97.44          1.89    30.07       11.50  51.07    18.87   0.75
+unified + dist geo4                                            19.0            97.91          1.81    37.00       14.80  61.80     1.20   0.65
+unified + dist geo8                                            19.0            97.81          1.89    33.07       12.81  61.67     5.27   0.80
+
+=== env 2 · mlp · 5 seeds · 0.05 of the training data ===
+                                                                dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                                      
+unified: xy + rays + can_pick + can_drop + held + objects raw  15.0            98.72          0.97    79.60       12.96  19.53     0.87   0.54
+unified + dist euclidean                                       19.0            98.88          0.91    78.20       15.39  21.13     0.67   0.47
+unified + dist manhattan                                       19.0            98.95          0.85    80.20       14.89  19.27     0.53   0.43
+unified + dist chebyshev                                       19.0            98.87          0.97    73.20       13.39  26.07     0.73   0.38
+unified + dist geo4                                            19.0            98.93          0.83    78.00       15.78  20.73     1.27   0.38
+unified + dist geo8                                            19.0            98.90          0.89    75.13       14.78  23.33     1.53   0.37
+
+=== env 3 · mlp · 5 seeds · 0.01 of the training data ===
+                                                                dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                                      
+unified: xy + rays + can_pick + can_drop + held + objects raw  15.0            96.83          1.94    35.00        7.53  44.53    20.47   1.64
+unified + dist euclidean                                       19.0            97.22          1.75    40.00        4.81  39.53    20.47   1.19
+unified + dist manhattan                                       19.0            97.20          1.70    38.47        3.08  41.27    20.27   1.11
+unified + dist chebyshev                                       19.0            97.10          1.81    40.73        4.54  39.33    19.93   1.22
+unified + dist geo4                                            19.0            97.29          1.69    40.47        2.79  40.80    18.73   1.22
+unified + dist geo8                                            19.0            97.23          1.75    40.27        2.92  40.47    19.27   1.25
+
+=== env 3 · mlp · 5 seeds · 0.05 of the training data ===
+                                                                dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                                      
+unified: xy + rays + can_pick + can_drop + held + objects raw  15.0            98.45          1.18    78.07       11.90  15.40     6.53   0.54
+unified + dist euclidean                                       19.0            98.84          1.01    82.73        5.56   9.13     8.13   0.41
+unified + dist manhattan                                       19.0            98.82          0.98    80.13        6.63  10.80     9.07   0.41
+unified + dist chebyshev                                       19.0            98.66          1.07    82.53        6.01  11.40     6.07   0.49
+unified + dist geo4                                            19.0            98.91          0.95    81.67        5.54   8.40     9.93   0.42
+unified + dist geo8                                            19.0            98.84          1.00    80.53        4.95   9.20    10.27   0.40

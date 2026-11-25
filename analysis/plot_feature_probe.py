@@ -64,3 +64,26 @@ fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=4)
 fig.tight_layout(rect=(0, 0.06, 1, 1))
 fig.savefig(OUT / "rounds_progression.png", dpi=150)
 print(OUT / "rounds_progression.png")
+
+
+# Round 5 (2026-11-25): distance metrics in the low-data regime
+f5 = OUT / "round5_lowdata_runs.csv"
+if f5.exists():
+    r = pd.read_csv(f5)
+    r["features"] = r.features.str.replace("unified: xy + rays + can_pick + can_drop + held + objects raw", "unified (15)")
+    r["features"] = r.features.str.replace("unified + dist ", "+ ")
+    order = list(dict.fromkeys(r.features))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
+    for ax, e in zip(axes, (1, 2, 3)):
+        for k, (fr, c) in enumerate(((0.01, "#8C2F1F"), (0.05, "#1F5F8C"))):
+            g = r[(r.env == e) & (r.frac == fr)].groupby("features")["success"]
+            m, s = g.mean().reindex(order), g.std().reindex(order)
+            x = [i + (k - 0.5) * 0.38 for i in range(len(order))]
+            ax.bar(x, m, 0.38, yerr=s, color=c, capsize=2, label=f"{fr:.0%} of the training data")
+        ax.set_xticks(range(len(order)), order, rotation=30, ha="right")
+        ax.set_ylim(0, 100)
+        ax.set_title(f"env {e}: rollout success (%), 5 seeds")
+    axes[0].legend(loc="upper left")
+    fig.tight_layout()
+    fig.savefig(OUT / "round5_lowdata.png", dpi=150)
+    print(OUT / "round5_lowdata.png")

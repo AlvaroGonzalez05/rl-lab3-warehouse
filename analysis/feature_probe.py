@@ -75,9 +75,13 @@ def run(task):
     from feature_sets import candidates
 
     torch.set_num_threads(1)
-    env_id, name, arch, seed = task
+    env_id, name, arch, seed, *rest = task
+    frac, epochs = rest or (1.0, EPOCHS)
     phi, origin = candidates(env_id)[name]
     (otr, mtr, ctr), (ote, mte, cte) = datasets(env_id)
+    if frac < 1.0:  # low-data regime: a random fraction of the training states
+        keep = np.random.default_rng(seed).choice(len(otr), int(frac * len(otr)), replace=False)
+        otr, mtr, ctr = otr[keep], mtr[keep], ctr[keep]
     Ftr = np.array([phi(o) for o in otr], np.float32)
     Fte = np.array([phi(o) for o in ote], np.float32)
     mu, sd = Ftr.mean(0), Ftr.std(0) + 1e-6
@@ -92,7 +96,7 @@ def run(task):
     T = torch.tensor(mtr / mtr.sum(1, keepdims=True), dtype=torch.float32)
     V = torch.tensor(ctr / 30.0, dtype=torch.float32)
     g = torch.Generator().manual_seed(seed)
-    for _ in range(EPOCHS):
+    for _ in range(epochs):
         for idx in torch.randperm(len(X), generator=g).split(BATCH):
             out = net(X[idx])
             loss = (-(T[idx] * torch.log_softmax(out[:, :n_act], 1)).sum(1).mean()
@@ -113,6 +117,7 @@ def run(task):
 
     s = summarize(evaluate(policy, env_id, n=300, seed=VALIDATION_SEED))
     return {"env": env_id, "features": name, "origin": origin, "arch": arch, "seed": seed, "dim": d,
+            "frac": frac, "n_train": len(otr), "epochs": epochs,
             "test_action_acc": acc, "test_ctg_mae": mae, "success": s["success"], "crash": s["crash"],
             "failed_drop": s["failed_drop"], "timeout": s["timeout"], "extra": s["mean_extra"]}
 
@@ -128,25 +133,27 @@ def main():
     p.add_argument("--arch", nargs="+", default=["mlp", "linear"])
     p.add_argument("--only", nargs="+", help="exact feature-set names to run (default: all)")
     p.add_argument("--tag", default="probe", help="prefix of the output files")
+    p.add_argument("--frac", type=float, nargs="+", default=[1.0], help="fractions of the training data")
+    p.add_argument("--epochs", type=int, default=EPOCHS)
     a = p.parse_args()
     for e in a.envs:
         datasets(e)
-    tasks = [(e, n, ar, s) for e in a.envs for n in candidates(e) if not a.only or n in a.only
-             for ar in a.arch for s in range(a.seeds)]
+    tasks = [(e, n, ar, s, fr, a.epochs) for e in a.envs for n in candidates(e) if not a.only or n in a.only
+             for ar in a.arch for s in range(a.seeds) for fr in a.frac]
     with get_context("spawn").Pool(max(1, (os.cpu_count() or 2) - 2)) as pool:
         rows = pool.map(run, tasks, chunksize=1)
     df = pd.DataFrame(rows)
     df.to_csv(OUT / f"{a.tag}_runs.csv", index=False)
-    summ = (df.groupby(["env", "arch", "features", "origin", "dim"], sort=False)
+    summ = (df.groupby(["env", "arch", "frac", "features", "origin", "dim"], sort=False)
               [["test_action_acc", "test_ctg_mae", "success", "crash", "failed_drop", "timeout", "extra"]]
               .agg(["mean", "std"]).round(2))
     summ.to_csv(OUT / f"{a.tag}_summary.csv")
     with open(OUT / f"{a.tag}_summary.txt", "w") as f:
-        for (e, ar), g in df.groupby(["env", "arch"], sort=False):
+        for (e, ar, fr), g in df.groupby(["env", "arch", "frac"], sort=False):
             m = g.groupby("features", sort=False)[["dim", "test_action_acc", "test_ctg_mae", "success", "crash", "timeout", "extra"]].mean()
             sd = g.groupby("features", sort=False)["success"].std()
             m.insert(4, "success_sd", sd)
-            f.write(f"\n=== env {e} · {ar} · {a.seeds} seeds ===\n{m.round(2).to_string()}\n")
+            f.write(f"\n=== env {e} · {ar} · {a.seeds} seeds · {fr:g} of the training data ===\n{m.round(2).to_string()}\n")
     print(open(OUT / f"{a.tag}_summary.txt").read())
 
 

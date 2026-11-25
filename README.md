@@ -31,6 +31,7 @@ uv run python plot_feature_probe.py                     # → results/feature_pr
 ```
 - `oracle.py`: exact minimum steps per episode (BFS); `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
 - `feature_sets.py`: candidate representations; `feature_probe.py` scores each by imitating the exact optimal policy (`optimal_maps.py`), no reward needed.
+- `geodesic.py`: shortest-path distance fields around the shelves (used by the distance features).
 - `features.py`: `FeatureWrapper(env, phi, dim)` to plug a feature map into any agent (own or SB3). `video.py`: GIF/MP4 for the presentation.
 - Seeds: validation 2627 for decisions, test 500001 only for the final numbers.
 

@@ -8,3 +8,4 @@ analysis/results/videos/
 *.mp4
 *.gif
 analysis/results/feature_probe/data_env*.npz
+analysis/results/geodesic/

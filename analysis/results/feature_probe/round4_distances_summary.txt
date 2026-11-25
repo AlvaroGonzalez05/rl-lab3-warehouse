@@ -1,0 +1,42 @@
+
+=== env 1 · mlp · 5 seeds ===
+                                            dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                  
+xy + rays + flags + held + dist euclidean  13.0            99.83          0.42    100.0         0.0    0.0      0.0   0.02
+unified + dist euclidean                   19.0            99.80          0.38    100.0         0.0    0.0      0.0   0.03
+xy + rays + flags + held + dist manhattan  13.0            99.80          0.41    100.0         0.0    0.0      0.0   0.03
+unified + dist manhattan                   19.0            99.80          0.39    100.0         0.0    0.0      0.0   0.03
+xy + rays + flags + held + dist chebyshev  13.0            99.80          0.40    100.0         0.0    0.0      0.0   0.03
+unified + dist chebyshev                   19.0            99.83          0.41    100.0         0.0    0.0      0.0   0.03
+xy + rays + flags + held + dist geo4       13.0            99.81          0.44    100.0         0.0    0.0      0.0   0.03
+unified + dist geo4                        19.0            99.76          0.39    100.0         0.0    0.0      0.0   0.03
+xy + rays + flags + held + dist geo8       13.0            99.82          0.39    100.0         0.0    0.0      0.0   0.02
+unified + dist geo8                        19.0            99.83          0.43    100.0         0.0    0.0      0.0   0.03
+
+=== env 2 · mlp · 5 seeds ===
+                                            dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                  
+xy + rays + flags + held + dist euclidean  13.0            99.82          0.59    99.27        0.37   0.73      0.0   0.04
+unified + dist euclidean                   19.0            99.81          0.51    99.33        0.41   0.67      0.0   0.04
+xy + rays + flags + held + dist manhattan  13.0            99.84          0.51    99.60        0.15   0.40      0.0   0.05
+unified + dist manhattan                   19.0            99.85          0.50    99.33        0.41   0.67      0.0   0.04
+xy + rays + flags + held + dist chebyshev  13.0            99.81          0.54    99.53        0.18   0.47      0.0   0.05
+unified + dist chebyshev                   19.0            99.77          0.55    99.40        0.28   0.60      0.0   0.06
+xy + rays + flags + held + dist geo4       13.0            99.81          0.52    99.27        0.55   0.73      0.0   0.04
+unified + dist geo4                        19.0            99.86          0.53    99.33        0.62   0.67      0.0   0.04
+xy + rays + flags + held + dist geo8       13.0            99.86          0.53    99.27        0.55   0.73      0.0   0.04
+unified + dist geo8                        19.0            99.81          0.54    99.33        0.47   0.67      0.0   0.06
+
+=== env 3 · mlp · 5 seeds ===
+                                            dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                  
+xy + rays + flags + held + dist euclidean  13.0            98.55          0.89    73.40        1.59   0.73    25.87   0.27
+unified + dist euclidean                   19.0            99.76          0.61    98.27        1.09   1.13     0.60   0.12
+xy + rays + flags + held + dist manhattan  13.0            98.58          0.82    74.20        2.24   0.60    25.20   0.21
+unified + dist manhattan                   19.0            99.76          0.56    98.80        0.77   0.53     0.67   0.12
+xy + rays + flags + held + dist chebyshev  13.0            98.03          1.00    73.07        1.85   0.33    26.60   0.45
+unified + dist chebyshev                   19.0            99.74          0.65    98.27        0.72   0.87     0.87   0.12
+xy + rays + flags + held + dist geo4       13.0            98.61          0.77    73.53        2.04   0.60    25.87   0.24
+unified + dist geo4                        19.0            99.78          0.56    98.80        0.38   0.67     0.53   0.10
+xy + rays + flags + held + dist geo8       13.0            98.54          0.91    73.40        2.40   1.33    25.27   0.23
+unified + dist geo8                        19.0            99.75          0.63    98.73        0.72   0.60     0.67   0.12
