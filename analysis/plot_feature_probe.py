@@ -87,3 +87,37 @@ if f5.exists():
     fig.tight_layout()
     fig.savefig(OUT / "round5_lowdata.png", dpi=150)
     print(OUT / "round5_lowdata.png")
+
+
+# Trust check (2026-11-25): none / margins / flags x 4 architectures, fresh seed, failure mechanism
+ft = OUT / "trust_check_runs.csv"
+if ft.exists():
+    t = pd.read_csv(ft)
+    archs = ["small", "mlp", "wide", "deep_tanh"]
+    variants = ["none", "margins", "flags"]
+    mech = {"fresh_success": "#1F5F8C", "fresh_crash": "#8C2F1F", "fresh_drop_outside": "#C9A227",
+            "fresh_stuck_no_effect": "#6B4C9A", "fresh_loop_moving": "#9A9A9A"}
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5), sharey=True)
+    for ax, e in zip(axes, (1, 2, 3)):
+        m = t[t.env == e].groupby(["arch", "variant"])[list(mech)].mean()
+        x = 0
+        ticks, labels = [], []
+        for a in archs:
+            for v in variants:
+                bottom = 0
+                for k, c in mech.items():
+                    val = m.loc[(a, v), k]
+                    ax.bar(x, val, 0.8, bottom=bottom, color=c, label=k.replace("fresh_", "") if (a, v) == ("small", "none") else None)
+                    bottom += val
+                ticks.append(x)
+                labels.append(v)
+                x += 1
+            ax.text(x - 2, -21, a, ha="center", fontsize=9, fontweight="bold")
+            x += 0.6
+        ax.set_xticks(ticks, labels, rotation=90, fontsize=8)
+        ax.set_ylim(0, 100)
+        ax.set_title(f"env {e}: fresh seed 31415, 3 seeds per bar (%)")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=5)
+    fig.tight_layout(rect=(0, 0.11, 1, 1))
+    fig.savefig(OUT / "trust_check.png", dpi=150)
+    print(OUT / "trust_check.png")

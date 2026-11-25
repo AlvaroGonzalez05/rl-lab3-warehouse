@@ -87,6 +87,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 | `feature_sets.py` | the candidate representations of §3.2 (Álvaro's wall-distance family, plus Claude's labelled counter-proposals) | `rays` vs real env crash step: 0/12 000 mismatches |
 | `feature_probe.py` | reward-free representation test (§3.2): imitate the optimal policy with a fixed MLP, score on unseen states and in real rollouts | — |
 | `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs BFS, mean error 0.1 step |
+| `trust_check.py` | flags vs margins vs none across 4 network shapes, validation + fresh seed 31415, failures classified by mechanism | reproduces earlier probe runs bit for bit (`fit` refactor) |
 | `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
 
 - The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
@@ -239,6 +240,34 @@ Seed sd is 3–16 points, so only the env-1 1% gap (unified 36 vs any distance 5
 4. Limit of the probe: imitation with labels. Where geodesic information could matter more is RL (exploration, reward shaping), which this can't measure.
    Using geo4 as a feature or in the reward also means the agent uses a map-derived optimal-cost estimate: see NOTEBOOK §5 (ask the lecturer).
 
+**Trust check (Álvaro's doubt, 2026-11-25): are `can_pick`/`can_drop` real feature engineering, or are we tuning the probe MLP?** (`trust_check.py`, figure `trust_check.png`)
+Four checks that could prove the doubt right:
+1. *How much do the flags give away?* On the probe's test states: **can_pick = 1 ⇔ PICK is optimal (100% both ways), and can_drop = 1 ⇔ DROP is optimal (100% both ways)**, in every env.
+   The action's precondition equals its optimality here, because a pick or drop always moves the task forward and waiting never helps.
+   They cover only 2–4% of states. They say nothing about the moves (the other 96–98% of decisions). In envs 2–3 a move is often *also* optimal when can_pick = 1 (82%), so they don't force the pick either.
+2. *Does the gain depend on the network?* 4 networks: small 2×64 ReLU (60 epochs), the probe's 2×128 ReLU (60), wide 2×256 ReLU (200), deep 3×256 tanh (120). 3 seeds each.
+3. *Does it depend on the episodes we selected on?* Every net is scored on the validation seed and on a **fresh seed (31415) never used for any decision**.
+4. *Is the mechanism what we think?* Every failure is classified: crash, drop outside, stuck repeating a no-effect pick/drop, or looping while moving.
+   Plus a middle ground (Claude): **signed margins**, i.e. (distance to nearest object − 0.8) and signed distance to the zone edge (≤ 0 ⇔ the action works; sign checked 0/70 000 vs the flags).
+
+Fresh-seed success %, mean of 3 seeds (range over the 4 networks):
+| env | none (xy + rays) | margins | flags |
+|---|---|---|---|
+| 1 | 94.1–95.3 | 96.4–97.1 | **99.8–100.0** |
+| 2 | 85.0–94.1 | 87.2–94.6 | **98.0–99.6** |
+| 3 (+ held + raw objects) | 83.1–88.7 | 84.4–90.4 | **97.0–98.8** |
+Validation vs fresh seed: within ~1–4 points for every cell (e.g. env 3 flags/mlp 98.2 → 98.8). There's no sign we over-selected on the validation episodes.
+Failure mechanism without flags (fresh seed): **stuck repeating a no-effect pick/drop 3–7%** (just outside the reach or the zone) and **drops just outside the zone 1–7%**. With flags, **both are 0** in every network. What remains is 0.4–1.6% crashes and ≤ 2.3% loops.
+
+*Verdict (facts):*
+- Not an artefact of one network: the gain is the same in all 4 shapes (ReLU/tanh, 64–256 wide, 2–3 layers, 60–200 epochs) and on unseen starts. Only "wide" narrows it (env 2 none 94.1 vs flags 98.0), the same "more capacity learns the boundary" effect as with the rays.
+- The mechanism is exactly the all-or-nothing boundaries. A deterministic greedy policy that picks a no-effect action never changes state, so it's stuck forever. That's a property of greedy evaluation, and it will hit RL agents too.
+- Margins (same information, one continuous input) help only ~1–3 points: making the *boundary itself* an input is what works, not making it easier to compute.
+- The doubt is right on one point: the flags are the **strongest kind of feature engineering**, because they state the exact condition (and here the optimality) of the two non-move actions.
+  They add no information (a deterministic function of obs + the handout's published 0.8 m and zone rules, like the rays), and they read no env internals. But they remove the hardest part of learning *when* to pick or drop.
+  In RL terms they are **affordance** features ("what can I do here?"; Khetarpal et al., ICML 2020).
+- Still unproven: RL. The real test is an RL ablation **with vs without flags** under the same reward, once the reward exists.
+
 Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 91.7–97.3%. 4 walls + rays reaches 92.3–98.3%, with 0–0.3% crashes vs 1.3–3%.
 
 *What the numbers say (facts; the conclusions for the presentation are the team's):*
@@ -278,6 +307,7 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 | 2026-11-25 | 1–3 | P2 round 3: unified 15-input set for all envs (D1) | 100 / 99.3 / 98.7 | team decides |
 | 2026-11-25 | 1–3 | **P3** round 4 (Álvaro): distances to objects + zone; Euclidean, Manhattan, Chebyshev, geodesic 4/8-conn; replacing or added to unified | added: no change (ceiling); replacing raw objects: env 3 → ~73% (no direction) | no |
 | 2026-11-25 | 1–3 | P3 round 5: same metrics with 1% / 5% of the data | any distance helps at 1% (env 1: 36 → 57–69%); metric differences within noise; geodesic not better than Manhattan | team decides |
+| 2026-11-25 | 1–3 | **trust check** (Álvaro's doubt): none / margins / flags × 4 networks × 3 seeds, validation + fresh seed, failure mechanism | flags 97–100% in all nets and on the fresh seed; flags ⇔ optimal pick/drop (100%); without flags fails stuck on no-ops at the boundaries; margins only +1–3 | flags kept provisionally; RL ablation pending |
 | 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
 
 ## 5 · Open questions for the lecturer
