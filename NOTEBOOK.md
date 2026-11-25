@@ -153,6 +153,14 @@ If it passes, RL may still struggle (it has no labels). Output `analysis/results
 | raw obs[0:9] | | | 82.6 ± 1.6 · 99.1 |
 | *linear*, every set | 0 | 0 | 0 |
 
+Follow-up (Álvaro, 2026-11-25): **(x, y) + rays** instead of 4 walls + rays. Same probe, 3 seeds (`results/feature_probe/probe_xy_rays.csv`), success % per seed:
+| env | (x, y) + rays | 4 walls + rays |
+|---|---|---|
+| 1 | **94.8 ± 3.7** (92.3 / 99.0 / 93.0), 0 crashes | 94.0 ± 2.3 (92.3 / 96.7 / 93.0) |
+| 2 | **88.6 ± 2.0** (88.3 / 86.7 / 90.7), 0.1% crashes | 88.6 ± 1.8 (87.3 / 87.7 / 90.7) |
+| 3 (+ held + objects raw) | 80.9 ± 2.9 | 83.7 ± 7.4 (one seed at 91.7) |
+Identical within seed noise, as expected: the 4 walls are an affine copy of (x, y). So (x, y) + rays gives the same result with 2 fewer inputs.
+
 Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 91.7–97.3%. 4 walls + rays reaches 92.3–98.3%, with 0–0.3% crashes vs 1.3–3%.
 
 *What the numbers say (facts; the conclusions for the presentation are the team's):*
@@ -185,6 +193,7 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 | 2026-11-20 | all | **D1**: no tile coding; same approach in envs 1–3 (Álvaro) | — | ✅ |
 | 2026-11-20 | 1 | pipeline smoke test: SB3 DQN, raw scaled obs, zero reward, 2000 steps | runs end to end (no learning expected) | tooling only |
 | 2026-11-25 | 1–3 | **P1** feature probe: wall-distance family (4/3/2/1 walls, + zone) vs (x, y), + counter-proposal rays; MLP and linear, 3 seeds (`feature_probe.py`) | orthogonal sets ≡ (x, y) ≈ 80%; parallel/1 wall 0%; walls+rays 94/89%; env 3 needs object info (0% without, ~82% with raw objects); linear 0% | open: team decides |
+| 2026-11-25 | 1–3 | (x, y) + rays vs 4 walls + rays (Álvaro's follow-up) | 94.8 / 88.6 / 80.9 vs 94.0 / 88.6 / 83.7: same within noise, 2 fewer inputs | open: team decides |
 | 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
 
 ## 5 · Open questions for the lecturer
