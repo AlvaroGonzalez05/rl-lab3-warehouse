@@ -163,6 +163,44 @@ Identical within seed noise, as expected: the 4 walls are an affine copy of (x, 
 
 **Decision D2 (Álvaro, 2026-11-25, provisional): (x, y) + rays** (+ `has_object` in envs 2–3) is the base representation for now. It may be extended for env 3 (objects); keep exploring.
 
+**Proposal P2 (Álvaro, 2026-11-25): mix (x, y), rays, `can_pick` and distances to the obstacles' corners, "in any capacity", and iterate.**
+Definitions (`feature_sets.py`): `can_pick` = 1 if PICK would succeed now (holding nothing and an object within 0.8 m of the centre).
+`corners` = Euclidean distance to the 12 shelf corners (3 shelves × 4). Checked against the env **from the float32 observation** (the env decides in float64):
+`can_pick` 0 mismatches in 43 671 real pick attempts near objects (envs 1–3), rays 0/80 000.
+Same probe as P1, MLP only, **5 seeds** (seed sd was 2–4 points). Runs are deterministic per seed, so baselines repeat exactly across rounds.
+
+*Round 1 (Álvaro's combinations)*: rollout success % · failure mix (`results/feature_probe/round1_*`)
+| set | env 1 | env 2 | env 3 (+ held + raw objects) |
+|---|---|---|---|
+| xy + rays (D2) | 93.9 · 6.1 loops | 89.5 · 6.0 failed drop, 4.2 loops | 82.4 · 6.8 failed drop, 9.9 loops |
+| xy + can_pick | 89.4 · 10.6 crash | 88.5 · 9.6 crash | |
+| xy + corners | 85.0 | 87.4 | |
+| corners only | 85.3 | 84.9 | |
+| rays + corners | 92.2 | 89.5 | |
+| **xy + rays + can_pick** | **100.0 (all 5 seeds)** | **94.6** · 4.9 failed drop, 0 loops | **92.0** · 6.6 failed drop, 0.4 loops |
+| xy + rays + corners | 90.9 | 89.6 | 83.9 |
+| xy + rays + can_pick + corners | 99.9 | 93.0 | 89.7 |
+- `can_pick` removes the loops: they were the agent hesitating at the edge of the 0.8 m pick reach.
+- The 12 corner distances are just another way to encode position: corners only ≈ (x, y) (85 vs 80–85 %), and adding them to the best set changes nothing (within noise, slightly worse).
+- What's left in envs 2–3 is mostly **failed drops**: the same all-or-nothing boundary, now for the zone.
+
+*Round 2 (Claude's iteration on P2)*: `can_drop` = 1 if DROP would deliver now (holding and centre in the zone). It mirrors Álvaro's `can_pick`, and checks 0/40 000 vs real drops.
+Plus a compact corner variant, `nearest corner` = (dx, dy) to the nearest shelf corner.
+| set | env 1 | env 2 | env 3 (+ held + raw objects) |
+|---|---|---|---|
+| xy + rays + can_pick | 100.0 | 94.6 ± 3.5 | 92.0 ± 4.4 |
+| + nearest corner | 100.0 | 96.7 ± 2.2 (within noise) | |
+| **+ can_drop** | n/a (no drop) | **99.6 ± 0.2**, 0 failed drops | **98.7 ± 0.7**, 0 failed drops |
+
+*Round 3 (D1 check)*: one **unified 15-input representation** for all three envs: (x, y) + rays (4) + can_pick + can_drop + has_object + raw objects (6).
+In envs 1–2, the object inputs are constant and can_drop / has_object partly so. Result: **env 1 100.0 (5/5 seeds), env 2 99.3 ± 0.4, env 3 98.7 ± 0.7**. The extra inputs don't hurt envs 1–2.
+Figure: `results/feature_probe/rounds_progression.png`.
+
+*Caveats to defend in the questions:*
+- This is imitation with perfect labels. It says what the representation *allows*, not what RL will learn without labels.
+- `can_pick` / `can_drop` use the env's own `can_pick` / `in_delivery` and constants on the observation. They encode the exact success condition of the action, which is a lot of task knowledge built in. Legal (no image, no internals), but the team should be ready to justify it.
+- The objects still enter as raw absolute coordinates. Remaining env 3 failures: 0.8% crash, 0.5% loops.
+
 Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 91.7–97.3%. 4 walls + rays reaches 92.3–98.3%, with 0–0.3% crashes vs 1.3–3%.
 
 *What the numbers say (facts; the conclusions for the presentation are the team's):*
@@ -197,6 +235,9 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 | 2026-11-25 | 1–3 | **P1** feature probe: wall-distance family (4/3/2/1 walls, + zone) vs (x, y), + counter-proposal rays; MLP and linear, 3 seeds (`feature_probe.py`) | orthogonal sets ≡ (x, y) ≈ 80%; parallel/1 wall 0%; walls+rays 94/89%; env 3 needs object info (0% without, ~82% with raw objects); linear 0% | open: team decides |
 | 2026-11-25 | 1–3 | (x, y) + rays vs 4 walls + rays (Álvaro's follow-up) | 94.8 / 88.6 / 80.9 vs 94.0 / 88.6 / 83.7: same within noise, 2 fewer inputs | open: team decides |
 | 2026-11-25 | 1–3 | **D2** (Álvaro): adopt (x, y) + rays for now, keep exploring | — | ✅ provisional |
+| 2026-11-25 | 1–3 | **P2** round 1 (Álvaro): xy / rays / can_pick / corners combinations, 5 seeds | xy+rays+can_pick 100 / 94.6 / 92.0; corners no gain | ✅ can_pick |
+| 2026-11-25 | 2–3 | P2 round 2 (Claude's iteration): + can_drop, + nearest corner | can_drop 99.6 / 98.7, failed drops → 0; nearest corner within noise | can_drop: team decides |
+| 2026-11-25 | 1–3 | P2 round 3: unified 15-input set for all envs (D1) | 100 / 99.3 / 98.7 | team decides |
 | 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
 
 ## 5 · Open questions for the lecturer

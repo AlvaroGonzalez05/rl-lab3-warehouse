@@ -1,0 +1,16 @@
+env,features,origin,arch,seed,dim,test_action_acc,test_ctg_mae,success,crash,failed_drop,timeout,extra
+1,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,0,15,99.86167002012073,0.3968237288412404,100.0,0.0,0.0,0.0,0.023333333333333334
+1,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,1,15,99.84909456740442,0.49902529391353306,100.0,0.0,0.0,0.0,0.023333333333333334
+1,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,2,15,99.88682092555332,0.42520196210420586,100.0,0.0,0.0,0.0,0.01
+1,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,3,15,99.79879275653923,0.41894612267943215,100.0,0.0,0.0,0.0,0.023333333333333334
+1,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,4,15,99.88682092555332,0.43689259788549883,100.0,0.0,0.0,0.0,0.006666666666666667
+2,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,0,15,99.74849094567404,0.5940894277242419,99.66666666666667,0.33333333333333337,0.0,0.0,0.056856187290969896
+2,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,1,15,99.83651911468813,0.4645916347956881,99.33333333333333,0.33333333333333337,0.0,0.33333333333333337,0.08053691275167785
+2,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,2,15,99.89939637826963,0.6502101686538212,99.33333333333333,0.6666666666666667,0.0,0.0,0.09731543624161074
+2,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,3,15,99.77364185110665,0.5496784244033684,99.66666666666667,0.33333333333333337,0.0,0.0,0.023411371237458192
+2,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,4,15,99.84909456740442,0.5616050397366346,98.66666666666667,1.3333333333333335,0.0,0.0,0.07094594594594594
+3,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,0,15,99.70666666666666,0.6845506147136291,98.33333333333333,0.6666666666666667,0.0,1.0,0.13559322033898305
+3,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,1,15,99.73777777777778,0.6530532416111932,98.0,1.0,0.0,1.0,0.13945578231292516
+3,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,2,15,99.79555555555557,0.6086941046024673,98.33333333333333,1.3333333333333335,0.0,0.33333333333333337,0.14915254237288136
+3,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,3,15,99.67555555555555,0.6680663280261887,99.66666666666667,0.33333333333333337,0.0,0.0,0.12709030100334448
+3,unified: xy + rays + can_pick + can_drop + held + objects raw,Álvaro + Claude (round 3),mlp,4,15,99.74,0.606414815709326,99.0,0.6666666666666667,0.0,0.33333333333333337,0.16498316498316498

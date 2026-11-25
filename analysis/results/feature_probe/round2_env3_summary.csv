@@ -1,0 +1,5 @@
+,,,,,test_action_acc,test_action_acc,test_ctg_mae,test_ctg_mae,success,success,crash,crash,failed_drop,failed_drop,timeout,timeout,extra,extra
+,,,,,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+env,arch,features,origin,dim,,,,,,,,,,,,,,
+3,mlp,xy + rays + can_pick + objects raw,Álvaro,14,99.61,0.09,0.65,0.06,92.0,4.39,1.0,0.58,6.6,4.26,0.4,0.28,0.25,0.09
+3,mlp,xy + rays + can_pick + can_drop + objects raw,Claude (round 2),15,99.73,0.04,0.64,0.04,98.67,0.67,0.8,0.38,0.0,0.0,0.53,0.45,0.14,0.01

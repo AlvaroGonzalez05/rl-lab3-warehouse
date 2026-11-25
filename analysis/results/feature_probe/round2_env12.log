@@ -1,0 +1,14 @@
+
+=== env 1 · mlp · 5 seeds ===
+                                       dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                             
+xy + rays + can_pick                   7.0            99.84          0.45    100.0         0.0    0.0      0.0   0.02
+xy + rays + can_pick + nearest corner  9.0            99.84          0.45    100.0         0.0    0.0      0.0   0.02
+
+=== env 2 · mlp · 5 seeds ===
+                                        dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                              
+xy + rays + can_pick                    8.0            99.71          0.55    94.60        3.53   0.53      0.0   0.17
+xy + rays + can_pick + nearest corner  10.0            99.79          0.51    96.67        2.20   0.40      0.0   0.10
+xy + rays + can_pick + can_drop         9.0            99.82          0.53    99.60        0.15   0.40      0.0   0.05
+

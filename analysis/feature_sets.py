@@ -61,6 +61,35 @@ def rays(obs):
     return np.array([up, down, left, right])
 
 
+CORNERS = np.array([(sx + dx, sy + dy) for sx, sy, sw, sh in W.SHELVES for dx in (0, sw) for dy in (0, sh)])
+
+
+def can_pick(obs):
+    """1 if PICK would succeed now: holding nothing and an object within reach."""
+    if obs[8]:
+        return np.array([0.0])
+    pos = (float(obs[0]), float(obs[1]))
+    objs = np.asarray(obs[2:8], dtype=float).reshape(3, 2)
+    return np.array([float(any(W.can_pick(pos, tuple(o)) for o in objs))])
+
+
+def can_drop(obs):
+    """1 if DROP would deliver now: holding an object and the centre inside the zone.
+    Extension by analogy with can_pick (Claude, round 2)."""
+    return np.array([float(bool(obs[8]) and W.in_delivery(float(obs[0]), float(obs[1])))])
+
+
+def nearest_corner(obs):
+    """Vector from the agent to the nearest shelf corner (Claude's compact variant of corners, round 2)."""
+    d = CORNERS - np.asarray(obs[:2], dtype=float)
+    return d[np.argmin(np.hypot(d[:, 0], d[:, 1]))]
+
+
+def corners(obs):
+    """Distance from the agent's centre to each of the 12 shelf corners."""
+    return np.hypot(CORNERS[:, 0] - obs[0], CORNERS[:, 1] - obs[1])
+
+
 def held(obs):
     return np.array([obs[8]])
 
@@ -91,11 +120,35 @@ def candidates(env_id: int) -> dict:
     sets["rays (counter-proposal)"] = (rays, "counter-proposal")
     sets["4 walls + rays (counter-proposal)"] = (concat(walls("LRBT"), rays), "counter-proposal")
     sets["xy + rays"] = (concat(walls("LB"), rays), "Álvaro")
+    xy = walls("LB")
+    for name, parts in {
+        "xy + can_pick": (xy, can_pick),
+        "xy + corners": (xy, corners),
+        "corners only": (corners,),
+        "rays + corners": (rays, corners),
+        "xy + rays + can_pick": (xy, rays, can_pick),
+        "xy + rays + corners": (xy, rays, corners),
+        "xy + rays + can_pick + corners": (xy, rays, can_pick, corners),
+    }.items():
+        sets[name] = (concat(*parts), "Álvaro")
+    sets["xy + rays + can_pick + nearest corner"] = (concat(xy, rays, can_pick, nearest_corner), "Claude (round 2)")
+    if env_id >= 2:
+        sets["xy + rays + can_pick + can_drop"] = (concat(xy, rays, can_pick, can_drop), "Claude (round 2)")
     if env_id >= 2:
         sets = {k: (concat(p, held), o) for k, (p, o) in sets.items()}
+    sets["unified: xy + rays + can_pick + can_drop + held + objects raw"] = (
+        concat(xy, rays, can_pick, can_drop, held, objects_raw), "Álvaro + Claude (round 3)")
     if env_id == 3:
         sets["4 walls + objects raw"] = (concat(walls("LRBT"), held, objects_raw), "probe")
         sets["4 walls + rays + objects raw"] = (concat(walls("LRBT"), rays, held, objects_raw), "probe")
         sets["xy + rays + objects raw"] = (concat(walls("LB"), rays, held, objects_raw), "probe")
+        for name, parts in {
+            "xy + rays + objects raw (D2)": (xy, rays),
+            "xy + rays + can_pick + objects raw": (xy, rays, can_pick),
+            "xy + rays + corners + objects raw": (xy, rays, corners),
+            "xy + rays + can_pick + corners + objects raw": (xy, rays, can_pick, corners),
+        }.items():
+            sets[name] = (concat(*parts, held, objects_raw), "Álvaro")
+        sets["xy + rays + can_pick + can_drop + objects raw"] = (concat(xy, rays, can_pick, can_drop, held, objects_raw), "Claude (round 2)")
         sets["raw obs[0:9]"] = (lambda o: np.asarray(o[:9], dtype=float), "baseline")
     return sets
