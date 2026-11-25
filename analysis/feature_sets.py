@@ -90,10 +90,12 @@ def candidates(env_id: int) -> dict:
     sets["2 walls LB + zone distance"] = (concat(walls("LB"), zone_dist), "Álvaro")
     sets["rays (counter-proposal)"] = (rays, "counter-proposal")
     sets["4 walls + rays (counter-proposal)"] = (concat(walls("LRBT"), rays), "counter-proposal")
+    sets["xy + rays"] = (concat(walls("LB"), rays), "Álvaro")
     if env_id >= 2:
         sets = {k: (concat(p, held), o) for k, (p, o) in sets.items()}
     if env_id == 3:
         sets["4 walls + objects raw"] = (concat(walls("LRBT"), held, objects_raw), "probe")
         sets["4 walls + rays + objects raw"] = (concat(walls("LRBT"), rays, held, objects_raw), "probe")
+        sets["xy + rays + objects raw"] = (concat(walls("LB"), rays, held, objects_raw), "probe")
         sets["raw obs[0:9]"] = (lambda o: np.asarray(o[:9], dtype=float), "baseline")
     return sets
