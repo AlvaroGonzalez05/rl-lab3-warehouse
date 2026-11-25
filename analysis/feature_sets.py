@@ -114,6 +114,22 @@ def distances(metric):
     return phi
 
 
+def margins(obs):
+    """Signed distance to the pick reach and to the zone edge (Claude's middle ground between
+    no flag and a binary flag, trust check 2026-11-25). <= 0 means the action would succeed."""
+    x, y = float(obs[0]), float(obs[1])
+    if obs[8]:
+        pick = 10.0
+    else:
+        objs = np.asarray(obs[2:8], dtype=float).reshape(3, 2)
+        pick = float(np.min(np.hypot(objs[:, 0] - x, objs[:, 1] - y))) - (W.PICKUP_DISTANCE + R)
+    x0, y0, w, h = W.DELIVERY_AREA
+    dx, dy = max(x0 - x, x - (x0 + w)), max(y0 - y, y - (y0 + h))
+    inside = -min(-dx, -dy) if dx <= 0 and dy <= 0 else np.hypot(max(dx, 0), max(dy, 0))
+    drop = float(inside) if obs[8] else 10.0
+    return np.array([pick, drop])
+
+
 def corners(obs):
     """Distance from the agent's centre to each of the 12 shelf corners."""
     return np.hypot(CORNERS[:, 0] - obs[0], CORNERS[:, 1] - obs[1])
@@ -160,6 +176,7 @@ def candidates(env_id: int) -> dict:
         "xy + rays + can_pick + corners": (xy, rays, can_pick, corners),
     }.items():
         sets[name] = (concat(*parts), "Álvaro")
+    sets["xy + rays + margins"] = (concat(xy, rays, margins), "Claude (trust check)")
     sets["xy + rays + can_pick + nearest corner"] = (concat(xy, rays, can_pick, nearest_corner), "Claude (round 2)")
     if env_id >= 2:
         sets["xy + rays + can_pick + can_drop"] = (concat(xy, rays, can_pick, can_drop), "Claude (round 2)")
@@ -184,5 +201,6 @@ def candidates(env_id: int) -> dict:
         }.items():
             sets[name] = (concat(*parts, held, objects_raw), "Álvaro")
         sets["xy + rays + can_pick + can_drop + objects raw"] = (concat(xy, rays, can_pick, can_drop, held, objects_raw), "Claude (round 2)")
+        sets["xy + rays + margins + objects raw"] = (concat(xy, rays, margins, held, objects_raw), "Claude (trust check)")
         sets["raw obs[0:9]"] = (lambda o: np.asarray(o[:9], dtype=float), "baseline")
     return sets

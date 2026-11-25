@@ -67,16 +67,23 @@ def datasets(env_id):
     return (d["tr0"], d["tr1"], d["tr2"]), (d["te0"], d["te1"], d["te2"])
 
 
-def run(task):
+ARCHS = {  # name -> (hidden widths, activation)
+    "mlp": ((HIDDEN, HIDDEN), "relu"),
+    "linear": ((), None),
+    "small": ((64, 64), "relu"),
+    "wide": ((256, 256), "relu"),
+    "deep_tanh": ((256, 256, 256), "tanh"),
+}
+
+
+def fit(env_id, name, seed, arch="mlp", frac=1.0, epochs=EPOCHS):
+    """Train the probe network on one feature set. Returns (policy, info)."""
     import torch
     from torch import nn
 
-    from evaluate import evaluate, summarize
     from feature_sets import candidates
 
     torch.set_num_threads(1)
-    env_id, name, arch, seed, *rest = task
-    frac, epochs = rest or (1.0, EPOCHS)
     phi, origin = candidates(env_id)[name]
     (otr, mtr, ctr), (ote, mte, cte) = datasets(env_id)
     if frac < 1.0:  # low-data regime: a random fraction of the training states
@@ -89,8 +96,12 @@ def run(task):
 
     torch.manual_seed(seed)
     d = Ftr.shape[1]
-    net = (nn.Sequential(nn.Linear(d, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, n_act + 1))
-           if arch == "mlp" else nn.Linear(d, n_act + 1))
+    widths, act = ARCHS[arch]
+    layers, w_in = [], d
+    for w in widths:
+        layers += [nn.Linear(w_in, w), nn.ReLU() if act == "relu" else nn.Tanh()]
+        w_in = w
+    net = nn.Sequential(*layers, nn.Linear(w_in, n_act + 1)) if widths else nn.Linear(d, n_act + 1)
     opt = torch.optim.Adam(net.parameters(), lr=LR)
     X = torch.tensor((Ftr - mu) / sd)
     T = torch.tensor(mtr / mtr.sum(1, keepdims=True), dtype=torch.float32)
@@ -107,18 +118,27 @@ def run(task):
 
     with torch.no_grad():
         out = net(torch.tensor((Fte - mu) / sd)).numpy()
-    acc = mte[np.arange(len(mte)), out[:, :n_act].argmax(1)].mean() * 100
-    mae = np.abs(out[:, n_act] * 30 - cte).mean()
 
     def policy(obs):
         with torch.no_grad():
             z = torch.tensor(((phi(obs) - mu) / sd).astype(np.float32))
             return int(net(z)[:n_act].argmax())
 
-    s = summarize(evaluate(policy, env_id, n=300, seed=VALIDATION_SEED))
-    return {"env": env_id, "features": name, "origin": origin, "arch": arch, "seed": seed, "dim": d,
+    info = {"env": env_id, "features": name, "origin": origin, "arch": arch, "seed": seed, "dim": d,
             "frac": frac, "n_train": len(otr), "epochs": epochs,
-            "test_action_acc": acc, "test_ctg_mae": mae, "success": s["success"], "crash": s["crash"],
+            "test_action_acc": mte[np.arange(len(mte)), out[:, :n_act].argmax(1)].mean() * 100,
+            "test_ctg_mae": np.abs(out[:, n_act] * 30 - cte).mean()}
+    return policy, info
+
+
+def run(task, eval_seed=VALIDATION_SEED):
+    from evaluate import evaluate, summarize
+
+    env_id, name, arch, seed, *rest = task
+    frac, epochs = rest or (1.0, EPOCHS)
+    policy, info = fit(env_id, name, seed, arch, frac, epochs)
+    s = summarize(evaluate(policy, env_id, n=300, seed=eval_seed))
+    return {**info, "eval_seed": eval_seed, "success": s["success"], "crash": s["crash"],
             "failed_drop": s["failed_drop"], "timeout": s["timeout"], "extra": s["mean_extra"]}
 
 
