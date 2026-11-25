@@ -19,6 +19,7 @@ VS Code / Jupyter: pick `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`)
 | `session2_warehouse/env.py` | `WarehouseEnv` from the lecturers. **Do not modify.** |
 | `session2_warehouse/recompensa.py` | our reward functions (one per env, same signature) |
 | `analysis/` | measuring tools, run from inside `analysis/` (see below) |
+| `docs/state_representation.md` | current state representation (D3): definition, ray math, evidence, legality concern |
 | `NOTEBOOK.md` | the lab notebook the guide requires: env facts, tools, **design decisions**, experiment log. Everyone logs here. |
 
 ## Tools (`cd analysis`)
@@ -30,9 +31,9 @@ MPLBACKEND=Agg uv run python feature_probe.py           # reward-free test of th
 uv run python plot_feature_probe.py                     # → results/feature_probe/probe_outcomes.png
 ```
 - `oracle.py`: exact minimum steps per episode (BFS); `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
-- `feature_sets.py`: candidate representations; `feature_probe.py` scores each by imitating the exact optimal policy (`optimal_maps.py`), no reward needed.
+- `feature_sets.py`: every representation we tested (experiment record); `feature_probe.py` scores each by imitating the exact optimal policy (`optimal_maps.py`), no reward needed.
 - `geodesic.py`: shortest-path distance fields around the shelves (used by the distance features).
-- `features.py`: `FeatureWrapper(env, phi, dim)` to plug a feature map into any agent (own or SB3). `video.py`: GIF/MP4 for the presentation.
+- `features.py`: **the current state (D3)**. `make_state_env(env_id, recompensa=..., has_object=True)` gives a wrapped env for any agent (own or SB3); `state_features()` returns (phi, names). `video.py`: GIF/MP4 for the presentation.
 - Seeds: validation 2627 for decisions, test 500001 only for the final numbers.
 
 ## Working rules
