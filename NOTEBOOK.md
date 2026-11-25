@@ -86,6 +86,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 | `optimal_maps.py` | exact cost-to-go and optimal action set for every node of a 0.25 m lattice (Dijkstra over (position, holding)) | equals `oracle.py` on 450/450 episodes (envs 1–3) |
 | `feature_sets.py` | the candidate representations of §3.2 (Álvaro's wall-distance family, plus Claude's labelled counter-proposals) | `rays` vs real env crash step: 0/12 000 mismatches |
 | `feature_probe.py` | reward-free representation test (§3.2): imitate the optimal policy with a fixed MLP, score on unseen states and in real rollouts | — |
+| `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs BFS, mean error 0.1 step |
 | `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
 
 - The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
@@ -201,6 +202,43 @@ Figure: `results/feature_probe/rounds_progression.png`.
 - `can_pick` / `can_drop` use the env's own `can_pick` / `in_delivery` and constants on the observation. They encode the exact success condition of the action, which is a lot of task knowledge built in. Legal (no image, no internals), but the team should be ready to justify it.
 - The objects still enter as raw absolute coordinates. Remaining env 3 failures: 0.8% crash, 0.5% loops.
 
+**Proposal P3 (Álvaro, 2026-11-25): distances to the targets, geodesic and Euclidean, "and different distance calculations".**
+Implemented (`feature_sets.distances`, `geodesic.py`): 4 numbers per metric = distance to each object and to the zone (held object → 0).
+- Point metrics to the object's centre and to the nearest reachable point of the zone (x 2.5–7.5, y 9–9.8): **Euclidean, Manhattan (L1), Chebyshev (L∞)**.
+- Geodesic = shortest path for the centre around the shelves to the pick disc or the zone, on a 0.05 m grid, no corner cutting:
+  **geo4** (axis moves only, like the agent) and **geo8** (with diagonals ≈ Euclidean path around shelves). Env 3: one field per allowed object position (2 x × 81 y per shelf).
+- Validated against the BFS optimum of the pick task: geo4 → steps = ⌈geo4/0.25⌉ + 1 is exact in 90% (env 1) / 89% (env-3 layouts), mean error 0.11 / 0.12 steps, corr 0.999.
+  geo8 under-counts by 1.2–1.4 steps (the agent can't move diagonally). geo8 ≤ geo4 and ≥ Euclidean-to-disc: 0 violations in 13 497 checks.
+- Challenge before testing: **geo4 to the nearest pick disc is almost the optimal cost-to-go of env 1** (the S1 "PBRS geodesic" idea as a feature). It hands the agent much of the solution.
+
+*Round 4 (full data, 5 seeds; `round4_distances_*`)*: rollout success %
+| set | env 1 | env 2 | env 3 |
+|---|---|---|---|
+| unified (15), reference | 100.0 | 99.3 | 98.7 |
+| xy + rays + flags + held + **distances instead of raw objects** (13), any metric | 100.0 | 99.3–99.6 | **73.1–74.2** (25–27% loops) |
+| **unified + distances** (19), any metric | 100.0 | 99.3–99.4 | 98.3–98.8 |
+- At full data everything is at the ceiling in envs 1–2. Value-prediction error barely moves (env 1: 0.44 → 0.38–0.44 steps), because the target's floor is ≈ ±0.4 steps:
+  the optimal step count from a continuous (x, y) depends on where the 0.25 m lattice falls.
+- Env 3: a distance has **no direction**. Without the object coordinates, the agent knows how far but not which way, and loops. That holds for every metric, geodesic included.
+
+*Round 5 (low-data regime as a proxy for sample efficiency; 1% / 5% of the training states, same 60 epochs, 5 seeds; `round5_lowdata_*`, figure `round5_lowdata.png`)*: success % at 1% · 5%
+| set | env 1 | env 2 | env 3 |
+|---|---|---|---|
+| unified (15) | 35.8 · 73.6 | 21.3 · 79.6 | 35.0 · 78.1 |
+| + Euclidean | 67.9 · 80.6 | 30.3 · 78.2 | 40.0 · 82.7 |
+| + Manhattan | **69.0** · 81.9 | 35.9 · 80.2 | 38.5 · 80.1 |
+| + Chebyshev | 63.9 · 80.2 | 30.1 · 73.2 | 40.7 · 82.5 |
+| + geo4 | 65.8 · **82.1** | **37.0** · 78.0 | 40.5 · 81.7 |
+| + geo8 | 56.6 · 79.7 | 33.1 · 75.1 | 40.3 · 80.5 |
+Seed sd is 3–16 points, so only the env-1 1% gap (unified 36 vs any distance 57–69) is clearly beyond noise.
+
+*What the numbers say (facts; the conclusions are the team's):*
+1. Distances help only when data is scarce (clearly in env 1, weakly in envs 2–3). With enough data, the network computes them itself from (x, y) + objects.
+2. **The metric hardly matters.** Geodesic gives no clear advantage over Manhattan or Euclidean in this probe, even though geo4 ≈ the exact cost-to-go. The rays + flags already carry the local obstacle information.
+3. Distances can't **replace** the object coordinates in env 3 (no direction → ~73%).
+4. Limit of the probe: imitation with labels. Where geodesic information could matter more is RL (exploration, reward shaping), which this can't measure.
+   Using geo4 as a feature or in the reward also means the agent uses a map-derived optimal-cost estimate: see NOTEBOOK §5 (ask the lecturer).
+
 Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 91.7–97.3%. 4 walls + rays reaches 92.3–98.3%, with 0–0.3% crashes vs 1.3–3%.
 
 *What the numbers say (facts; the conclusions for the presentation are the team's):*
@@ -238,6 +276,8 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 | 2026-11-25 | 1–3 | **P2** round 1 (Álvaro): xy / rays / can_pick / corners combinations, 5 seeds | xy+rays+can_pick 100 / 94.6 / 92.0; corners no gain | ✅ can_pick |
 | 2026-11-25 | 2–3 | P2 round 2 (Claude's iteration): + can_drop, + nearest corner | can_drop 99.6 / 98.7, failed drops → 0; nearest corner within noise | can_drop: team decides |
 | 2026-11-25 | 1–3 | P2 round 3: unified 15-input set for all envs (D1) | 100 / 99.3 / 98.7 | team decides |
+| 2026-11-25 | 1–3 | **P3** round 4 (Álvaro): distances to objects + zone; Euclidean, Manhattan, Chebyshev, geodesic 4/8-conn; replacing or added to unified | added: no change (ceiling); replacing raw objects: env 3 → ~73% (no direction) | no |
+| 2026-11-25 | 1–3 | P3 round 5: same metrics with 1% / 5% of the data | any distance helps at 1% (env 1: 36 → 57–69%); metric differences within noise; geodesic not better than Manhattan | team decides |
 | 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
 
 ## 5 · Open questions for the lecturer
