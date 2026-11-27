@@ -1,0 +1,481 @@
+[env 1] L1 literal (-100 step, -(d-d'), +1000, crash=step), metres             G*=   -185.38  violations: crash at once 36%
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -185.379  -1535.197   1000.000  
+optimal + 2-step detour                            -380.689  -1703.649    781.102    0.0%
+idle (no-effect action) first, then optimal        -385.571  -1619.845    780.852    0.0%
+crash at once                                      -360.702  -1309.480   -100.000   36.0%
+optimal minus last action, then crash             -1230.362  -2458.478   -100.000    0.0%
+oscillate for 1000 steps                          -9999.508  -9999.694  -9999.443    0.0%
+idle for 1000 steps                               -9999.568  -9999.568  -9999.568    0.0%
+
+[env 1] V1a sign fixed, otherwise literal (metres)                             G*=   -180.19  violations: crash at once 36%
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -180.194  -1523.932   1000.000  
+optimal + 2-step detour                            -375.609  -1692.608    781.100    0.0%
+idle (no-effect action) first, then optimal        -379.991  -1608.693    781.348    0.0%
+crash at once                                      -361.513  -1315.604   -100.000   36.0%
+optimal minus last action, then crash             -1225.176  -2447.136   -100.000    0.0%
+oscillate for 1000 steps                          -9999.629  -9999.694  -9999.443    0.0%
+idle for 1000 steps                               -9999.568  -9999.568  -9999.568    0.0%
+
+[env 1] V1b sign fixed + crash -1000                                           G*=   -180.19  violations: crash at once 12%
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -180.194  -1523.932   1000.000  
+optimal + 2-step detour                            -375.609  -1692.608    781.100    0.0%
+idle (no-effect action) first, then optimal        -379.991  -1608.693    781.348    0.0%
+crash at once                                     -1237.776  -2105.373  -1000.000   12.0%
+optimal minus last action, then crash             -2022.652  -3133.244  -1000.000    0.0%
+oscillate for 1000 steps                          -9999.629  -9999.694  -9999.443    0.0%
+idle for 1000 steps                               -9999.568  -9999.568  -9999.568    0.0%
+
+[env 1] V1c sign fixed + crash -3000                                           G*=   -180.19  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -180.194  -1523.932   1000.000  
+optimal + 2-step detour                            -375.609  -1692.608    781.100    0.0%
+idle (no-effect action) first, then optimal        -379.991  -1608.693    781.348    0.0%
+crash at once                                     -3185.027  -3860.415  -3000.000    0.0%
+optimal minus last action, then crash             -3794.820  -4657.930  -3000.000    0.0%
+oscillate for 1000 steps                          -9999.629  -9999.694  -9999.443    0.0%
+idle for 1000 steps                               -9999.568  -9999.568  -9999.568    0.0%
+
+[env 1] V1d ratio 1:10 (step -1, goal +10, crash -10), steps, her shaping      G*=      8.54  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                          8.544      6.791     10.000  
+optimal + 2-step detour                               6.379      4.656      7.811    0.0%
+idle (no-effect action) first, then optimal           7.333      5.723      8.801    0.0%
+crash at once                                       -13.995    -33.271     -9.800    0.0%
+optimal minus last action, then crash                -9.880    -11.326     -8.016    0.0%
+oscillate for 1000 steps                           -100.237   -100.498    -99.493    0.0%
+idle for 1000 steps                                 -99.996    -99.996    -99.996    0.0%
+
+[env 1] V1e step -1, goal +100, crash -100, steps, her shaping (gamma=1 form)  G*=     88.87  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         88.867     76.382    100.000  
+optimal + 2-step detour                              85.104     72.862     96.020    0.0%
+idle (no-effect action) first, then optimal          86.020     74.618     97.010    0.0%
+crash at once                                      -101.622   -112.248    -96.254    0.0%
+optimal minus last action, then crash               -89.628   -100.000    -77.315    0.0%
+oscillate for 1000 steps                           -100.237   -100.498    -99.493    0.0%
+idle for 1000 steps                                 -99.996    -99.996    -99.996    0.0%
+
+[env 1] V1f step -1, goal +100, crash -100, steps, PBRS (gamma form)           G*=     89.71  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         89.711     79.209    100.000  
+optimal + 2-step detour                              86.159     76.144     96.020    0.0%
+idle (no-effect action) first, then optimal          87.050     77.669     97.020    0.0%
+crash at once                                       -88.784   -100.000    -74.400    0.0%
+optimal minus last action, then crash               -88.784   -100.000    -74.400    0.0%
+oscillate for 1000 steps                            -88.780    -99.996    -74.397    0.0%
+idle for 1000 steps                                 -87.805    -98.996    -74.397    0.0%
+
+[env 1] V1g = V1f with k=5                                                     G*=    134.57  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        134.575    100.000    182.009  
+optimal + 2-step detour                             131.023     96.020    178.944    0.0%
+idle (no-effect action) first, then optimal         135.815    101.020    180.469    0.0%
+crash at once                                       -43.920   -100.000     28.000    0.0%
+optimal minus last action, then crash               -43.920   -100.000     28.000    0.0%
+oscillate for 1000 steps                            -43.918    -99.996     27.999    0.0%
+idle for 1000 steps                                 -39.042    -94.996     27.999    0.0%
+
+[env 1] V1i literal sign, step -1, goal +100, crash -100, steps, k=1           G*=     68.12  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         68.123     31.324    100.000  
+optimal + 2-step detour                              64.782     28.701     96.028    0.0%
+idle (no-effect action) first, then optimal          63.697     30.011     95.030    0.0%
+crash at once                                       -98.378   -103.746    -87.752    0.0%
+optimal minus last action, then crash              -110.372   -122.685   -100.000    0.0%
+oscillate for 1000 steps                            -99.754   -100.498    -99.493    0.0%
+idle for 1000 steps                                 -99.996    -99.996    -99.996    0.0%
+
+[env 1] V1j literal sign, no step cost, k=1                                    G*=     78.88  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         78.875     54.320    100.000  
+optimal + 2-step detour                              77.311     53.229     98.018    0.0%
+idle (no-effect action) first, then optimal          76.268     53.777     97.020    0.0%
+crash at once                                       -95.741   -100.000    -75.504    0.0%
+optimal minus last action, then crash               -98.980   -100.000    -98.088    0.0%
+oscillate for 1000 steps                              0.241     -0.502      0.502    0.0%
+idle for 1000 steps                                   0.000      0.000      0.000    0.0%
+
+[env 1] V1h no step cost: goal +100, crash -100, PBRS k=1                      G*=    100.46  violations: none
+env 1, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        100.463     99.099    102.604  
+optimal + 2-step detour                              98.687     97.207    101.072    0.0%
+idle (no-effect action) first, then optimal          99.621     98.148    101.834    0.0%
+crash at once                                       -86.147   -100.000    -71.660    0.0%
+optimal minus last action, then crash               -77.392   -100.000    -50.634    0.0%
+oscillate for 1000 steps                             11.216     -0.000     25.599    0.0%
+idle for 1000 steps                                  12.191      1.000     25.599    0.0%
+
+[env 2] L2 literal, R(goal) with alpha(s)=1 -> -50                             G*=   6521.45  violations: crash at once 18%, optimal minus last action, then crash 100%, pick, then oscillate 1000 steps 100%, in the zone holding, oscillate 1000 steps 100%
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       6521.449 -12436.963  24408.291  
+optimal + 2-step detour                            4395.972 -14192.254  21932.366    0.0%
+idle (no-effect action) first, then optimal        5453.430 -13318.893  23164.208    0.0%
+crash at once                                     -3624.649 -13191.275  -1000.000   18.0%
+optimal minus last action, then crash              8701.944  -9973.729  26687.618  100.0%
+oscillate for 1000 steps                         -100282.101 -100638.217 -99995.683    0.0%
+idle for 1000 steps                              -100276.071 -100635.658 -99995.683    0.0%
+pick, then drop outside the zone                 -12166.331 -25359.982      3.450    0.0%
+pick, then oscillate 1000 steps                   75184.284  49021.885  99328.276  100.0%
+in the zone holding, oscillate 1000 steps         75620.157  49318.599  99913.638  100.0%
+pick, then crash                                 -10035.689 -23155.197   2950.646    0.0%
+
+[env 2] L2' literal, R(goal) with alpha(s')=0 -> +50                           G*=   6590.52  violations: crash at once 18%, optimal minus last action, then crash 100%, pick, then oscillate 1000 steps 100%, in the zone holding, oscillate 1000 steps 100%
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       6590.520 -12375.234  24483.762  
+optimal + 2-step detour                            4463.669 -14131.754  22006.336    0.0%
+idle (no-effect action) first, then optimal        5521.811 -13257.782  23238.925    0.0%
+crash at once                                     -3624.649 -13191.275  -1000.000   18.0%
+optimal minus last action, then crash              8701.944  -9973.729  26687.618  100.0%
+oscillate for 1000 steps                         -100282.101 -100638.217 -99995.683    0.0%
+idle for 1000 steps                              -100276.071 -100635.658 -99995.683    0.0%
+pick, then drop outside the zone                 -12166.331 -25359.982      3.450    0.0%
+pick, then oscillate 1000 steps                   75184.284  49021.885  99328.276  100.0%
+in the zone holding, oscillate 1000 steps         75620.157  49318.599  99913.638  100.0%
+pick, then crash                                 -10035.689 -23155.197   2950.646    0.0%
+
+[env 2] V2-abs absolute penalty, holding branch negative, C=48                 G*=   -852.96  violations: crash at once 98%, pick, then drop outside the zone 68%, pick, then crash 68%
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -852.965  -1636.130   -277.236  
+optimal + 2-step detour                            -956.300  -1752.229   -370.029    0.0%
+idle (no-effect action) first, then optimal        -904.651  -1693.969   -323.464    0.0%
+crash at once                                      -268.470   -928.685   -100.000   98.0%
+optimal minus last action, then crash              -991.107  -1759.588   -428.180    0.0%
+oscillate for 1000 steps                          -6045.460  -7469.929  -4899.788    0.0%
+idle for 1000 steps                               -6021.340  -7459.678  -4899.788    0.0%
+pick, then drop outside the zone                   -791.700  -1652.230   -126.200   68.0%
+pick, then oscillate 1000 steps                   -2744.956  -3415.991  -2137.558    0.0%
+in the zone holding, oscillate 1000 steps         -1001.460  -1759.584   -428.176    0.0%
+pick, then crash                                   -800.792  -1666.136   -152.138   68.0%
+
+[env 2] V2-abs with crash -5000, bad drop -5000                                G*=   -852.96  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -852.965  -1636.130   -277.236  
+optimal + 2-step detour                            -956.300  -1752.229   -370.029    0.0%
+idle (no-effect action) first, then optimal        -904.651  -1693.969   -323.464    0.0%
+crash at once                                     -5039.235  -5233.823  -4997.430    0.0%
+optimal minus last action, then crash             -4303.562  -4694.472  -4052.712    0.0%
+oscillate for 1000 steps                          -6045.460  -7469.929  -4899.788    0.0%
+idle for 1000 steps                               -6021.340  -7459.678  -4899.788    0.0%
+pick, then drop outside the zone                  -5053.402  -5276.761  -4968.581    0.0%
+pick, then oscillate 1000 steps                   -2744.956  -3415.991  -2137.558    0.0%
+in the zone holding, oscillate 1000 steps         -1001.460  -1759.584   -428.176    0.0%
+pick, then crash                                  -5042.778  -5254.423  -4950.130    0.0%
+
+[env 2] V2a PBRS, Phi=-(C+d_obj | d_goal), C=48, Phi(term)=0                   G*=     97.36  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         97.358     88.656    106.144  
+optimal + 2-step detour                              94.609     86.021    103.140    0.0%
+idle (no-effect action) first, then optimal          95.977     87.332    104.634    0.0%
+crash at once                                       -40.784    -52.000    -26.400    0.0%
+optimal minus last action, then crash               -40.784    -52.000    -26.400    0.0%
+oscillate for 1000 steps                            -40.782    -51.998    -26.399    0.0%
+idle for 1000 steps                                 -40.782    -51.998    -26.399    0.0%
+pick, then drop outside the zone                    -40.784    -52.000    -26.400    0.0%
+pick, then oscillate 1000 steps                     -40.781    -51.997    -26.397    0.0%
+in the zone holding, oscillate 1000 steps           -40.780    -51.996    -26.396    0.0%
+pick, then crash                                    -40.784    -52.000    -26.400    0.0%
+
+[env 2] V2b = V2a but Phi(term)=Phi(observed terminal)                         G*=     56.11  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         56.109     48.792     63.248  
+optimal + 2-step detour                              54.181     46.950     61.392    0.0%
+idle (no-effect action) first, then optimal          55.140     47.866     62.316    0.0%
+crash at once                                       -99.345   -103.313    -93.799    0.0%
+optimal minus last action, then crash               -40.784    -52.000    -26.400    0.0%
+oscillate for 1000 steps                            -40.782    -51.998    -26.399    0.0%
+idle for 1000 steps                                 -40.782    -51.998    -26.399    0.0%
+pick, then drop outside the zone                    -82.114    -99.045    -61.951    0.0%
+pick, then oscillate 1000 steps                     -40.781    -51.997    -26.397    0.0%
+in the zone holding, oscillate 1000 steps           -40.780    -51.996    -26.396    0.0%
+pick, then crash                                    -60.194    -77.422    -40.430    0.0%
+
+[env 2] V2c PBRS with d_via (object-specific C)                                G*=     72.75  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         72.746     67.023     77.344  
+optimal + 2-step detour                              69.997     64.591     74.340    0.0%
+idle (no-effect action) first, then optimal          71.365     65.801     75.834    0.0%
+crash at once                                       -65.396    -75.000    -51.400    0.0%
+optimal minus last action, then crash               -65.396    -75.000    -51.400    0.0%
+oscillate for 1000 steps                            -65.393    -74.997    -51.398    0.0%
+idle for 1000 steps                                 -65.393    -74.997    -51.398    0.0%
+pick, then drop outside the zone                    -65.396    -75.000    -51.400    0.0%
+pick, then oscillate 1000 steps                     -65.393    -74.997    -51.397    0.0%
+in the zone holding, oscillate 1000 steps           -65.392    -74.996    -51.396    0.0%
+pick, then crash                                    -65.396    -75.000    -51.400    0.0%
+
+[env 2] V2d = V2a, C=0 (no stage offset)                                       G*=     49.36  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         49.358     40.656     58.144  
+optimal + 2-step detour                              46.609     38.021     55.140    0.0%
+idle (no-effect action) first, then optimal          47.977     39.332     56.634    0.0%
+crash at once                                       -88.784   -100.000    -74.400    0.0%
+optimal minus last action, then crash               -88.784   -100.000    -74.400    0.0%
+oscillate for 1000 steps                            -88.780    -99.996    -74.397    0.0%
+idle for 1000 steps                                 -88.780    -99.996    -74.397    0.0%
+pick, then drop outside the zone                    -88.784   -100.000    -74.400    0.0%
+pick, then oscillate 1000 steps                     -88.781    -99.997    -74.397    0.0%
+in the zone holding, oscillate 1000 steps           -88.780    -99.996    -74.396    0.0%
+pick, then crash                                    -88.784   -100.000    -74.400    0.0%
+
+[env 2] V2e = V2a with her gamma=1 difference                                  G*=     88.45  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         88.447     76.335    100.618  
+optimal + 2-step detour                              84.692     72.816     96.615    0.0%
+idle (no-effect action) first, then optimal          86.563     74.571     98.612    0.0%
+crash at once                                       -42.469    -52.480    -26.400    0.0%
+optimal minus last action, then crash               -49.695    -56.748    -41.652    0.0%
+oscillate for 1000 steps                           -100.237   -100.498    -99.493    0.0%
+idle for 1000 steps                                 -99.996    -99.996    -99.996    0.0%
+pick, then drop outside the zone                    -47.701    -54.853    -40.495    0.0%
+pick, then oscillate 1000 steps                     -67.230    -79.313    -54.901    0.0%
+in the zone holding, oscillate 1000 steps           -49.794    -57.038    -41.648    0.0%
+pick, then crash                                    -47.792    -55.020    -40.641    0.0%
+
+[env 2] V2f = V2a, crash -10, bad drop -10                                     G*=     97.36  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         97.358     88.656    106.144  
+optimal + 2-step detour                              94.609     86.021    103.140    0.0%
+idle (no-effect action) first, then optimal          95.977     87.332    104.634    0.0%
+crash at once                                        46.842     36.727     63.600    0.0%
+optimal minus last action, then crash                20.057     12.596     29.156    0.0%
+oscillate for 1000 steps                            -40.782    -51.998    -26.399    0.0%
+idle for 1000 steps                                 -40.782    -51.998    -26.399    0.0%
+pick, then drop outside the zone                     37.492     29.405     42.211    0.0%
+pick, then oscillate 1000 steps                     -40.781    -51.997    -26.397    0.0%
+in the zone holding, oscillate 1000 steps           -40.780    -51.996    -26.396    0.0%
+pick, then crash                                     37.130     28.631     41.804    0.0%
+
+[env 2] V2g = V2a, k=5                                                         G*=    334.22  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        334.222    286.461    393.965  
+optimal + 2-step detour                             331.473    283.546    391.458    0.0%
+idle (no-effect action) first, then optimal         332.841    284.996    392.705    0.0%
+crash at once                                       196.080    140.000    268.000    0.0%
+optimal minus last action, then crash               196.080    140.000    268.000    0.0%
+oscillate for 1000 steps                            196.072    139.994    267.988    0.0%
+idle for 1000 steps                                 196.072    139.994    267.988    0.0%
+pick, then drop outside the zone                    196.080    140.000    268.000    0.0%
+pick, then oscillate 1000 steps                     196.079    139.998    268.000    0.0%
+in the zone holding, oscillate 1000 steps           196.084    140.004    268.004    0.0%
+pick, then crash                                    196.080    140.000    268.000    0.0%
+
+[env 2] V2h = V2a, step 0 (no step cost)                                       G*=    128.29  violations: none
+env 2, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        128.287    121.230    136.582  
+optimal + 2-step detour                             126.913    119.773    135.329    0.0%
+idle (no-effect action) first, then optimal         127.596    120.498    135.953    0.0%
+crash at once                                       -38.147    -52.000    -23.660    0.0%
+optimal minus last action, then crash                -8.385    -25.970     13.304    0.0%
+oscillate for 1000 steps                             59.213     47.998     73.597    0.0%
+idle for 1000 steps                                  59.213     47.998     73.597    0.0%
+pick, then drop outside the zone                    -27.758    -51.000     -0.770    0.0%
+pick, then oscillate 1000 steps                      59.215     47.999     73.599    0.0%
+in the zone holding, oscillate 1000 steps            59.216     48.000     73.600    0.0%
+pick, then crash                                    -27.355    -50.010     -0.030    0.0%
+
+[env 3] L2 literal, R(goal) with alpha(s)=1 -> -50                             G*=   3355.08  violations: crash at once 22%, optimal minus last action, then crash 100%, pick, then oscillate 1000 steps 100%, in the zone holding, oscillate 1000 steps 100%
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       3355.080 -20766.468  20932.367  
+optimal + 2-step detour                            1292.747 -22356.699  18525.464    0.0%
+idle (no-effect action) first, then optimal        2318.761 -21565.454  19722.893    0.0%
+crash at once                                     -3473.354 -12305.423  -1000.000   22.0%
+optimal minus last action, then crash              5622.257 -18376.395  23767.758  100.0%
+oscillate for 1000 steps                         -100275.435 -100728.090 -99995.683    0.0%
+idle for 1000 steps                              -100272.571 -100740.652 -99995.683    0.0%
+pick, then drop outside the zone                 -12812.378 -30460.203   -995.396    0.0%
+pick, then oscillate 1000 steps                   73967.119  38919.884  97478.371  100.0%
+in the zone holding, oscillate 1000 steps         74340.383  39147.239  97940.184  100.0%
+pick, then crash                                 -10812.141 -28403.827    959.560    0.0%
+
+[env 3] L2' literal, R(goal) with alpha(s')=0 -> +50                           G*=   3426.04  violations: crash at once 22%, optimal minus last action, then crash 100%, pick, then oscillate 1000 steps 100%, in the zone holding, oscillate 1000 steps 100%
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       3426.037 -20706.573  21003.422  
+optimal + 2-step detour                            1362.291 -22297.996  18595.106    0.0%
+idle (no-effect action) first, then optimal        2389.007 -21506.157  19793.238    0.0%
+crash at once                                     -3473.354 -12305.423  -1000.000   22.0%
+optimal minus last action, then crash              5622.257 -18376.395  23767.758  100.0%
+oscillate for 1000 steps                         -100275.435 -100728.090 -99995.683    0.0%
+idle for 1000 steps                              -100272.571 -100740.652 -99995.683    0.0%
+pick, then drop outside the zone                 -12812.378 -30460.203   -995.396    0.0%
+pick, then oscillate 1000 steps                   73967.119  38919.884  97478.371  100.0%
+in the zone holding, oscillate 1000 steps         74340.383  39147.239  97940.184  100.0%
+pick, then crash                                 -10812.141 -28403.827    959.560    0.0%
+
+[env 3] V2-abs absolute penalty, holding branch negative, C=48                 G*=   -829.34  violations: crash at once 92%, pick, then drop outside the zone 44%, pick, then crash 40%
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -829.338  -1931.678   -141.115  
+optimal + 2-step detour                            -932.614  -2044.682   -239.205    0.0%
+idle (no-effect action) first, then optimal        -881.121  -1987.962   -189.904    0.0%
+crash at once                                      -252.637   -854.180   -100.000   92.0%
+optimal minus last action, then crash              -971.251  -2051.470   -308.018    0.0%
+oscillate for 1000 steps                          -6018.797  -7829.411  -4899.788    0.0%
+idle for 1000 steps                               -6007.341  -7879.660  -4899.788    0.0%
+pick, then drop outside the zone                   -821.098  -1991.172   -169.186   44.0%
+pick, then oscillate 1000 steps                   -2473.524  -3629.151  -1582.168    0.0%
+in the zone holding, oscillate 1000 steps          -980.470  -2081.562   -308.013    0.0%
+pick, then crash                                   -826.565  -2001.376   -169.186   40.0%
+
+[env 3] V2-abs with crash -5000, bad drop -5000                                G*=   -829.34  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                       -829.338  -1931.678   -141.115  
+optimal + 2-step detour                            -932.614  -2044.682   -239.205    0.0%
+idle (no-effect action) first, then optimal        -881.121  -1987.962   -189.904    0.0%
+crash at once                                     -5030.775  -5197.466  -4998.010    0.0%
+optimal minus last action, then crash             -4372.779  -4899.185  -4051.378    0.0%
+oscillate for 1000 steps                          -6018.797  -7829.411  -4899.788    0.0%
+idle for 1000 steps                               -6007.341  -7879.660  -4899.788    0.0%
+pick, then drop outside the zone                  -5051.443  -5369.472  -4964.887    0.0%
+pick, then oscillate 1000 steps                   -2473.524  -3629.151  -1582.168    0.0%
+in the zone holding, oscillate 1000 steps          -980.470  -2081.562   -308.013    0.0%
+pick, then crash                                  -5043.098  -5354.133  -4923.621    0.0%
+
+[env 3] V2a PBRS, Phi=-(C+d_obj | d_goal), C=48, Phi(term)=0                   G*=    100.99  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        100.989     87.207    116.103  
+optimal + 2-step detour                              98.165     84.823    112.781    0.0%
+idle (no-effect action) first, then optimal          99.570     86.033    114.434    0.0%
+crash at once                                       -40.924    -52.000    -22.200    0.0%
+optimal minus last action, then crash               -40.924    -52.000    -22.200    0.0%
+oscillate for 1000 steps                            -40.922    -51.998    -22.199    0.0%
+idle for 1000 steps                                 -40.922    -51.998    -22.199    0.0%
+pick, then drop outside the zone                    -40.924    -52.000    -22.200    0.0%
+pick, then oscillate 1000 steps                     -40.921    -51.997    -22.196    0.0%
+in the zone holding, oscillate 1000 steps           -40.920    -51.996    -22.196    0.0%
+pick, then crash                                    -40.924    -52.000    -22.200    0.0%
+
+[env 3] V2b = V2a but Phi(term)=Phi(observed terminal)                         G*=     58.66  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         58.663     48.785     67.704  
+optimal + 2-step detour                              56.682     46.791     65.617    0.0%
+idle (no-effect action) first, then optimal          57.668     47.783     66.655    0.0%
+crash at once                                       -98.871   -103.182    -90.236    0.0%
+optimal minus last action, then crash               -40.924    -52.000    -22.200    0.0%
+oscillate for 1000 steps                            -40.922    -51.998    -22.199    0.0%
+idle for 1000 steps                                 -40.922    -51.998    -22.199    0.0%
+pick, then drop outside the zone                    -81.950    -98.174    -56.651    0.0%
+pick, then oscillate 1000 steps                     -40.921    -51.997    -22.196    0.0%
+in the zone holding, oscillate 1000 steps           -40.920    -51.996    -22.196    0.0%
+pick, then crash                                    -57.309    -78.703    -32.535    0.0%
+
+[env 3] V2c PBRS with d_via (object-specific C)                                G*=     74.18  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         74.185     66.407     81.703  
+optimal + 2-step detour                              71.361     64.071     78.381    0.0%
+idle (no-effect action) first, then optimal          72.766     65.233     80.034    0.0%
+crash at once                                       -67.728    -85.200    -51.000    0.0%
+optimal minus last action, then crash               -67.728    -85.200    -51.000    0.0%
+oscillate for 1000 steps                            -67.725    -85.196    -50.998    0.0%
+idle for 1000 steps                                 -67.725    -85.196    -50.998    0.0%
+pick, then drop outside the zone                    -67.728    -85.200    -51.000    0.0%
+pick, then oscillate 1000 steps                     -67.725    -85.196    -50.997    0.0%
+in the zone holding, oscillate 1000 steps           -67.724    -85.196    -50.996    0.0%
+pick, then crash                                    -67.728    -85.200    -51.000    0.0%
+
+[env 3] V2d = V2a, C=0 (no stage offset)                                       G*=     52.99  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         52.989     39.207     68.103  
+optimal + 2-step detour                              50.165     36.823     64.781    0.0%
+idle (no-effect action) first, then optimal          51.570     38.033     66.434    0.0%
+crash at once                                       -88.924   -100.000    -70.200    0.0%
+optimal minus last action, then crash               -88.924   -100.000    -70.200    0.0%
+oscillate for 1000 steps                            -88.920    -99.996    -70.197    0.0%
+idle for 1000 steps                                 -88.920    -99.996    -70.197    0.0%
+pick, then drop outside the zone                    -88.924   -100.000    -70.200    0.0%
+pick, then oscillate 1000 steps                     -88.921    -99.997    -70.196    0.0%
+in the zone holding, oscillate 1000 steps           -88.920    -99.996    -70.196    0.0%
+pick, then crash                                    -88.924   -100.000    -70.200    0.0%
+
+[env 3] V2e = V2a with her gamma=1 difference                                  G*=     92.28  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                         92.276     72.372    114.023  
+optimal + 2-step detour                              88.448     68.932    109.754    0.0%
+idle (no-effect action) first, then optimal          90.354     70.648    111.882    0.0%
+crash at once                                       -42.450    -52.355    -22.200    0.0%
+optimal minus last action, then crash               -49.637    -57.131    -39.889    0.0%
+oscillate for 1000 steps                           -100.110   -100.498    -99.493    0.0%
+idle for 1000 steps                                 -99.996    -99.996    -99.996    0.0%
+pick, then drop outside the zone                    -48.135    -55.486    -39.217    0.0%
+pick, then oscillate 1000 steps                     -64.656    -81.648    -49.288    0.0%
+in the zone holding, oscillate 1000 steps           -49.724    -57.126    -40.010    0.0%
+pick, then crash                                    -48.190    -55.604    -39.217    0.0%
+
+[env 3] V2f = V2a, crash -10, bad drop -10                                     G*=    100.99  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        100.989     87.207    116.103  
+optimal + 2-step detour                              98.165     84.823    112.781    0.0%
+idle (no-effect action) first, then optimal          99.570     86.033    114.434    0.0%
+crash at once                                        46.838     36.654     67.800    0.0%
+optimal minus last action, then crash                21.553     10.650     32.801    0.0%
+oscillate for 1000 steps                            -40.922    -51.998    -22.199    0.0%
+idle for 1000 steps                                 -40.922    -51.998    -22.199    0.0%
+pick, then drop outside the zone                     36.776     28.265     43.048    0.0%
+pick, then oscillate 1000 steps                     -40.921    -51.997    -22.196    0.0%
+in the zone holding, oscillate 1000 steps           -40.920    -51.996    -22.196    0.0%
+pick, then crash                                     36.523     27.506     43.048    0.0%
+
+[env 3] V2g = V2a, k=5                                                         G*=    337.29  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        337.293    285.111    413.705  
+optimal + 2-step detour                             334.469    282.283    411.223    0.0%
+idle (no-effect action) first, then optimal         335.874    283.690    412.458    0.0%
+crash at once                                       195.380    140.000    289.000    0.0%
+optimal minus last action, then crash               195.380    140.000    289.000    0.0%
+oscillate for 1000 steps                            195.372    139.994    288.988    0.0%
+idle for 1000 steps                                 195.372    139.994    288.988    0.0%
+pick, then drop outside the zone                    195.380    140.000    289.000    0.0%
+pick, then oscillate 1000 steps                     195.380    139.999    289.001    0.0%
+in the zone holding, oscillate 1000 steps           195.384    140.004    289.004    0.0%
+pick, then crash                                    195.380    140.000    289.000    0.0%
+
+[env 3] V2h = V2a, step 0 (no step cost)                                       G*=    130.03  violations: none
+env 3, gamma 0.99, 50 episodes (seed 7)
+behaviour                                            mean G      min G      max G  >= optimal
+optimal path                                        130.032    119.655    140.153  
+optimal + 2-step detour                             128.620    118.241    138.912    0.0%
+idle (no-effect action) first, then optimal         129.323    118.945    139.529    0.0%
+crash at once                                       -38.437    -52.000    -22.200    0.0%
+optimal minus last action, then crash               -10.343    -31.773     16.688    0.0%
+oscillate for 1000 steps                             59.073     47.998     77.797    0.0%
+idle for 1000 steps                                  59.073     47.998     77.797    0.0%
+pick, then drop outside the zone                    -27.258    -49.610      5.655    0.0%
+pick, then oscillate 1000 steps                      59.075     47.999     77.799    0.0%
+in the zone holding, oscillate 1000 steps            59.076     48.000     77.800    0.0%
+pick, then crash                                    -26.976    -49.610      6.345    0.0%
+
