@@ -114,6 +114,28 @@ Why one approach for all three (to write in our own words for the presentation):
   - If you shape: what is the shaping a function *of*, does it stay valid when `has_object` flips, and do you accept using the map?
   - Env 3: does the env-2 reward still describe the task when the objects move, or does it secretly assume fixed objects?
 
+**Proposal P4 (Esperanza, 2026-11-26): reward from the geodesic distance to the nearest object's pick disc (0.8 m), alpha = has_object.**
+- Env 1: R = −100 − (1−α)(d_obj(s) − d_obj(s')), R(goal) = 1000. Env 2/3: R = −1000(1−α) − (1−α) d_obj + α(1000 − d_goal), R(goal) = −50 + 100(1−α). Magnitudes indicative.
+- Implemented literally and as variants that keep its terms (`analysis/reward_variants.py`, run `run_reward_variants.py`, 200 val. episodes, γ = 0.99, log `results/reward_variants.txt`).
+
+| variant | env 1 | env 2 | env 3 |
+|---|---|---|---|
+| literal (crash/failed drop not priced) | crash at once ≥ optimal in 34% | pick-then-loop 100%, loop in zone 100%, crash before delivering 100% | same as env 2 |
+| env 1, sign fixed, crash −1000 / −3000 | 12% / none | | |
+| env 2 absolute penalty, holding branch negative | | crash at once 97%, drop outside 66% | 93% / 52% |
+| same with crash, failed drop −5000 | | none | none |
+| **PBRS form**: Φ = −k[(1−α)(C + d_obj) + α d_goal], C = 48 steps, Φ(terminal) = 0, step −1, goal +100, crash/failed drop −100 | none (α ≡ 0) | none | none |
+| PBRS, C = 0 · Φ(terminal) = Φ(observed) · γ = 1 difference · object-specific C (d_via) · k = 5 · no step cost | none in every case | | |
+
+- Findings: (1) env-1 sign rewards moving away; (2) 0.25 m of shaping vs −100 per step is ~0.25% of the signal; (3) with a big step cost and no crash penalty, crashing is optimal; (4) env-2 holding branch is positive (+~1000/step) → never deliver; (5) any absolute per-step penalty makes ending early (crash, failed drop) attractive; (6) the difference (PBRS) form of the same terms passes every check and the stage offset C becomes a pick bonus ≈ C − d_goal.
+- Nearest object (geodesic) ≠ object of the optimal path in 14.0% (env 2) / 14.5% (env 3) of starts.
+- The checker only tests paths built on the optimal one: it can't judge how good the guidance is. That needs RL.
+- **RL test (2026-11-27)**: SB3 DQN (chosen by Claude to test rewards; algorithm still open in §3.3), unified 15 features, [128,128], lr 5e-4, 150k steps (env 1) / 250k (env 2), final greedy policy on 500 val. episodes (`train_reward.py`, `sweep.sh`, `summarize_reward_rl.py` → `results/reward_rl/summary.txt`).
+  - Env 1: literal 0% success / 100% crash. PBRS k=1 unscaled 94.8 ± 4.3% (crash 4.9%). **Scaling the whole reward ×0.1 matters**: DQN's Huber loss clips TD errors at ±1, so with ±100 rewards crash −100 and −200 gave bit-identical training. ×0.1: k=0 83.8 ± 15.4% (+3.9 extra steps), k=1 95.7 ± 1.9%, **k=3 97.9 ± 2.9%** (0% crash, +0.3 steps), no step cost 79.9 ± 16.1%, γ=1 difference 91.5 ± 8.1%. ×0.01: 50–60%.
+  - Env 2 (incomplete, sweep stopped): C=48, k=1, ×0.1: 87.9 ± 0.9% (2 seeds, 0% crash, curve still rising). k=0: 0% (1 seed). Other variants and env 3 not trained.
+  - 3 seeds, untuned DQN: differences of 2–3 points (k=3 vs k=1) are not conclusive. Scale/k conclusions are DQN-specific.
+- **In `recompensa.py`**: R = 0.1·[base + 0.99·Φ(s') − Φ(s)], Φ(terminal)=0; env 1 Φ = −3·d_obj; env 2/3 Φ = −[(1−α)(48 + d_obj) + α·d_goal]; base −1 step, +100 pick (env 1)/delivery, −100 crash / failed drop. `reward_check` passes in envs 1–3. Env 3 computes exact object fields per episode (cached).
+
 ### 3.2 State representation (features)
 - Questions:
   - S1 used only (x, y). Which of the 11 components does each env actually need, and which are constant or useless (§1)?
@@ -309,8 +331,11 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 | 2026-11-25 | 1–3 | P3 round 5: same metrics with 1% / 5% of the data | any distance helps at 1% (env 1: 36 → 57–69%); metric differences within noise; geodesic not better than Manhattan | team decides |
 | 2026-11-25 | 1–3 | **trust check** (Álvaro's doubt): none / margins / flags × 4 networks × 3 seeds, validation + fresh seed, failure mechanism | flags 97–100% in all nets and on the fresh seed; flags ⇔ optimal pick/drop (100%); without flags fails stuck on no-ops at the boundaries; margins only +1–3 | flags kept provisionally; RL ablation pending |
 | 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
+| 2026-11-26 | 1–3 | **P4** reward (Esperanza): literal + variants through `reward_check` (`run_reward_variants.py`) | literal fails (suicide in env 1, never delivers in env 2/3); PBRS form of the same terms: no violations in envs 1–3 | team decides |
+| 2026-11-27 | 1–2 | **P4** RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | P4 in `recompensa.py` |
 
 ## 5 · Open questions for the lecturer
 - Presentation date and room split (handout: 1 work session + 1 presentation session).
 - Is map knowledge (e.g. a geodesic distance) acceptable as an engineered feature or a reward shaping term?
 - Does training on env 1 and fine-tuning the same weights on env 2 count as one agent? Env 2 adds the drop action.
+

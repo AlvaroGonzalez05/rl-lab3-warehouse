@@ -9,3 +9,6 @@ analysis/results/videos/
 *.gif
 analysis/results/feature_probe/data_env*.npz
 analysis/results/geodesic/
+analysis/results/reward_rl/*.zip
+analysis/results/reward_rl/logs/
+
