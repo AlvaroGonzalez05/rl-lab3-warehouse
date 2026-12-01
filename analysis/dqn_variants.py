@@ -10,6 +10,7 @@ with w- the target network. Here:
 
     y = R + gamma * q̂(S', argmax_a' q̂(S', a', w), w-)
 
+* Dueling head: q̂(s, a) = v(s) + A(s, a) - mean_a A(s, a), with v and A sharing the hidden layers.
 """
 
 from __future__ import annotations
@@ -17,6 +18,9 @@ from __future__ import annotations
 import numpy as np
 import torch as th
 from stable_baselines3 import DQN
+from stable_baselines3.common.torch_layers import create_mlp
+from stable_baselines3.dqn.policies import DQNPolicy, QNetwork
+from torch import nn
 from torch.nn import functional as F
 
 class VariantDQN(DQN):
@@ -49,5 +53,30 @@ class VariantDQN(DQN):
         self._n_updates += gradient_steps
         self.logger.record("train/n_updates", self._n_updates, exclude="tensorboard")
         self.logger.record("train/loss", np.mean(losses))
+
+
+class DuelingHead(nn.Module):
+    def __init__(self, n_in, n_actions, net_arch, activation_fn):
+        super().__init__()
+        self.trunk = nn.Sequential(*create_mlp(n_in, -1, net_arch, activation_fn))
+        self.v = nn.Linear(net_arch[-1], 1)
+        self.a = nn.Linear(net_arch[-1], n_actions)
+
+    def forward(self, x):
+        h = self.trunk(x)
+        a = self.a(h)
+        return self.v(h) + a - a.mean(dim=1, keepdim=True)
+
+
+class DuelingQNetwork(QNetwork):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.q_net = DuelingHead(self.features_dim, int(self.action_space.n), self.net_arch, self.activation_fn)
+
+
+class DuelingPolicy(DQNPolicy):
+    def make_q_net(self):
+        net_args = self._update_features_extractor(self.net_args, features_extractor=None)
+        return DuelingQNetwork(**net_args).to(self.device)
 
 

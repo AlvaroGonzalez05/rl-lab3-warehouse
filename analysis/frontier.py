@@ -48,6 +48,9 @@ LINEAGE = {
         E(id="1.x1", run="env1_final_d4_double", date="2026-12-01", who="Álvaro", status="tested",
           change="Double DQN",
           why="Expected to cut the overestimation that comes from a max over near-tied values. In env 1 the gain is within seed noise, and the last network is less steady (96.9)."),
+        E(id="1.x2", run="env1_final_d4_dueling", date="2026-12-01", who="Claude", status="tested",
+          change="Dueling head",
+          why="Within noise (99.5), and the last network drops to 94.5."),
     ],
     2: [
         E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -65,6 +68,9 @@ LINEAGE = {
         E(id="2.x1", run="env2_final_d4_double", date="2026-12-01", who="Álvaro", status="rejected",
           change="Double DQN",
           why="Overestimation isn't the bottleneck: Q(s0) is only 0.1 to 0.5 above the return the greedy policy gets. Worse in env 2 (93.9)."),
+        E(id="2.x2", run="env2_final_d4_dueling", date="2026-12-01", who="Claude", status="rejected",
+          change="Dueling head",
+          why="Expected to help with near-tied actions. Worse in env 2 (91.9)."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -82,6 +88,9 @@ LINEAGE = {
         E(id="3.x1", run="env3_final_d4_double", date="2026-12-01", who="Álvaro", status="rejected",
           change="Double DQN",
           why="No gain (83.7). The Q(s0) error here is about which action wins, not a uniform upward bias."),
+        E(id="3.x2", run="env3_final_d4_dueling", date="2026-12-01", who="Claude", status="rejected",
+          change="Dueling head",
+          why="No gain (82.8). Only the curve is steadier (swing 8.9)."),
     ],
 }
 

@@ -7,7 +7,7 @@
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
 Selecting on other episodes keeps the final number unbiased. The last network is scored too ("final_last" in the json).
-DQN extensions (dqn_variants.py): --double.
+DQN extensions (dqn_variants.py): --double, --dueling.
 Writes results/reward_rl/env{E}_{cfg}{_tag}_s{seed}.json (+ .zip model).
 """
 
@@ -29,7 +29,7 @@ from stable_baselines3.common.callbacks import BaseCallback  # noqa: E402
 import feature_sets as F  # noqa: E402
 from common import RESULTS, VALIDATION_SEED, make_env  # noqa: E402
 from evaluate import evaluate, summarize  # noqa: E402
-from dqn_variants import VariantDQN  # noqa: E402
+from dqn_variants import DuelingPolicy, VariantDQN  # noqa: E402
 from features import FeatureWrapper, scaled, state_features, team_state  # noqa: E402
 from reward_configs import CONFIGS  # noqa: E402
 
@@ -106,6 +106,7 @@ def main():
     p.add_argument("--tag", default="", help="suffix for the output files, e.g. 'stable'")
     p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop", "d4"))
     p.add_argument("--double", action="store_true", help="Double DQN target")
+    p.add_argument("--dueling", action="store_true", help="dueling head v + A - mean A")
     a = p.parse_args()
 
     global phi
@@ -113,7 +114,7 @@ def main():
     rew = CONFIGS[a.env][a.cfg]
     env = FeatureWrapper(make_env(a.env, recompensa=rew, max_steps=a.max_steps), phi, dim)
     env.reset(seed=1000 + a.seed)
-    model = VariantDQN("MlpPolicy", env, double=a.double,
+    model = VariantDQN(DuelingPolicy if a.dueling else "MlpPolicy", env, double=a.double,
                        learning_rate=a.lr,
                        buffer_size=a.buffer, learning_starts=2_000, batch_size=a.batch, gamma=0.99, train_freq=a.train_freq,
                        gradient_steps=1, target_update_interval=a.target_update, exploration_fraction=a.expl_frac,

@@ -4,6 +4,11 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Dueling head
+
+The stuck agents were near-ties between actions, and a dueling head only has to learn the differences between actions on top of a shared V(s).
+It didn't help: 99.5 / 91.9 / 82.8. Env 3's curve is steadier, and that's all. Not kept.
+
 ## Double DQN
 
 Álvaro asked for Double DQN first. The online network picks the next action and the target network scores it, which should remove the upward bias of the max over near-tied values.

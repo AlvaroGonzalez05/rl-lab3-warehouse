@@ -1,0 +1,11 @@
+# dueling head
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/04_dueling.txt
+1 0 dueling --dueling
+1 1 dueling --dueling
+1 2 dueling --dueling
+2 0 dueling --dueling
+2 1 dueling --dueling
+2 2 dueling --dueling
+3 0 dueling --dueling
+3 1 dueling --dueling
+3 2 dueling --dueling
