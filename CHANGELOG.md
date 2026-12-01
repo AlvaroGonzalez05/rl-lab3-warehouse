@@ -2,7 +2,12 @@
 
 One entry per commit, newest first. Each entry says what changed, why, and what the numbers said. The full reasoning is in
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
-All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test entry.
+All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
+
+## Documentation synced with the final agents
+
+README lists the training and final-agent tools, NOTEBOOK §3.4 gives the final hyperparameters and protocol, and §5 marks the masking and transfer questions as moot.
+`docs/improvement_plan.md` and `docs/frontier.md` point to D5. No code or numbers changed.
 
 ## Final agents without masking (D5)
 
