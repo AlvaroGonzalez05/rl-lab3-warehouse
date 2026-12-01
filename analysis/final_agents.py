@@ -22,6 +22,7 @@ import train_reward as T
 from video import record
 
 AGENTS = Path(__file__).resolve().parents[1] / "agents"
+FPS = 4  # slow enough to follow on a slide
 RUNS = {1: "env1_final_d4_n3_s1", 2: "env2_final_d4_lrdecay_s1", 3: "env3_final_d4_long_lrdecay_s0"}  # no masking; picked in test_eval.py nomask
 
 
@@ -54,7 +55,7 @@ def video(n=3):
     for e in RUNS:
         pol = load(e)
         for k, ep in enumerate(episodes(e, n, TEST_SEED)):
-            path, last = record(pol, e, ep, RESULTS / "videos" / f"agent_env{e}_test{k}.mp4")
+            path, last = record(pol, e, ep, RESULTS / "videos" / f"agent_env{e}_test{k}.mp4", fps=FPS)
             print(f"{path.name}: {last}")
 
 

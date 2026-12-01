@@ -522,7 +522,7 @@ No test episode ends in a crash or a failed drop. The few failures are timeouts.
 
 Superseded by D5 (§3.3.5): the agents in `agents/` are now the no-mask ones. The masked agents below were the first proposal. The three proposed agents are saved in `agents/` (`env{1,2,3}.zip` with the training config in `env{1,2,3}.json`), so they no longer depend on the run files.
 `final_agents.py check` loads the saved copies and gives the same test numbers (100.0 / 99.8 / 99.2). `final_agents.py video 3` records the first 3 test episodes of each env
-to `results/videos/agent_env{E}_test{K}.mp4` (10 fps, tracked in git); all 9 are successes.
+to `results/videos/agent_env{E}_test{K}.mp4` (4 fps, tracked in git); all 9 are successes.
 
 #### 3.3.4 Fixed learning rate instead of the decay (2026-12-01; Álvaro asked)
 Question: is the decay what helps, or would a smaller fixed step do the same? Same final configs, with `--lr` fixed instead of `--lr_end` (`jobs/15_fixed_lr.txt`, 3 seeds).
