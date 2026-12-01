@@ -2,7 +2,8 @@
 
     uv run python final_agents.py save          → agents/env{1,2,3}.zip + .json (weights and training config)
     uv run python final_agents.py check         → test success of the saved copies (must match results/test/test_seed_nomask.txt)
-    uv run python final_agents.py video [N]     → results/videos/agent_env{E}_test{K}.mp4, the first N test episodes
+    uv run python final_agents.py video [N]     → results/videos/agent_env{E}_test{K}.mp4, the first N test episodes,
+                                                  and agent_env{E}.mp4 with those episodes one after another
 
     from final_agents import load
     policy = load(3)                            # obs -> action, greedy
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -57,6 +59,16 @@ def video(n=3):
         for k, ep in enumerate(episodes(e, n, TEST_SEED)):
             path, last = record(pol, e, ep, RESULTS / "videos" / f"agent_env{e}_test{k}.mp4", fps=FPS)
             print(f"{path.name}: {last}")
+        stitch([RESULTS / "videos" / f"agent_env{e}_test{k}.mp4" for k in range(n)], RESULTS / "videos" / f"agent_env{e}.mp4")
+
+
+def stitch(parts, out):
+    """Joins MP4s with the same size and codec into one, without re-encoding (ffmpeg concat)."""
+    lst = out.with_suffix(".txt")
+    lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out)], check=True)
+    lst.unlink()
+    print(f"{out.name}: {len(parts)} episodes")
 
 
 if __name__ == "__main__":
