@@ -91,6 +91,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 | `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
 | `timeout_diagnosis.py` | classifies every greedy failure of saved DQN models: stuck on a no-op PICK/DROP, 2-cell loop, longer loop, holding or not, Q gap at stuck states | — |
 | `test_eval.py` | the frontier runs of each env on the test seed (500001, 500 episodes per network); names one network per env, picked on validation only | — |
+| `presentation.py` | the presentation's numbers and figure: test-seed metrics of the final agents (success, crash, length, return) and the training curves of their configs | — |
 | `final_agents.py` | saves the proposed agents to `agents/`, loads them (`load(env_id)` → greedy policy), checks them on the test seed, records MP4s | saved copies reproduce the test numbers exactly |
 
 - The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.

@@ -4,6 +4,11 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## Presentation script
+
+`docs/presentation_script.md` follows the guide's 8-minute structure: 9 slides with what goes on screen, the spoken text (about 1000 words), timing, and answers for the individual questions, each with its source.
+`analysis/presentation.py` adds what the guide asks for and we didn't have: mean episode length and mean return of the final agents on the test seed (13.2 / 38.0 / 37.9 steps), and the training curves of the three final configs.
+
 ## Documentation synced with the final agents
 
 README lists the training and final-agent tools, NOTEBOOK §3.4 gives the final hyperparameters and protocol, and §5 marks the masking and transfer questions as moot.

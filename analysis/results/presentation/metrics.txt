@@ -1,0 +1,5 @@
+final agents (agents/), test seed 500001, 500 greedy episodes, 300-step cap, reward = recompensa.py (×0.1 scale)
+env | success | crash | failed drop | timeout | length (all) | length (success) | optimum | extra | mean return
+1 | 100.0 | 0.0 | 0.0 | 0.0 | 13.2 | 13.2 | 12.6 | 0.63 | 12.38
+2 | 100.0 | 0.0 | 0.0 | 0.0 | 38.0 | 38.0 | 37.5 | 0.45 | 13.18
+3 | 99.2 | 0.0 | 0.0 | 0.8 | 37.9 | 35.8 | 35.4 | 0.33 | 13.09

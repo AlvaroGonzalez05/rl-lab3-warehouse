@@ -24,6 +24,7 @@ VS Code / Jupyter: pick `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`)
 | `CHANGELOG.md` | one entry per commit: what changed, why, and what the numbers said |
 | `docs/improvement_plan.md` | the DQN improvements we planned per env (all run; results in NOTEBOOK §3.3 and `docs/frontier.md`) |
 | `agents/` | the final agent of each env, D5, no masking (`env{1,2,3}.zip` + training config `.json`); load with `analysis/final_agents.py` |
+| `docs/presentation_script.md` | the 8-minute presentation: slides, spoken text, timing, and answers for the individual questions |
 | `NOTEBOOK.md` | the lab notebook the guide requires: env facts, tools, **design decisions**, experiment log. Everyone logs here. |
 
 ## Tools (`cd analysis`)
@@ -39,6 +40,7 @@ uv run python frontier.py                               # → docs/frontier.md +
 uv run python test_eval.py nomask                       # test seed → results/test/test_seed_nomask.txt
 uv run python final_agents.py check                     # the saved agents on the test seed (100.0 / 100.0 / 99.2)
 uv run python final_agents.py video 3                   # → results/videos/agent_env{E}.mp4
+MPLBACKEND=Agg uv run python presentation.py            # → results/presentation/{metrics.txt, curves.png}
 ```
 - `oracle.py`: exact minimum steps per episode (BFS); `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
 - `feature_sets.py`: every representation we tested (experiment record); `feature_probe.py` scores each by imitating the exact optimal policy (`optimal_maps.py`), no reward needed.
