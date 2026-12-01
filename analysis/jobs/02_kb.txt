@@ -1,0 +1,11 @@
+# baseline: plain DQN + keep_best. 150k steps env 1, 300k envs 2-3 unless --steps is given
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/02_kb.txt
+1 0 kb
+1 1 kb
+1 2 kb
+2 0 kb
+2 1 kb
+2 2 kb
+3 0 kb
+3 1 kb
+3 2 kb

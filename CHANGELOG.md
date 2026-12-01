@@ -4,6 +4,13 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Keep the best checkpoint (`kb`)
+
+The timeout diagnosis showed that the last network is a random draw from a policy that keeps changing: curves swing by 10 to 20 points between checkpoints.
+So each run now scores a checkpoint every 10% of training on separate selection episodes and hands over the best one. The last network is still scored, as `final_last`.
+Best checkpoint against last network: env 1 98.1 vs 98.5, env 2 98.5 vs 83.9, env 3 85.0 vs 68.6.
+This is model selection, not better learning, and it becomes the baseline for every option that follows.
+
 ## Changelog and frontier lineage tooling
 
 We want to explain how each env's best model came to be, so from now on every upgrade is its own commit with an entry here.

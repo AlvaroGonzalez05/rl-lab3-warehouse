@@ -6,7 +6,7 @@
 
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
-Selecting on other episodes keeps the final number unbiased.
+Selecting on other episodes keeps the final number unbiased. The last network is scored too ("final_last" in the json).
 Writes results/reward_rl/env{E}_{cfg}{_tag}_s{seed}.json (+ .zip model).
 """
 
@@ -119,6 +119,7 @@ def main():
     t0 = time.time()
     model.learn(total_timesteps=a.steps, callback=cb)
     dt = time.time() - t0
+    final_last = summarize(evaluate(policy_of(model), a.env, 500))
     if a.keep_best and cb.best_state is not None:
         model.policy.load_state_dict(cb.best_state)
         print(f"  using best checkpoint: t={cb.best_t} ({cb.best:.1f}% on the selection set)", flush=True)
@@ -128,10 +129,11 @@ def main():
     name = a.cfg + ("" if a.features == "unified15" else f"_{a.features}") + (f"_{a.tag}" if a.tag else "")
     tag = f"env{a.env}_{name}_s{a.seed}"
     json.dump({"env": a.env, "cfg": name, "seed": a.seed, "steps": a.steps, "seconds": dt, "args": vars(a),
-               "best_t": cb.best_t, "curve": cb.rows, "final": final},
+               "best_t": cb.best_t, "curve": cb.rows, "final": final, "final_last": final_last},
               open(OUT / f"{tag}.json", "w"), indent=1, default=float)
     model.save(str(OUT / tag) + ".zip")
-    print(f"{tag}: {dt:.0f}s  final(500 val): success {final['success']:.1f}% crash {final['crash']:.1f}% "
+    print(f"{tag}: {dt:.0f}s  last {final_last['success']:.1f}%  final(500 val): success {final['success']:.1f}% "
+          f"crash {final['crash']:.1f}% "
           f"drop {final['failed_drop']:.1f}% timeout {final['timeout']:.1f}% extra {final['mean_extra']:.2f}", flush=True)
 
 

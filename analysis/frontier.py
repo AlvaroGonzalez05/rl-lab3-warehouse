@@ -42,6 +42,9 @@ LINEAGE = {
         E(id="1.1", run="env1_final_d3", date="2026-12-01", who="Álvaro (D3)", status="frontier",
           change="State D3: x, y, 4 rays, can_pick (7 inputs)",
           why="The simplest state that imitates the optimal policy at 100%. Same RL result as the 15 inputs, with half of them."),
+        E(id="1.2", run="env1_final_d4_kb", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="frontier",
+          change="Keep the best checkpoint (picked on selection episodes, not validation)",
+          why="A protocol change for every env, because greedy DQN policies swing between checkpoints. In env 1 it changes nothing: it was already at about 98%."),
     ],
     2: [
         E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -53,6 +56,9 @@ LINEAGE = {
         E(id="2.1", run="env2_final_d3_can_drop", date="2026-12-01", who="Álvaro (D4)", status="frontier",
           change="State D4 = D3 + can_drop",
           why="The affordance flag makes the drop condition learnable. It matches the 15-input set with 9 inputs."),
+        E(id="2.2", run="env2_final_d4_kb", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="frontier",
+          change="Keep the best checkpoint",
+          why="The timeout diagnosis showed that the last network is a random draw from a policy that keeps changing (curves swing by about 20 points). Picking the checkpoint on separate episodes recovers the peak: 83.9 → 98.5."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -64,6 +70,9 @@ LINEAGE = {
         E(id="3.1", run="env3_final_d3_can_drop", date="2026-12-01", who="Álvaro (D4)", status="frontier",
           change="State D4 = D3 + can_drop",
           why="Same information as the 15-input set, and slightly better (68.6 vs 63.5, within noise)."),
+        E(id="3.2", run="env3_final_d4_kb", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="frontier",
+          change="Keep the best checkpoint",
+          why="Same swinging curves as env 2: the best checkpoint scores 85.0 against a last network at 68.6."),
     ],
 }
 
