@@ -4,6 +4,11 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Relative object positions
+
+"Go to the object" looks the same in every layout if the object is given relative to the agent. In env 3 this gives 88.3 ± 6.4 against 85.0, within noise, and one seed gets stuck in 16% of episodes.
+It isn't D4, and the gain doesn't justify changing it. Not kept.
+
 ## Transfer from the previous env
 
 The env-1 network already picks objects up, and the env-2 network already delivers on its own layout, so starting from them could save training.

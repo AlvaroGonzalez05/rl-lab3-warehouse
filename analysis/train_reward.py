@@ -7,7 +7,7 @@
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
 Selecting on other episodes keeps the final number unbiased. The last network is scored too ("final_last" in the json).
-DQN extensions (dqn_variants.py): --double, --dueling, --tau, --lr_end, --mask, --n_steps, --init / --expl_init.
+DQN extensions (dqn_variants.py): --double, --dueling, --tau, --lr_end, --mask, --n_steps, --init / --expl_init, --features d4_rel.
 Writes results/reward_rl/env{E}_{cfg}{_tag}_s{seed}.json (+ .zip model).
 """
 
@@ -30,7 +30,7 @@ import feature_sets as F  # noqa: E402
 from common import RESULTS, VALIDATION_SEED, make_env  # noqa: E402
 from evaluate import evaluate, summarize  # noqa: E402
 from dqn_variants import DuelingPolicy, VariantDQN, transplant  # noqa: E402
-from features import FeatureWrapper, scaled, state_features, team_state  # noqa: E402
+from features import FeatureWrapper, concat, scaled, state_features, team_state  # noqa: E402
 from reward_configs import CONFIGS  # noqa: E402
 
 OUT = RESULTS / "reward_rl"
@@ -43,11 +43,21 @@ def unified15(obs):
     return PHI(obs) / SCALE
 
 
+REL = ["o1dx", "o1dy", "o2dx", "o2dy", "o3dx", "o3dy"]
+
+
+def objects_rel(obs):
+    """Object positions relative to the agent (an experiment, not part of D4)."""
+    return np.asarray(obs[2:8], dtype=float) - np.tile(np.asarray(obs[0:2], dtype=float), 3)
+
+
 def names_for(name, env_id):
     """Feature names of a feature set, to find the flag columns and to match inputs between envs."""
+    if name == "d4_rel" and env_id == 3:
+        return team_state(3)[1][:9] + REL
     if name == "d4":
         return team_state(env_id)[1]
-    if name in ("d3", "d3_can_drop"):
+    if name in ("d3", "d3_can_drop", "d4_rel"):
         return state_features(has_object=env_id >= 2, objects=env_id == 3, can_drop_flag=name != "d3")[1]
     raise ValueError(f"no feature names for {name}")
 
@@ -56,8 +66,10 @@ def features_for(name, env_id):
     """(phi, dim). d3: x, y, 4 rays, can_pick, + has_object (envs 2-3), + object positions (env 3). d3_can_drop adds can_drop. d4 = team state (= d3_can_drop)."""
     if name == "unified15":
         return unified15, 15
-    if name == "d4":
+    if name in ("d4", "d4_rel"):
         f, names = team_state(env_id)
+        if name == "d4_rel" and env_id == 3:
+            f, names = concat(state_features(has_object=True, can_drop_flag=True)[0], objects_rel), names[:9] + REL
         return scaled(f, names), len(names)
     f, names = state_features(has_object=env_id >= 2, objects=env_id == 3, can_drop_flag=name == "d3_can_drop")
     return scaled(f, names), len(names)
@@ -113,7 +125,7 @@ def main():
     p.add_argument("--train_freq", type=int, default=4)
     p.add_argument("--net", default="128,128", help="hidden layers, e.g. 256,256")
     p.add_argument("--tag", default="", help="suffix for the output files, e.g. 'stable'")
-    p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop", "d4"))
+    p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop", "d4", "d4_rel"))
     p.add_argument("--double", action="store_true", help="Double DQN target")
     p.add_argument("--dueling", action="store_true", help="dueling head v + A - mean A")
     p.add_argument("--tau", type=float, default=1.0, help="soft target update (use with --target_update 1)")

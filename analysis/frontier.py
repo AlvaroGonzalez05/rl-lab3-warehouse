@@ -184,6 +184,9 @@ LINEAGE = {
         E(id="3.x11", run="env3_final_d4_init_e03", date="2026-12-01", who="Claude", status="tested",
           change="Start from env-2 weights, ε from 0.3",
           why="90.3 ± 2.5, taking off at 27% of training instead of 50%. The env-2 agent already delivers on its own layout."),
+        E(id="3.x12", run="env3_final_d4_rel_rel", date="2026-12-01", who="Claude", status="tested",
+          change="Objects relative to the agent (not D4)",
+          why="88.3 ± 6.4, within noise of the baseline. One seed is stuck in 16% of episodes."),
     ],
 }
 

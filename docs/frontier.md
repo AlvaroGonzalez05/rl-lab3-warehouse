@@ -87,6 +87,7 @@ Current frontier: **3.5 1.5M steps, 500k buffer, 256×256** at 94.8% (`env3_fina
 | 3.5 | 2026-12-01 | Claude | 1.5M steps, 500k buffer, 256×256 | **frontier** | **94.8 ± 1.7** (97 / 94 / 94) | 85.9 | stuck 1.1 · loops 4.1 · crash 0.1 | Data was the limit: the imitation probe reaches 98.7% with these inputs. 2-cell loops fall from 12.5% to 4.1%, and the best checkpoints come at about 1.15M steps. |
 | 3.x10 | 2026-12-01 | Claude | Start from env-2 weights, ε from 1.0 | rejected | **83.0 ± 6.8** (93 / 78 / 79) | 57.2 | stuck 4.5 · loops 12.3 · crash 0.1 | 83.0 ± 6.8, last network 57.2. The random phase undoes the transfer, as in env 2. |
 | 3.x11 | 2026-12-01 | Claude | Start from env-2 weights, ε from 0.3 | tested | **90.3 ± 2.5** (87 / 93 / 90) | 88.0 | stuck 4.3 · loops 5.3 · crash 0.2 | 90.3 ± 2.5, taking off at 27% of training instead of 50%. The env-2 agent already delivers on its own layout. |
+| 3.x12 | 2026-12-01 | Claude | Objects relative to the agent (not D4) | tested | **88.3 ± 6.4** (95 / 90 / 80) | 75.5 | stuck 7.0 · loops 4.5 · crash 0.2 | 88.3 ± 6.4, within noise of the baseline. One seed is stuck in 16% of episodes. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

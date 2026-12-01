@@ -1,0 +1,5 @@
+# object positions relative to the agent (env 3)
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/11_rel.txt
+3 0 rel --features d4_rel
+3 1 rel --features d4_rel
+3 2 rel --features d4_rel
