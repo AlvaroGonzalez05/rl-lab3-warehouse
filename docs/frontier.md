@@ -37,7 +37,7 @@ Current frontier: **1.3 n-step returns, n = 3** at 99.8% (`env1_final_d4_n3_s*`)
 
 ## Env 2
 
-Current frontier: **2.3 lr decay 5e-4 → 5e-5** at 99.7% (`env2_final_d4_lrdecay_s*`).
+Current frontier: **2.4a lr decay + masking** at 99.7% (`env2_final_d4_lrdecay_mask_s*`).
 
 ![lineage](../analysis/results/frontier/lineage_env2.png)
 
@@ -60,6 +60,10 @@ Current frontier: **2.3 lr decay 5e-4 → 5e-5** at 99.7% (`env2_final_d4_lrdeca
 | 2.x10 | 2026-12-01 | Claude | 256×256 network | tested | **93.7 ± 4.9** (93 / 88 / 100) | 90.0 | stuck 2.1 · loops 4.2 · crash 0.0 | No gain (93.7 ± 4.9). With one fixed layout, capacity isn't what's missing. |
 | 2.x11 | 2026-12-01 | Claude | Start from env-1 weights, ε from 1.0 | rejected | **34.8 ± 43.7** (0 / 96 / 8) | 33.2 | stuck 35.0 · loops 29.7 · crash 0.5 | The random phase overwrites the transferred values (0 / 96 / 8%). |
 | 2.x12 | 2026-12-01 | Claude | Start from env-1 weights, ε from 0.3 | tested | **97.7 ± 1.7** (100 / 95 / 98) | 96.7 | stuck 0.6 · loops 1.7 · crash 0.0 | Steady last network (96.7 ± 2.2), but the env-1 net knows nothing about DROP, so the best checkpoint doesn't improve. |
+| 2.4a | 2026-12-01 | Claude | lr decay + masking | **frontier** | **99.7 ± 0.2** (100 / 100 / 100) | 99.8 | stuck 0.0 · loops 0.3 · crash 0.0 | The two fix different things. Masking removes the stuck failures and turns every random action into a move (takeoff 0.43 → 0.17), and lr decay lets the policy settle. Best checkpoint 99.7 ± 0.2, and the last network is 100 / 100 / 100. |
+| 2.4b | 2026-12-01 | Claude | lr decay + env-1 init (ε 0.3) | tested | **98.7 ± 0.5** (98 / 99 / 99) | 98.3 | stuck 0.6 · loops 0.7 · crash 0.0 | 98.7 ± 0.5. The env-1 start adds nothing once lr decay is on, since the env-1 net knows nothing about DROP. |
+| 2.4c | 2026-12-01 | Claude | lr decay + masking + env-1 init | tested | **99.1 ± 0.3** (99 / 100 / 99) | 99.5 | stuck 0.0 · loops 0.9 · crash 0.0 | 99.1 ± 0.3: no better than lr decay + masking, and it needs the transfer question answered. |
+| 2.4d | 2026-12-01 | Claude | lr decay + soft target | tested | **98.3 ± 1.1** (97 / 98 / 100) | 98.5 | stuck 0.7 · loops 1.0 · crash 0.0 | 98.3 ± 1.1. Soft targets add nothing to lr decay. |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)

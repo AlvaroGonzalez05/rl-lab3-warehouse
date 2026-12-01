@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Env 2 combinations
+
+lr decay + masking gives 99.7 ± 0.2, and the last network is 100 / 100 / 100. The two fix different problems: masking removes the stuck no-ops and makes exploration move the agent, and lr decay lets the policy settle.
+Transfer and soft targets add nothing on top of lr decay.
+Env 2 frontier: lr decay + masking.
+
 ## Env 1 combinations
 
 With 5 seeds, n = 3 gives 99.8 ± 0.5 against kb's 98.2 ± 1.7 on the same seeds. Adding lr decay, masking or Double DQN stays within noise (99.7 / 99.8 / 99.9).

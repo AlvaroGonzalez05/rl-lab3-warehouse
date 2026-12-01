@@ -1,0 +1,14 @@
+# env 2: combinations of the options that helped env 2
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/13_env2_combos.txt
+2 0 lrdecay_mask --lr_end 5e-5 --mask
+2 1 lrdecay_mask --lr_end 5e-5 --mask
+2 2 lrdecay_mask --lr_end 5e-5 --mask
+2 0 lrdecay_init_e03 --lr_end 5e-5 --init env1_final_d4_kb_s0 --expl_init 0.3
+2 1 lrdecay_init_e03 --lr_end 5e-5 --init env1_final_d4_kb_s1 --expl_init 0.3
+2 2 lrdecay_init_e03 --lr_end 5e-5 --init env1_final_d4_kb_s2 --expl_init 0.3
+2 0 lrdecay_mask_init_e03 --lr_end 5e-5 --mask --init env1_final_d4_kb_s0 --expl_init 0.3
+2 1 lrdecay_mask_init_e03 --lr_end 5e-5 --mask --init env1_final_d4_kb_s1 --expl_init 0.3
+2 2 lrdecay_mask_init_e03 --lr_end 5e-5 --mask --init env1_final_d4_kb_s2 --expl_init 0.3
+2 0 lrdecay_soft --lr_end 5e-5 --tau 0.005 --target_update 1
+2 1 lrdecay_soft --lr_end 5e-5 --tau 0.005 --target_update 1
+2 2 lrdecay_soft --lr_end 5e-5 --tau 0.005 --target_update 1
