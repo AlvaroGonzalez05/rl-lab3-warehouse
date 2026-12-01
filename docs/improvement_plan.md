@@ -3,6 +3,8 @@
 Written by Claude on 2026-12-01 as **directions, not decisions**. The team chooses what to try, and the reward and features stay the team's design (AGENTS.md).
 Every number comes from NOTEBOOK.md, and the script that produced it is named there. Log each try in NOTEBOOK §4, failures included.
 
+Status 2026-12-01: steps 2.1–2.6 and 3.1–3.4 have been run, one at a time and then combined per env. Results and reasoning are in NOTEBOOK §3.3.1–3.3.2, and the lineage with figures is in `docs/frontier.md`.
+
 ## Where we start
 
 DQN (SB3 2.9.2) with state D4, reward P4 (`recompensa.py`), a 128×128 MLP and 3 seeds. Scores are the final greedy policy on 500 validation episodes.

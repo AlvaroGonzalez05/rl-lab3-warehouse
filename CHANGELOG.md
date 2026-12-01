@@ -4,6 +4,11 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Frontier per env
+
+Where each env stands on the validation seed: env 1 n = 3 (99.8 ± 0.5, 5 seeds), env 2 lr decay + masking (99.7 ± 0.2, last network 99.8), env 3 long + masking + lr decay (99.2 ± 0.2, last network 99.5).
+Adopting them is the team's call. The test seed (500001) is still unused and is kept for the final agents.
+
 ## Env 3 combinations
 
 At 300k steps the best is masking + lr decay + env-2 init (96.5 ± 0.3), but it relies on transfer.
