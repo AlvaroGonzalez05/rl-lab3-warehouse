@@ -4,8 +4,9 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 runs/
-analysis/results/videos/
 *.mp4
+analysis/results/videos/*
+!analysis/results/videos/agent_*.mp4
 *.gif
 analysis/results/feature_probe/data_env*.npz
 analysis/results/geodesic/
