@@ -1,0 +1,3 @@
+greedy, 500 validation episodes (seed 2627), 300-step cap; % of episodes
+env3_final_d4_n3_s0: {'crash': 0.2, 'loop2 empty': 25.8, 'loop2 holding': 6.4, 'stuck empty': 7.4, 'stuck holding': 0.4, 'success': 59.8}
+    stuck on: {'DROP while empty, can_pick=0': 18, 'PICK while empty, can_pick=0': 19, 'PICK while holding, can_pick=0': 2}   mean Q gap best-2nd at stuck states 0.0246

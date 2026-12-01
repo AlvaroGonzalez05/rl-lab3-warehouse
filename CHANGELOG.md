@@ -4,6 +4,13 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## n-step returns
+
+n = 3 gives 100% on every env-1 seed: episodes are short, so 3 real rewards reach the pick reward fast. In envs 2–3 it delays learning instead (65.3 / 64.7, takeoff at 65–85% of training), with pessimistic values before takeoff. n = 5 is worse everywhere.
+We thought the delay came from random-ε data in the n-step targets, so we reran n = 3 with ε decaying over 10% of training. It didn't help (env 2 98 / 99 / 0, env 3 24.6), so the cause is still open.
+That test ran after the combinations, and it's logged here with the option it tests.
+Env 1 frontier: n = 3, 100.0 on 3 seeds.
+
 ## Action masking
 
 The stuck timeouts were greedy policies repeating a PICK or DROP that can't work. Masking removes those actions where the D4 flags say they have no effect, in the action choice and in the target.

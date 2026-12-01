@@ -9,7 +9,7 @@ Test-seed numbers (500001) come only at the end, for the final agents.
 
 ## Env 1
 
-Current frontier: **1.2 Keep the best checkpoint (picked on selection episodes, not validation)** at 98.1% (`env1_final_d4_kb_s*`).
+Current frontier: **1.3 n-step returns, n = 3** at 100.0% (`env1_final_d4_n3_s*`).
 
 ![lineage](../analysis/results/frontier/lineage_env1.png)
 
@@ -25,6 +25,8 @@ Current frontier: **1.2 Keep the best checkpoint (picked on selection episodes, 
 | 1.x5 | 2026-12-01 | Claude | lr decay 5e-4 → 5e-5 | tested | **99.4 ± 0.5** (99 / 99 / 100) | 99.7 | stuck 0.1 · loops 0.5 · crash 0.0 | The last network is steadier (99.7). The best checkpoint is within noise. |
 | 1.x6 | 2026-12-01 | Claude | lr 1e-4 with 2× the steps | tested | **99.5 ± 0.5** (99 / 100 / 100) | 99.6 | stuck 0.0 · loops 0.4 · crash 0.1 | Also steady (last 99.6), but it costs twice the steps for the same result. |
 | 1.x7 | 2026-12-01 | Claude | Action masking | tested | **99.0 ± 1.1** (100 / 97 / 100) | 98.3 | stuck 0.0 · loops 1.0 · crash 0.0 | Env 1 has no stuck failures to remove, so the result is within noise. |
+| 1.3 | 2026-12-01 | Claude (plan, Unit 4.3) | n-step returns, n = 3 | **frontier** | **100.0 ± 0.0** (100 / 100 / 100) | 99.9 | stuck 0.0 · loops 0.0 · crash 0.0 | The only option at 100% on all 3 seeds of the first round. Episodes are short (about 12 optimal steps), so 3 real rewards reach the pick reward quickly and the value of approaching an object is learned in fewer bootstraps. |
+| 1.x8 | 2026-12-01 | Claude | n-step returns, n = 5 | tested | **99.2 ± 0.2** (99 / 99 / 99) | 95.5 | stuck 0.2 · loops 0.6 · crash 0.0 | Within noise (99.2), with a less steady last network (95.5). n = 3 is enough for episodes this short. |
 
 ![curves](../analysis/results/frontier/curves_env1.png)
 ![failures](../analysis/results/frontier/failures_env1.png)
@@ -48,6 +50,9 @@ Current frontier: **2.3 lr decay 5e-4 → 5e-5** at 99.7% (`env2_final_d4_lrdeca
 | 2.3 | 2026-12-01 | Claude | lr decay 5e-4 → 5e-5 | **frontier** | **99.7 ± 0.4** (100 / 100 / 99) | 98.1 | stuck 0.2 · loops 0.1 · crash 0.0 | Shrinking step sizes let the estimates settle (S&B §2.7). Swing 20.5 → 12.5, last network 83.9 → 98.1, and almost no failures left. |
 | 2.x5 | 2026-12-01 | Claude | lr 1e-4 with 2× the steps | tested | **99.0 ± 0.6** (100 / 99 / 98) | 94.5 | stuck 0.2 · loops 0.8 · crash 0.0 | A smaller constant step also steadies the curve (swing 5.1), but it needs twice the steps and the last network is lower (94.5). |
 | 2.x6 | 2026-12-01 | Claude | Action masking | tested | **98.4 ± 0.6** (99 / 99 / 98) | 85.0 | stuck 0.0 · loops 1.6 · crash 0.0 | Removes every stuck failure (1.1 → 0.0%) and takes off earlier (0.40 → 0.23 of training), but the best checkpoint was already at 98.5%. |
+| 2.x7 | 2026-12-01 | Claude | n-step returns, n = 3 | rejected | **65.3 ± 46.2** (97 / 0 / 99) | 65.5 | stuck 16.8 · loops 17.7 · crash 0.1 | Takeoff moves to 65% of training, with pessimistic values while ε is high. One seed never takes off (97 / 0 / 99). |
+| 2.x8 | 2026-12-01 | Claude | n-step returns, n = 5 | rejected | **54.8 ± 32.2** (27 / 100 / 37) | 54.3 | stuck 23.3 · loops 14.4 · crash 7.5 | Worse than n = 3 (54.8), and the first option with real crashes (7.5%). |
+| 2.x9 | 2026-12-01 | Claude | n = 3, ε decay over 10% (hypothesis test) | rejected | **65.9 ± 46.6** (98 / 99 / 0) | 64.5 | stuck 27.9 · loops 6.3 · crash 0.0 | Tests whether n-step is delayed by random-ε data in the buffer. Still 98 / 99 / 0 with takeoff at 0.70, so the hypothesis isn't supported. The cause of the delay is open. |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)
@@ -71,6 +76,9 @@ Current frontier: **3.4 Action masking** at 93.1% (`env3_final_d4_mask_s*`).
 | 3.x4 | 2026-12-01 | Claude | lr decay 5e-4 → 5e-5 | tested | **90.1 ± 5.2** (83 / 95 / 92) | 88.5 | stuck 3.3 · loops 6.1 · crash 0.5 | 90.1 ± 5.2: the same mean as soft targets, with more spread. The last network is steadier (88.5). |
 | 3.x5 | 2026-12-01 | Claude | lr 1e-4 with 2× the steps | tested | **83.7 ± 2.6** (87 / 84 / 80) | 81.1 | stuck 6.5 · loops 7.3 · crash 2.5 | No gain (83.7) and more crashes (2.5%). |
 | 3.4 | 2026-12-01 | Claude | Action masking | **frontier** | **93.1 ± 1.8** (91 / 94 / 95) | 92.4 | stuck 0.0 · loops 6.9 · crash 0.1 | Removes every stuck failure (2.4 → 0.0%). Every random action is now a move, and it takes off at 30% of training instead of 50%. 93.1 ± 1.8, last network 92.4. |
+| 3.x6 | 2026-12-01 | Claude | n-step returns, n = 3 | rejected | **64.7 ± 20.2** (60 / 43 / 92) | 63.4 | stuck 12.3 · loops 21.0 · crash 1.9 | Takes off at 85% of training (64.7 ± 20.2). |
+| 3.x7 | 2026-12-01 | Claude | n-step returns, n = 5 | rejected | **0.0 ± 0.0** (0 / 0 / 0) | 0.0 | stuck 37.5 · loops 61.7 · crash 0.9 | Never takes off in 300k steps. The values stay pessimistic. |
+| 3.x8 | 2026-12-01 | Claude | n = 3, ε decay over 10% (hypothesis test) | rejected | **24.6 ± 34.8** (0 / 0 / 74) | 24.9 | stuck 36.0 · loops 39.1 · crash 0.3 | Worse than n = 3 with the default schedule (24.6 vs 64.7). Shorter exploration doesn't fix n-step here. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)
