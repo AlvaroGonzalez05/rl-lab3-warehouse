@@ -405,7 +405,7 @@ Best-checkpoint success %, mean ± sd over seeds, with the last network's mean i
 
 | option (one change) | env 1 | env 2 | env 3 |
 |---|---|---|---|
-| baseline `kb` (plain DQN, keep best) | 98.1 ± 2.1 (last 98.5) | 98.5 ± 0.8 (last 83.9) | 85.0 ± 4.3 (last 68.6) |
+| baseline `kb` (plain DQN, keep best) | 98.2 ± 1.7 (last 98.5, 5 seeds) | 98.5 ± 0.8 (last 83.9) | 85.0 ± 4.3 (last 68.6) |
 | Double DQN `--double` | 99.9 ± 0.1 (last 96.9) | 93.9 ± 1.8 (last 84.1) | 83.7 ± 2.0 (last 66.3) |
 | dueling head `--dueling` | 99.5 ± 0.5 (last 94.5) | 91.9 ± 5.4 (last 76.9) | 82.8 ± 3.3 (last 82.0) |
 | target network every 5000 steps | 99.1 ± 1.1 (last 75.1) | 76.9 ± 10.4 (last 38.0) | 78.1 ± 5.9 (last 71.5) |
@@ -413,7 +413,7 @@ Best-checkpoint success %, mean ± sd over seeds, with the last network's mean i
 | lr decay 5e-4 → 5e-5 `--lr_end` | 99.4 ± 0.5 (last 99.7) | 99.7 ± 0.4 (last 98.1) | 90.1 ± 5.2 (last 88.5) |
 | lr 1e-4, 2× steps | 99.5 ± 0.5 (last 99.6) | 99.0 ± 0.6 (last 94.5) | 83.7 ± 2.6 (last 81.1) |
 | action masking `--mask` | 99.0 ± 1.1 (last 98.3) | 98.4 ± 0.6 (last 85.0) | 93.1 ± 1.8 (last 92.4) |
-| n-step, n = 3 `--n_steps` | 100.0 ± 0.0 (last 99.9) | 65.3 ± 46.2 (last 65.5) | 64.7 ± 20.2 (last 63.4) |
+| n-step, n = 3 `--n_steps` | 99.8 ± 0.5 (last 98.8, 5 seeds) | 65.3 ± 46.2 (last 65.5) | 64.7 ± 20.2 (last 63.4) |
 | n-step, n = 5 | 99.2 ± 0.2 (last 95.5) | 54.8 ± 32.2 (last 54.3) | 0.0 ± 0.0 (last 0.0) |
 | n = 3, ε decay over 10% of training | — | 65.9 ± 46.6 (last 64.5) | 24.6 ± 34.8 (last 24.9) |
 | 256×256 net, same steps | 99.4 ± 0.4 (last 95.7) | 93.7 ± 4.9 (last 90.0) | 89.8 ± 3.7 (last 78.1) |
@@ -475,6 +475,19 @@ What each option does, and why it helped or not. The facts come first, then our 
 - It works only if ε restarts low. With ε from 1.0, the random phase fills the buffer with random-policy data and overwrites the transferred values (env 2: 0 / 96 / 8%). With ε from 0.3, env 2 gives 97.7 (last network 96.7 ± 2.2, steadier than the baseline) and env 3 gives 90.3, taking off at 0.27 of training instead of 0.50. In env 2 it takes off later than the baseline (0.53 vs 0.40), because the env-1 network knows nothing about the drop and ε = 0.3 explores less. In env 3 it starts from an agent that already delivers. The lecturer still has to confirm that this counts as one agent (§5).
 - Objects relative to the agent (`d4_rel`, an experiment, not D4). Our idea: "go to the object" looks the same in every layout. It gives 88.3 ± 6.4 against 85.0 ± 4.3, within seed noise, and one seed is stuck in 16% of episodes. Not conclusive at 300k steps.
 
+#### 3.3.2 Combinations, chosen per env from what helped that env (2026-12-01)
+We only combined options that helped that env (Álvaro: one agent per env, each maximised on its own). Same protocol, 3 seeds; env 1 kb and n = 3 have 5.
+
+| env | combination | best ckpt | last network (per seed) | takeoff · swing | stuck · 2-cell loop |
+|---|---|---|---|---|---|
+| 1 | baseline `kb` (plain DQN, keep best) (5 seeds) | 98.2 ± 1.7 | 98.5 ± 1.6 (100 / 96 / 99 / 97 / 100) | 0.10 · 10.6 | 0.7 · 1.0 |
+| 1 | n-step, n = 3 `--n_steps` (5 seeds) | 99.8 ± 0.5 | 98.8 ± 2.3 (100 / 100 / 100 / 100 / 94) | 0.12 · 6.6 | 0.0 · 0.2 |
+| 1 | n = 3 + lr decay | 99.7 ± 0.2 | 98.1 ± 0.9 (99 / 97 / 98) | 0.10 · 6.8 | 0.0 · 0.1 |
+| 1 | n = 3 + masking | 99.8 ± 0.3 | 99.1 ± 0.7 (100 / 98 / 99) | 0.13 · 5.4 | 0.0 · 0.2 |
+| 1 | n = 3 + Double DQN | 99.9 ± 0.1 | 97.6 ± 1.7 (96 / 97 / 100) | 0.17 · 9.4 | 0.0 · 0.1 |
+
+- Env 1. With two more seeds, n = 3 alone gives 99.8 ± 0.5, and kb gives 98.2 ± 1.7 on the same 5. Adding lr decay, masking or Double DQN to it stays within noise (99.7 / 99.8 / 99.9); masking gives the steadiest last network (99.1). Env 1 is saturated. Nothing is left to fix (no stuck failures, about 98% already), and n-step returns, which hurt envs 2–3, are the one thing that gave every seed 100% on short episodes.
+
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
 - Metrics: success %, crash %, failed-drop %, timeout %, mean steps, extra over optimum (`evaluate.py`), learning curves. Videos (`video.py`).
@@ -512,6 +525,7 @@ What each option does, and why it helped or not. The facts come first, then our 
 | 2026-12-01 | 1–3 | 256×256 net; long env 3 (1.5M steps, 500k buffer, 256×256) (§3.3.1) | net256 99.4 / 93.7 / 89.8; long 94.8, loops 12.5 → 4.1% | long: env 3 frontier |
 | 2026-12-01 | 2–3 | transfer from the previous env, ε from 1.0 / 0.3 (§3.3.1) | ε 1.0: 34.8 / 83.0; ε 0.3: 97.7 / 90.3, earlier takeoff in env 3 | no (lecturer to confirm transfer) |
 | 2026-12-01 | 3 | objects relative to the agent, `d4_rel` (§3.3.1) | 88.3 ± 6.4, within noise | no |
+| 2026-12-01 | 1 | combinations with n = 3, + 2 seeds for kb and n = 3 (§3.3.2) | n = 3 99.8 ± 0.5 on 5 seeds (kb 98.2); combinations within noise | n = 3 stays |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |

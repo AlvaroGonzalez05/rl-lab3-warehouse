@@ -9,7 +9,7 @@ Test-seed numbers (500001) come only at the end, for the final agents.
 
 ## Env 1
 
-Current frontier: **1.3 n-step returns, n = 3** at 100.0% (`env1_final_d4_n3_s*`).
+Current frontier: **1.3 n-step returns, n = 3** at 99.8% (`env1_final_d4_n3_s*`).
 
 ![lineage](../analysis/results/frontier/lineage_env1.png)
 
@@ -17,7 +17,7 @@ Current frontier: **1.3 n-step returns, n = 3** at 100.0% (`env1_final_d4_n3_s*`
 |---|---|---|---|---|---|---|---|---|
 | 1.0 | 2026-11-27 | Esperanza (reward), Claude (DQN to test it) | P4 reward in PBRS form, ×0.1 scale, k = 3; DQN 128×128; unified 15 inputs | **frontier** | **98.5 ± 0.9** (98 / 100 / 98) | 98.5 | stuck 0.6 · loops 1.6 · crash 0.0 | With the literal P4 reward, crashing was optimal (reward_check). The potential-difference form of the same terms passes every check. The ×0.1 scale is there because the Huber loss clips TD errors at ±1. |
 | 1.1 | 2026-12-01 | Álvaro (D3) | State D3: x, y, 4 rays, can_pick (7 inputs) | **frontier** | **98.5 ± 1.5** (100 / 96 / 99) | 98.5 | stuck 0.3 · loops 1.2 · crash 0.0 | The simplest state that imitates the optimal policy at 100%. Same RL result as the 15 inputs, with half of them. |
-| 1.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint (picked on selection episodes, not validation) | **frontier** | **98.1 ± 2.1** (100 / 95 / 100) | 98.5 | stuck 0.9 · loops 1.0 · crash 0.0 | A protocol change for every env, because greedy DQN policies swing between checkpoints. In env 1 it changes nothing: it was already at about 98%. |
+| 1.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint (picked on selection episodes, not validation) | **frontier** | **98.2 ± 1.7** (100 / 95 / 100 / 98 / 99) | 98.5 | stuck 0.7 · loops 1.0 · crash 0.0 | A protocol change for every env, because greedy DQN policies swing between checkpoints. In env 1 it changes nothing: it was already at about 98%. |
 | 1.x1 | 2026-12-01 | Álvaro | Double DQN | tested | **99.9 ± 0.1** (100 / 100 / 100) | 96.9 | stuck 0.1 · loops 0.0 · crash 0.0 | Expected to cut the overestimation that comes from a max over near-tied values. In env 1 the gain is within seed noise, and the last network is less steady (96.9). |
 | 1.x2 | 2026-12-01 | Claude | Dueling head | tested | **99.5 ± 0.5** (100 / 99 / 100) | 94.5 | stuck 0.1 · loops 0.4 · crash 0.0 | Within noise (99.5), and the last network drops to 94.5. |
 | 1.x3 | 2026-12-01 | Claude | Target network every 5000 steps | tested | **99.1 ± 1.1** (98 / 100 / 100) | 75.1 | stuck 0.0 · loops 0.8 · crash 0.1 | The best checkpoint is fine (99.1) but the last network falls to 75.1. A slower target makes the policy less steady. |
@@ -25,9 +25,12 @@ Current frontier: **1.3 n-step returns, n = 3** at 100.0% (`env1_final_d4_n3_s*`
 | 1.x5 | 2026-12-01 | Claude | lr decay 5e-4 → 5e-5 | tested | **99.4 ± 0.5** (99 / 99 / 100) | 99.7 | stuck 0.1 · loops 0.5 · crash 0.0 | The last network is steadier (99.7). The best checkpoint is within noise. |
 | 1.x6 | 2026-12-01 | Claude | lr 1e-4 with 2× the steps | tested | **99.5 ± 0.5** (99 / 100 / 100) | 99.6 | stuck 0.0 · loops 0.4 · crash 0.1 | Also steady (last 99.6), but it costs twice the steps for the same result. |
 | 1.x7 | 2026-12-01 | Claude | Action masking | tested | **99.0 ± 1.1** (100 / 97 / 100) | 98.3 | stuck 0.0 · loops 1.0 · crash 0.0 | Env 1 has no stuck failures to remove, so the result is within noise. |
-| 1.3 | 2026-12-01 | Claude (plan, Unit 4.3) | n-step returns, n = 3 | **frontier** | **100.0 ± 0.0** (100 / 100 / 100) | 99.9 | stuck 0.0 · loops 0.0 · crash 0.0 | The only option at 100% on all 3 seeds of the first round. Episodes are short (about 12 optimal steps), so 3 real rewards reach the pick reward quickly and the value of approaching an object is learned in fewer bootstraps. |
+| 1.3 | 2026-12-01 | Claude (plan, Unit 4.3) | n-step returns, n = 3 | **frontier** | **99.8 ± 0.5** (100 / 100 / 100 / 99 / 100) | 98.8 | stuck 0.0 · loops 0.2 · crash 0.0 | The only option at 100% on all 3 seeds of the first round. Episodes are short (about 12 optimal steps), so 3 real rewards reach the pick reward quickly and the value of approaching an object is learned in fewer bootstraps. |
 | 1.x8 | 2026-12-01 | Claude | n-step returns, n = 5 | tested | **99.2 ± 0.2** (99 / 99 / 99) | 95.5 | stuck 0.2 · loops 0.6 · crash 0.0 | Within noise (99.2), with a less steady last network (95.5). n = 3 is enough for episodes this short. |
 | 1.x9 | 2026-12-01 | Claude | 256×256 network | tested | **99.4 ± 0.4** (100 / 100 / 99) | 95.7 | stuck 0.1 · loops 0.5 · crash 0.0 | Within noise (99.4). The wider net swings more (17 points between checkpoints). |
+| 1.4a | 2026-12-01 | Claude | n = 3 + lr decay | tested | **99.7 ± 0.2** (100 / 100 / 100) | 98.1 | stuck 0.0 · loops 0.1 · crash 0.1 | 99.7 ± 0.2. Env 1 is saturated: this is within noise of n = 3 alone, which scores 99.8 ± 0.5 on 5 seeds (kb 98.2 ± 1.7 on the same 5). |
+| 1.4b | 2026-12-01 | Claude | n = 3 + masking | tested | **99.8 ± 0.3** (99 / 100 / 100) | 99.1 | stuck 0.0 · loops 0.2 · crash 0.0 | 99.8 ± 0.3 and the steadiest last network (99.1, swing 5.4), but within noise of n = 3 alone. The simpler agent stays the frontier. |
+| 1.4c | 2026-12-01 | Claude | n = 3 + Double DQN | tested | **99.9 ± 0.1** (100 / 100 / 100) | 97.6 | stuck 0.0 · loops 0.1 · crash 0.0 | 99.9 ± 0.1, within noise, and the last network is less steady (97.6). |
 
 ![curves](../analysis/results/frontier/curves_env1.png)
 ![failures](../analysis/results/frontier/failures_env1.png)
