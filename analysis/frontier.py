@@ -405,7 +405,8 @@ def main():
           "Last is the network at the end of training. Failures are the `timeout_diagnosis.py` classes, in % of episodes.",
           "Status: frontier is the best measured so far in that env (adopting it is the team's call), tested is not better, rejected is clearly worse, pending is not run yet.",
           "`CHANGELOG.md` says which commit added each step.",
-          "Test-seed numbers (500001) come only at the end, for the final agents.", ""]
+          "Test-seed numbers (500001) come only at the end, for the final agents.",
+          "The final agents (D5, NOTEBOOK §3.3.5) drop masking: env 1 n = 3, env 2 lr decay, env 3 long + lr decay; test seed 100.0 / 100.0 / 99.2.", ""]
     for env, entries in LINEAGE.items():
         rows = [(e, stats(e)) for e in entries]
         plot_lineage(env, rows)

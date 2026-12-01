@@ -1,7 +1,7 @@
-"""Final agents on the test seed (500001), which no decision has used.
+"""Frontier runs on the test seed (500001), which no decision has used.
 
-    uv run python test_eval.py            → results/test/test_seed.txt + test_seed.csv
-    uv run python test_eval.py nomask     → the same without action masking (fallback if masking isn't allowed): test_seed_nomask.*
+    uv run python test_eval.py            → results/test/test_seed.txt + test_seed.csv (the masked frontier, first proposal)
+    uv run python test_eval.py nomask     → the same without action masking: test_seed_nomask.* (the final agents, D5)
 
 For each env, every seed of the frontier run is scored on 500 test episodes (the method's spread), and one network is
 named the env's agent. It is picked on validation only: highest validation success, ties broken by fewer extra steps.

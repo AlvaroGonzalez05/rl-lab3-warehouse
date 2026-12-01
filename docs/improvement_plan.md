@@ -4,6 +4,7 @@ Written by Claude on 2026-12-01 as **directions, not decisions**. The team choos
 Every number comes from NOTEBOOK.md, and the script that produced it is named there. Log each try in NOTEBOOK §4, failures included.
 
 Status 2026-12-01: steps 2.1–2.6 and 3.1–3.4 have been run, one at a time and then combined per env. Results and reasoning are in NOTEBOOK §3.3.1–3.3.2, and the lineage with figures is in `docs/frontier.md`.
+The final agents (D5, NOTEBOOK §3.3.5) use n-step 3 (env 1), lr decay (env 2) and long training + lr decay (env 3), without masking or transfer. This file is kept as the record of what was planned.
 
 ## Where we start
 
@@ -168,6 +169,6 @@ plus a `DQNPolicy` subclass whose `make_q_net` builds it. Pass it as `DQN(Duelin
 Network surgery (2.5, 3.3): load the source `.zip`, build the target model, then copy the layer weights one by one in its `q_net` **and** `q_net_target`, padding the first layer's input columns with zeros and adding the new output row as described. The `.zip` files are in `analysis/results/reward_rl/` (ignored by git, so regenerate them on each machine).
 
 ## Questions to settle with the lecturer before presenting
-- Does starting env 2 from env 1's weights (and env 3 from env 2's) count as one agent? (2.5, 3.3)
-- Is it acceptable to mask actions with the affordance flags? (2.3b)
+- Does starting env 2 from env 1's weights (and env 3 from env 2's) count as one agent? (2.5, 3.3) Moot now: the final agents don't use transfer.
+- Is it acceptable to mask actions with the affordance flags? (2.3b) Moot now: D5 drops masking from the final agents.
 - Map knowledge in the reward (P4 uses geodesic distances): already in NOTEBOOK §5.
