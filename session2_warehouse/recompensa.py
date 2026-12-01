@@ -12,8 +12,7 @@ el entorno: ``WarehouseEnv(**ENTORNOS[2], recompensa=mi_recompensa_2)``.
 
 Si necesitáis la geometría del almacén, importadla de ``env`` (``SHELVES``,
 ``DELIVERY_AREA``, ``FIXED_OBJECTS``, ``WIDTH``, ``HEIGHT``...).
-"""
-"""
+
 Propuesta P4: distancia geodésica al objeto más cercano, en forma de diferencia de potencial.
 
     R = 0.1 · [ base(evento) + γ·Φ(s') − Φ(s) ],   γ = 0.99,   Φ = 0 en estados terminales
@@ -26,8 +25,7 @@ Propuesta P4: distancia geodésica al objeto más cercano, en forma de diferenci
   (0.8 m) del objeto más cercano; d_goal = geodésica a la zona de entrega.
 - base: −1 por paso, +100 al recoger (entorno 1) o entregar (2, 3), −100 al chocar o soltar fuera.
 
-Uso: WarehouseEnv(**ENTORNOS[2], recompensa=recompensa_2)
-"""
+Uso: WarehouseEnv(**ENTORNOS[2], recompensa=recompensa_2)"""
 from __future__ import annotations
 
 from functools import lru_cache
