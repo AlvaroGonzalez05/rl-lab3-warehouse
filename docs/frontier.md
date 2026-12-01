@@ -27,6 +27,7 @@ Current frontier: **1.3 n-step returns, n = 3** at 100.0% (`env1_final_d4_n3_s*`
 | 1.x7 | 2026-12-01 | Claude | Action masking | tested | **99.0 ± 1.1** (100 / 97 / 100) | 98.3 | stuck 0.0 · loops 1.0 · crash 0.0 | Env 1 has no stuck failures to remove, so the result is within noise. |
 | 1.3 | 2026-12-01 | Claude (plan, Unit 4.3) | n-step returns, n = 3 | **frontier** | **100.0 ± 0.0** (100 / 100 / 100) | 99.9 | stuck 0.0 · loops 0.0 · crash 0.0 | The only option at 100% on all 3 seeds of the first round. Episodes are short (about 12 optimal steps), so 3 real rewards reach the pick reward quickly and the value of approaching an object is learned in fewer bootstraps. |
 | 1.x8 | 2026-12-01 | Claude | n-step returns, n = 5 | tested | **99.2 ± 0.2** (99 / 99 / 99) | 95.5 | stuck 0.2 · loops 0.6 · crash 0.0 | Within noise (99.2), with a less steady last network (95.5). n = 3 is enough for episodes this short. |
+| 1.x9 | 2026-12-01 | Claude | 256×256 network | tested | **99.4 ± 0.4** (100 / 100 / 99) | 95.7 | stuck 0.1 · loops 0.5 · crash 0.0 | Within noise (99.4). The wider net swings more (17 points between checkpoints). |
 
 ![curves](../analysis/results/frontier/curves_env1.png)
 ![failures](../analysis/results/frontier/failures_env1.png)
@@ -53,13 +54,14 @@ Current frontier: **2.3 lr decay 5e-4 → 5e-5** at 99.7% (`env2_final_d4_lrdeca
 | 2.x7 | 2026-12-01 | Claude | n-step returns, n = 3 | rejected | **65.3 ± 46.2** (97 / 0 / 99) | 65.5 | stuck 16.8 · loops 17.7 · crash 0.1 | Takeoff moves to 65% of training, with pessimistic values while ε is high. One seed never takes off (97 / 0 / 99). |
 | 2.x8 | 2026-12-01 | Claude | n-step returns, n = 5 | rejected | **54.8 ± 32.2** (27 / 100 / 37) | 54.3 | stuck 23.3 · loops 14.4 · crash 7.5 | Worse than n = 3 (54.8), and the first option with real crashes (7.5%). |
 | 2.x9 | 2026-12-01 | Claude | n = 3, ε decay over 10% (hypothesis test) | rejected | **65.9 ± 46.6** (98 / 99 / 0) | 64.5 | stuck 27.9 · loops 6.3 · crash 0.0 | Tests whether n-step is delayed by random-ε data in the buffer. Still 98 / 99 / 0 with takeoff at 0.70, so the hypothesis isn't supported. The cause of the delay is open. |
+| 2.x10 | 2026-12-01 | Claude | 256×256 network | tested | **93.7 ± 4.9** (93 / 88 / 100) | 90.0 | stuck 2.1 · loops 4.2 · crash 0.0 | No gain (93.7 ± 4.9). With one fixed layout, capacity isn't what's missing. |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)
 
 ## Env 3
 
-Current frontier: **3.4 Action masking** at 93.1% (`env3_final_d4_mask_s*`).
+Current frontier: **3.5 1.5M steps, 500k buffer, 256×256** at 94.8% (`env3_final_d4_long_s*`).
 
 ![lineage](../analysis/results/frontier/lineage_env3.png)
 
@@ -79,6 +81,8 @@ Current frontier: **3.4 Action masking** at 93.1% (`env3_final_d4_mask_s*`).
 | 3.x6 | 2026-12-01 | Claude | n-step returns, n = 3 | rejected | **64.7 ± 20.2** (60 / 43 / 92) | 63.4 | stuck 12.3 · loops 21.0 · crash 1.9 | Takes off at 85% of training (64.7 ± 20.2). |
 | 3.x7 | 2026-12-01 | Claude | n-step returns, n = 5 | rejected | **0.0 ± 0.0** (0 / 0 / 0) | 0.0 | stuck 37.5 · loops 61.7 · crash 0.9 | Never takes off in 300k steps. The values stay pessimistic. |
 | 3.x8 | 2026-12-01 | Claude | n = 3, ε decay over 10% (hypothesis test) | rejected | **24.6 ± 34.8** (0 / 0 / 74) | 24.9 | stuck 36.0 · loops 39.1 · crash 0.3 | Worse than n = 3 with the default schedule (24.6 vs 64.7). Shorter exploration doesn't fix n-step here. |
+| 3.x9 | 2026-12-01 | Claude | 256×256 network, 300k steps | tested | **89.8 ± 3.7** (95 / 86 / 89) | 78.1 | stuck 3.3 · loops 4.2 · crash 2.7 | 89.8 ± 3.7. A wider net alone isn't the answer. |
+| 3.5 | 2026-12-01 | Claude | 1.5M steps, 500k buffer, 256×256 | **frontier** | **94.8 ± 1.7** (97 / 94 / 94) | 85.9 | stuck 1.1 · loops 4.1 · crash 0.1 | Data was the limit: the imitation probe reaches 98.7% with these inputs. 2-cell loops fall from 12.5% to 4.1%, and the best checkpoints come at about 1.15M steps. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Network size and long training
+
+A 256×256 network with the same steps doesn't help (99.4 / 93.7 / 89.8).
+Env 3 changes the object layout every episode, so 300k steps see few layouts, and the imitation probe had shown the inputs are enough. With 1.5M steps, a 500k buffer and 256×256 it reaches 94.8 ± 1.7, and the 2-cell loops fall from 12.5% to 4.1%. The best checkpoints come at about 1.15M steps.
+Env 3 frontier: long training, 94.8 ± 1.7.
+
 ## n-step returns
 
 n = 3 gives 100% on every env-1 seed: episodes are short, so 3 real rewards reach the pick reward fast. In envs 2–3 it delays learning instead (65.3 / 64.7, takeoff at 65–85% of training), with pessimistic values before takeoff. n = 5 is worse everywhere.

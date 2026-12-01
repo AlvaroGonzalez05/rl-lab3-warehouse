@@ -72,6 +72,9 @@ LINEAGE = {
         E(id="1.x8", run="env1_final_d4_n5", date="2026-12-01", who="Claude", status="tested",
           change="n-step returns, n = 5",
           why="Within noise (99.2), with a less steady last network (95.5). n = 3 is enough for episodes this short."),
+        E(id="1.x9", run="env1_final_d4_net256", date="2026-12-01", who="Claude", status="tested",
+          change="256×256 network",
+          why="Within noise (99.4). The wider net swings more (17 points between checkpoints)."),
     ],
     2: [
         E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -116,6 +119,9 @@ LINEAGE = {
         E(id="2.x9", run="env2_final_d4_n3_expl01", date="2026-12-01", who="Claude", status="rejected",
           change="n = 3, ε decay over 10% (hypothesis test)",
           why="Tests whether n-step is delayed by random-ε data in the buffer. Still 98 / 99 / 0 with takeoff at 0.70, so the hypothesis isn't supported. The cause of the delay is open."),
+        E(id="2.x10", run="env2_final_d4_net256", date="2026-12-01", who="Claude", status="tested",
+          change="256×256 network",
+          why="No gain (93.7 ± 4.9). With one fixed layout, capacity isn't what's missing."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -160,6 +166,12 @@ LINEAGE = {
         E(id="3.x8", run="env3_final_d4_n3_expl01", date="2026-12-01", who="Claude", status="rejected",
           change="n = 3, ε decay over 10% (hypothesis test)",
           why="Worse than n = 3 with the default schedule (24.6 vs 64.7). Shorter exploration doesn't fix n-step here."),
+        E(id="3.x9", run="env3_final_d4_net256", date="2026-12-01", who="Claude", status="tested",
+          change="256×256 network, 300k steps",
+          why="89.8 ± 3.7. A wider net alone isn't the answer."),
+        E(id="3.5", run="env3_final_d4_long", date="2026-12-01", who="Claude", status="frontier",
+          change="1.5M steps, 500k buffer, 256×256",
+          why="Data was the limit: the imitation probe reaches 98.7% with these inputs. 2-cell loops fall from 12.5% to 4.1%, and the best checkpoints come at about 1.15M steps."),
     ],
 }
 

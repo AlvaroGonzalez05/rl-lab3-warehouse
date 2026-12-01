@@ -1,0 +1,14 @@
+# network size, and the long env-3 run (more steps, buffer and width)
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/09_capacity.txt
+1 0 net256 --net 256,256
+1 1 net256 --net 256,256
+1 2 net256 --net 256,256
+2 0 net256 --net 256,256
+2 1 net256 --net 256,256
+2 2 net256 --net 256,256
+3 0 net256 --net 256,256
+3 1 net256 --net 256,256
+3 2 net256 --net 256,256
+3 0 long --steps 1500000 --buffer 500000 --net 256,256 --every 75000
+3 1 long --steps 1500000 --buffer 500000 --net 256,256 --every 75000
+3 2 long --steps 1500000 --buffer 500000 --net 256,256 --every 75000

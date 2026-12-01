@@ -1,0 +1,219 @@
+{
+ "env": 3,
+ "cfg": "final_d4_long",
+ "seed": 0,
+ "steps": 1500000,
+ "seconds": 833.3427500724792,
+ "args": {
+  "env": 3,
+  "cfg": "final",
+  "seed": 0,
+  "steps": 1500000,
+  "max_steps": 200,
+  "every": 75000,
+  "n_eval": 200,
+  "keep_best": true,
+  "lr": 0.0005,
+  "target_update": 1000,
+  "expl_frac": 0.3,
+  "buffer": 500000,
+  "batch": 128,
+  "train_freq": 4,
+  "net": "256,256",
+  "tag": "long",
+  "features": "d4",
+  "double": false,
+  "mask": false,
+  "dueling": false,
+  "n_steps": 1,
+  "tau": 1.0,
+  "lr_end": null,
+  "init": null,
+  "expl_init": 1.0
+ },
+ "best_t": 1200000,
+ "curve": [
+  {
+   "t": 75000,
+   "success": 0.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 100.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 150000,
+   "success": 0.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 100.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 225000,
+   "success": 0.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 100.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 300000,
+   "success": 0.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 100.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 375000,
+   "success": 0.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 99.5,
+   "mean_extra": 19.0
+  },
+  {
+   "t": 450000,
+   "success": 17.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 83.0,
+   "mean_extra": 2.8529411764705883
+  },
+  {
+   "t": 525000,
+   "success": 64.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 35.5,
+   "mean_extra": 2.255813953488372
+  },
+  {
+   "t": 600000,
+   "success": 51.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 48.5,
+   "mean_extra": 4.067961165048544
+  },
+  {
+   "t": 675000,
+   "success": 88.0,
+   "crash": 0.5,
+   "failed_drop": 0.0,
+   "timeout": 11.5,
+   "mean_extra": 1.0397727272727273
+  },
+  {
+   "t": 750000,
+   "success": 97.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 3.0,
+   "mean_extra": 0.6907216494845361
+  },
+  {
+   "t": 825000,
+   "success": 92.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 7.5,
+   "mean_extra": 0.8162162162162162
+  },
+  {
+   "t": 900000,
+   "success": 87.0,
+   "crash": 3.5000000000000004,
+   "failed_drop": 0.0,
+   "timeout": 9.5,
+   "mean_extra": 1.4252873563218391
+  },
+  {
+   "t": 975000,
+   "success": 91.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 9.0,
+   "mean_extra": 0.6373626373626373
+  },
+  {
+   "t": 1050000,
+   "success": 94.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 6.0,
+   "mean_extra": 0.5851063829787234
+  },
+  {
+   "t": 1125000,
+   "success": 79.0,
+   "crash": 1.0,
+   "failed_drop": 0.0,
+   "timeout": 20.0,
+   "mean_extra": 1.0506329113924051
+  },
+  {
+   "t": 1200000,
+   "success": 99.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 0.5,
+   "mean_extra": 0.40703517587939697
+  },
+  {
+   "t": 1275000,
+   "success": 96.0,
+   "crash": 0.5,
+   "failed_drop": 0.0,
+   "timeout": 3.5000000000000004,
+   "mean_extra": 0.4479166666666667
+  },
+  {
+   "t": 1350000,
+   "success": 79.0,
+   "crash": 1.0,
+   "failed_drop": 0.0,
+   "timeout": 20.0,
+   "mean_extra": 1.2974683544303798
+  },
+  {
+   "t": 1425000,
+   "success": 90.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 10.0,
+   "mean_extra": 0.5555555555555556
+  },
+  {
+   "t": 1500000,
+   "success": 92.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 7.5,
+   "mean_extra": 0.8540540540540541
+  }
+ ],
+ "final": {
+  "success": 97.2,
+  "crash": 0.0,
+  "failed_drop": 0.0,
+  "timeout": 2.8000000000000003,
+  "n": 500,
+  "mean_steps_success": 35.32304526748971,
+  "mean_extra": 0.45267489711934156,
+  "mean_optimal": 35.044,
+  "mean_return": NaN
+ },
+ "final_last": {
+  "success": 93.0,
+  "crash": 0.0,
+  "failed_drop": 0.0,
+  "timeout": 7.000000000000001,
+  "n": 500,
+  "mean_steps_success": 35.582795698924734,
+  "mean_extra": 1.0516129032258064,
+  "mean_optimal": 35.044,
+  "mean_return": NaN
+ }
+}

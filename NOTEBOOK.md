@@ -416,6 +416,8 @@ Best-checkpoint success %, mean ± sd over seeds, with the last network's mean i
 | n-step, n = 3 `--n_steps` | 100.0 ± 0.0 (last 99.9) | 65.3 ± 46.2 (last 65.5) | 64.7 ± 20.2 (last 63.4) |
 | n-step, n = 5 | 99.2 ± 0.2 (last 95.5) | 54.8 ± 32.2 (last 54.3) | 0.0 ± 0.0 (last 0.0) |
 | n = 3, ε decay over 10% of training | — | 65.9 ± 46.6 (last 64.5) | 24.6 ± 34.8 (last 24.9) |
+| 256×256 net, same steps | 99.4 ± 0.4 (last 95.7) | 93.7 ± 4.9 (last 90.0) | 89.8 ± 3.7 (last 78.1) |
+| long: 1.5M steps, 500k buffer, 256×256 | — | — | 94.8 ± 1.7 (last 85.9) |
 
 Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 500 validation episodes, mean over seeds, % of episodes):
 
@@ -432,6 +434,7 @@ Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 5
 | 2 · n-step, n = 3 | 65.3 | 16.8 | 17.7 | 0.0 | 0.1 |
 | 2 · n-step, n = 5 | 54.8 | 23.3 | 14.4 | 0.0 | 7.5 |
 | 2 · n = 3, ε decay over 10% of training | 65.9 | 27.9 | 6.3 | 0.0 | 0.0 |
+| 2 · 256×256 net, same steps | 93.7 | 2.1 | 4.2 | 0.0 | 0.0 |
 | 3 · baseline | 85.0 | 2.4 | 12.5 | 0.0 | 0.1 |
 | 3 · Double DQN | 83.7 | 5.7 | 10.4 | 0.1 | 0.2 |
 | 3 · dueling head | 82.8 | 7.1 | 9.8 | 0.3 | 0.0 |
@@ -443,6 +446,8 @@ Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 5
 | 3 · n-step, n = 3 | 64.7 | 12.3 | 21.0 | 0.0 | 1.9 |
 | 3 · n-step, n = 5 | 0.0 | 37.5 | 60.5 | 1.1 | 0.9 |
 | 3 · n = 3, ε decay over 10% of training | 24.6 | 36.0 | 38.0 | 1.1 | 0.3 |
+| 3 · 256×256 net, same steps | 89.8 | 3.3 | 4.2 | 0.0 | 2.7 |
+| 3 · long: 1.5M steps, 500k buffer, 256×256 | 94.8 | 1.1 | 4.1 | 0.0 | 0.1 |
 
 What each option does, and why it helped or not. The facts come first, then our reading; the conclusions are the team's.
 
@@ -456,6 +461,8 @@ What each option does, and why it helped or not. The facts come first, then our 
 - Action masking: PICK only if can_pick and DROP only if can_drop, in the greedy choice, in the ε-random choice and in the target's max. The diagnosis showed that the stuck timeouts were greedy policies repeating a no-effect PICK or DROP whose Q was wrong by a tiny margin. Masking removes those actions where they can't work, so that error can't happen. It also makes exploration cheaper: in most states 2 of the 6 random actions were wasted no-ops, and now every random action moves the agent. Stuck failures fall to 0.0% in envs 2 and 3 (from 1.1 and 2.4%), and takeoff comes earlier (env 2 0.40 → 0.23, env 3 0.50 → 0.30). It's the best 300k-step option in env 3 (93.1 ± 1.8, last network 92.4). What's left are 2-cell loops (6.7% in env 3), which masking can't fix because they are moves. Masking is built-in knowledge, the same affordance as D4's flags, so we'll have to justify it.
 - n-step returns (Unit 4.3). In env 1, n = 3 is the only option at 100% on every seed, with a last network at 99.9 and a low swing (4.7). Episodes are short (about 12 optimal steps), so 3 real rewards reach the pick reward quickly. In envs 2–3 it isn't a collapse but a delay. Every n-step run sits at 0% for 50–90% of training (takeoff env 2 0.65, env 3 0.85, against 0.40 / 0.50), and the runs that do take off finish high (env 2 97 / 99%, env 3 seed 2 92%). Before takeoff the values are pessimistic: Q(s₀) ≈ −3, against +8 to +10 for working agents. n = 5 is worse everywhere (env 3 never takes off).
 - Our hypothesis for the delay: SB3's n-step target uses the logged actions without an off-policy correction. While ε is high (1 → 0.05 over 90k steps) those are random actions that often crash within 3–5 steps, and the 100k buffer keeps that data until about 190k steps. The SB3 buffer itself handles episode ends correctly (we read the code). We tested it with n = 3 and ε decaying over 10% of training (`n3_expl01`, run after the combinations). Env 2 gave 98 / 99 / 0 (takeoff 0.70) and env 3 24.6 ± 34.8, worse than 64.7. The hypothesis isn't supported. The delay is real, but its cause is still open.
+- A 256×256 network with the same steps doesn't help anywhere (env 3 89.8 ± 3.7).
+- Long training in env 3: 1.5M steps, a 500k buffer and 256×256. Env 3 changes the object layout every episode, so 300k steps (about 8k episodes) cover few layouts. The imitation probe reached 98.7% with these inputs, so the representation was enough and data was the limit. The best checkpoint gives 94.8 ± 1.7, and 2-cell loops fall from 12.5% to 4.1%. The best checkpoints come at about 1.15M steps (77% of training), so 300k was far too short. This run changes three things at once (steps, buffer, width), and the wider net alone at 300k doesn't explain it (89.8).
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -491,6 +498,7 @@ What each option does, and why it helped or not. The facts come first, then our 
 | 2026-12-01 | 1–3 | lr decay 5e-4 → 5e-5; lr 1e-4 with 2× steps (§3.3.1) | lr decay 99.4 / 99.7 / 90.1, last network 99.7 / 98.1 / 88.5; lr 1e-4 99.5 / 99.0 / 83.7 | lr decay: env 2 frontier |
 | 2026-12-01 | 1–3 | action masking (§3.3.1) | 99.0 / 98.4 / 93.1; stuck failures 0.0% in envs 2–3 | env 3 frontier |
 | 2026-12-01 | 1–3 | n-step n = 3 / 5, and the ε hypothesis test (§3.3.1) | n = 3: 100.0 / 65.3 / 64.7; n = 5: 99.2 / 54.8 / 0.0; delayed takeoff in envs 2–3, hypothesis not supported | n = 3: env 1 frontier |
+| 2026-12-01 | 1–3 | 256×256 net; long env 3 (1.5M steps, 500k buffer, 256×256) (§3.3.1) | net256 99.4 / 93.7 / 89.8; long 94.8, loops 12.5 → 4.1% | long: env 3 frontier |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |
