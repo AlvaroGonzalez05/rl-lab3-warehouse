@@ -1,0 +1,13 @@
+greedy, 500 validation episodes (seed 2627), 300-step cap; % of episodes
+env2_final_d3_can_drop_s0: {'loop2 empty': 0.4, 'loop2 holding': 1.2, 'stuck empty': 3.6, 'success': 94.8}
+    stuck on: {'DROP while empty, can_pick=0': 5, 'PICK while empty, can_pick=0': 13}   mean Q gap best-2nd at stuck states 0.0203
+env2_final_d3_can_drop_s1: {'loop2 empty': 17.6, 'stuck empty': 23.0, 'success': 59.4}
+    stuck on: {'PICK while empty, can_pick=0': 91, 'DROP while empty, can_pick=0': 24}   mean Q gap best-2nd at stuck states 0.0139
+env2_final_d3_can_drop_s2: {'loop2 empty': 0.8, 'stuck empty': 1.0, 'stuck holding': 0.6, 'success': 97.6}
+    stuck on: {'PICK while empty, can_pick=0': 5, 'PICK while holding, can_pick=0': 3}   mean Q gap best-2nd at stuck states 0.0095
+env3_final_d3_can_drop_s0: {'loop2 empty': 13.6, 'loop2 holding': 7.2, 'stuck empty': 13.8, 'success': 65.4}
+    stuck on: {'DROP while empty, can_pick=1': 48, 'DROP while empty, can_pick=0': 15, 'PICK while empty, can_pick=0': 6}   mean Q gap best-2nd at stuck states 0.0140
+env3_final_d3_can_drop_s1: {'loop2 empty': 15.8, 'loop2 holding': 3.6, 'stuck empty': 6.2, 'success': 74.4}
+    stuck on: {'DROP while empty, can_pick=0': 15, 'DROP while empty, can_pick=1': 16}   mean Q gap best-2nd at stuck states 0.0218
+env3_final_d3_can_drop_s2: {'loop2 empty': 9.6, 'loop2 holding': 18.8, 'stuck empty': 4.6, 'stuck holding': 1.0, 'success': 66.0}
+    stuck on: {'PICK while holding, can_pick=0': 5, 'PICK while empty, can_pick=0': 19, 'DROP while empty, can_pick=0': 4}   mean Q gap best-2nd at stuck states 0.0236

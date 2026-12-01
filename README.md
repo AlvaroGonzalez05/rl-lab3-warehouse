@@ -20,6 +20,7 @@ VS Code / Jupyter: pick `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`)
 | `session2_warehouse/recompensa.py` | our reward functions (one per env, same signature) |
 | `analysis/` | measuring tools, run from inside `analysis/` (see below) |
 | `docs/state_representation.md` | current state representation (D4 = D3 + can_drop): definition, ray math, evidence, legality concern |
+| `docs/improvement_plan.md` | what to try next, in order, per env (directions for the team, not decisions) |
 | `NOTEBOOK.md` | the lab notebook the guide requires: env facts, tools, **design decisions**, experiment log. Everyone logs here. |
 
 ## Tools (`cd analysis`)
