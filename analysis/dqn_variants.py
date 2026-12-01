@@ -10,6 +10,8 @@ with w- the target network. Here:
 
     y = R + gamma * q̂(S', argmax_a' q̂(S', a', w), w-)
 
+* Action masking: PICK only when can_pick = 1 and DROP only when can_drop = 1. The mask applies to the
+  greedy action, to the random action of epsilon-greedy and to the max (or argmax) in the target.
 * Dueling head: q̂(s, a) = v(s) + A(s, a) - mean_a A(s, a), with v and A sharing the hidden layers.
 """
 
@@ -23,12 +25,43 @@ from stable_baselines3.dqn.policies import DQNPolicy, QNetwork
 from torch import nn
 from torch.nn import functional as F
 
-class VariantDQN(DQN):
-    """DQN with an optional Double DQN target."""
+PICK, DROP = 4, 5
 
-    def __init__(self, *args, double=False, **kwargs):
+
+class VariantDQN(DQN):
+    """DQN with an optional Double DQN target and action masking.
+
+    mask_cols = (column of can_pick, column of can_drop or None) in the feature vector.
+    """
+
+    def __init__(self, *args, double=False, mask_cols=None, **kwargs):
         self.double = double
+        self.mask_cols = mask_cols
         super().__init__(*args, **kwargs)
+
+    def allowed(self, obs):
+        """(batch, actions) boolean tensor: True where the action can be chosen."""
+        ok = th.ones(obs.shape[0], int(self.action_space.n), dtype=th.bool, device=obs.device)
+        pick, drop = self.mask_cols
+        ok[:, PICK] = obs[:, pick] > 0.5
+        if drop is not None and self.action_space.n > DROP:
+            ok[:, DROP] = obs[:, drop] > 0.5
+        return ok
+
+    def predict(self, observation, state=None, episode_start=None, deterministic=False):
+        if self.mask_cols is None:
+            return super().predict(observation, state, episode_start, deterministic)
+        obs = np.asarray(observation, dtype=np.float32)
+        single = obs.ndim == 1
+        obs = th.as_tensor(obs.reshape(1, -1) if single else obs, device=self.device)
+        ok = self.allowed(obs)
+        if not deterministic and np.random.rand() < self.exploration_rate:
+            action = np.array([np.random.choice(np.flatnonzero(row)) for row in ok.cpu().numpy()])
+        else:
+            with th.no_grad():
+                q = self.q_net(obs).masked_fill(~ok, -th.inf)
+            action = q.argmax(dim=1).cpu().numpy()
+        return (action[0] if single else action), state
 
     def train(self, gradient_steps, batch_size=100):
         """SB3's DQN.train with the target computed as in the module docstring."""
@@ -41,6 +74,8 @@ class VariantDQN(DQN):
             with th.no_grad():
                 q_target = self.q_net_target(data.next_observations)
                 q_choose = self.q_net(data.next_observations) if self.double else q_target
+                if self.mask_cols is not None:
+                    q_choose = q_choose.masked_fill(~self.allowed(data.next_observations), -th.inf)
                 a_next = q_choose.argmax(dim=1, keepdim=True)
                 y = data.rewards + (1 - data.dones) * gamma * q_target.gather(1, a_next)
             q = self.q_net(data.observations).gather(1, data.actions.long())

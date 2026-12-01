@@ -63,6 +63,9 @@ LINEAGE = {
         E(id="1.x6", run="env1_final_d4_lr1e4x2", date="2026-12-01", who="Claude", status="tested",
           change="lr 1e-4 with 2× the steps",
           why="Also steady (last 99.6), but it costs twice the steps for the same result."),
+        E(id="1.x7", run="env1_final_d4_mask", date="2026-12-01", who="Claude", status="tested",
+          change="Action masking",
+          why="Env 1 has no stuck failures to remove, so the result is within noise."),
     ],
     2: [
         E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -95,6 +98,9 @@ LINEAGE = {
         E(id="2.x5", run="env2_final_d4_lr1e4x2", date="2026-12-01", who="Claude", status="tested",
           change="lr 1e-4 with 2× the steps",
           why="A smaller constant step also steadies the curve (swing 5.1), but it needs twice the steps and the last network is lower (94.5)."),
+        E(id="2.x6", run="env2_final_d4_mask", date="2026-12-01", who="Claude", status="tested",
+          change="Action masking",
+          why="Removes every stuck failure (1.1 → 0.0%) and takes off earlier (0.40 → 0.23 of training), but the best checkpoint was already at 98.5%."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -127,6 +133,9 @@ LINEAGE = {
         E(id="3.x5", run="env3_final_d4_lr1e4x2", date="2026-12-01", who="Claude", status="tested",
           change="lr 1e-4 with 2× the steps",
           why="No gain (83.7) and more crashes (2.5%)."),
+        E(id="3.4", run="env3_final_d4_mask", date="2026-12-01", who="Claude", status="frontier",
+          change="Action masking",
+          why="Removes every stuck failure (2.4 → 0.0%). Every random action is now a move, and it takes off at 30% of training instead of 50%. 93.1 ± 1.8, last network 92.4."),
     ],
 }
 

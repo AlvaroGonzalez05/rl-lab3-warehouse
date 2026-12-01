@@ -4,6 +4,13 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Action masking
+
+The stuck timeouts were greedy policies repeating a PICK or DROP that can't work. Masking removes those actions where the D4 flags say they have no effect, in the action choice and in the target.
+Stuck failures fall to 0.0% in envs 2 and 3, and every random action is now a move, so learning takes off earlier (env 3 at 30% of training instead of 50%).
+Results: 99.0 / 98.4 / 93.1. It's the same affordance as D4's flags, so it is built-in knowledge we'll have to justify.
+Env 3 frontier: masking, 93.1 ± 1.8.
+
 ## Learning rate
 
 With a constant step size every minibatch moves the weights by the same amount, so the policy never settles (S&B §2.7). A linear decay from 5e-4 to 5e-5 makes the late updates small.

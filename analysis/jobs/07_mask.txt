@@ -1,0 +1,11 @@
+# action masking from can_pick / can_drop
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/07_mask.txt
+1 0 mask --mask
+1 1 mask --mask
+1 2 mask --mask
+2 0 mask --mask
+2 1 mask --mask
+2 2 mask --mask
+3 0 mask --mask
+3 1 mask --mask
+3 2 mask --mask

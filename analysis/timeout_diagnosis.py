@@ -16,11 +16,11 @@ import collections
 import json
 
 import numpy as np
-from stable_baselines3 import DQN
 
 from common import RESULTS, VALIDATION_SEED, W, episodes, make_env, start_episode
 from features import can_pick, held
 import train_reward as T
+from dqn_variants import VariantDQN
 
 RUNS = [f"env{e}_final_d3_can_drop_s{s}" for e in (2, 3) for s in range(3)]
 NAMES = ["UP", "DOWN", "LEFT", "RIGHT", "PICK", "DROP"]
@@ -31,7 +31,7 @@ def diagnose(run, n):
     env_id = int(run[3])
     args = json.load(open(RESULTS / "reward_rl" / f"{run}.json"))["args"]
     phi, _ = T.features_for(args["features"], env_id)
-    m = DQN.load(str(RESULTS / "reward_rl" / run) + ".zip", device="cpu")
+    m = VariantDQN.load(str(RESULTS / "reward_rl" / run) + ".zip", device="cpu")
     env = make_env(env_id, max_steps=MAX_STEPS)
     c, gaps, stuck = collections.Counter(), [], collections.Counter()
     for ep in episodes(env_id, n, VALIDATION_SEED):

@@ -7,7 +7,7 @@
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
 Selecting on other episodes keeps the final number unbiased. The last network is scored too ("final_last" in the json).
-DQN extensions (dqn_variants.py): --double, --dueling, --tau, --lr_end.
+DQN extensions (dqn_variants.py): --double, --dueling, --tau, --lr_end, --mask.
 Writes results/reward_rl/env{E}_{cfg}{_tag}_s{seed}.json (+ .zip model).
 """
 
@@ -41,6 +41,15 @@ PHI = F.concat(F.walls("LB"), F.rays, F.can_pick, F.can_drop, F.held, F.objects_
 
 def unified15(obs):
     return PHI(obs) / SCALE
+
+
+def names_for(name, env_id):
+    """Feature names of a feature set, to find the flag columns and to match inputs between envs."""
+    if name == "d4":
+        return team_state(env_id)[1]
+    if name in ("d3", "d3_can_drop"):
+        return state_features(has_object=env_id >= 2, objects=env_id == 3, can_drop_flag=name != "d3")[1]
+    raise ValueError(f"no feature names for {name}")
 
 
 def features_for(name, env_id):
@@ -109,6 +118,7 @@ def main():
     p.add_argument("--dueling", action="store_true", help="dueling head v + A - mean A")
     p.add_argument("--tau", type=float, default=1.0, help="soft target update (use with --target_update 1)")
     p.add_argument("--lr_end", type=float, default=None, help="linear learning-rate decay from --lr to this")
+    p.add_argument("--mask", action="store_true", help="PICK only if can_pick, DROP only if can_drop")
     a = p.parse_args()
 
     global phi
@@ -117,7 +127,12 @@ def main():
     env = FeatureWrapper(make_env(a.env, recompensa=rew, max_steps=a.max_steps), phi, dim)
     env.reset(seed=1000 + a.seed)
     lr = a.lr if a.lr_end is None else (lambda left: a.lr_end + (a.lr - a.lr_end) * left)
+    mask_cols = None
+    if a.mask:
+        names = names_for(a.features, a.env)
+        mask_cols = (names.index("can_pick"), names.index("can_drop") if "can_drop" in names else None)
     model = VariantDQN(DuelingPolicy if a.dueling else "MlpPolicy", env, double=a.double,
+                       mask_cols=mask_cols,
                        learning_rate=lr,
                        tau=a.tau,
                        buffer_size=a.buffer, learning_starts=2_000, batch_size=a.batch, gamma=0.99, train_freq=a.train_freq,
