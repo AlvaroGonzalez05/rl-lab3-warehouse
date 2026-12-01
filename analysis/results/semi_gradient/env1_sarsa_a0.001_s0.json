@@ -1,0 +1,114 @@
+{
+ "env": 1,
+ "alg": "sarsa",
+ "alpha": 0.001,
+ "seed": 0,
+ "steps": 150000,
+ "episodes": 7384,
+ "seconds": 41.16265392303467,
+ "args": {
+  "env": 1,
+  "alg": "sarsa",
+  "alpha": 0.001,
+  "seed": 0,
+  "steps": 150000,
+  "max_steps": 200,
+  "eps0": 0.1,
+  "eps_end": 0.7,
+  "net": "128,128",
+  "n_eval": 200
+ },
+ "curve": [
+  {
+   "t": 15000,
+   "success": 24.5,
+   "crash": 2.5,
+   "failed_drop": 0.0,
+   "timeout": 73.0,
+   "mean_extra": 0.14285714285714285
+  },
+  {
+   "t": 30000,
+   "success": 23.5,
+   "crash": 1.5,
+   "failed_drop": 0.0,
+   "timeout": 75.0,
+   "mean_extra": 0.2127659574468085
+  },
+  {
+   "t": 45000,
+   "success": 57.99999999999999,
+   "crash": 28.000000000000004,
+   "failed_drop": 0.0,
+   "timeout": 14.000000000000002,
+   "mean_extra": 2.189655172413793
+  },
+  {
+   "t": 60000,
+   "success": 42.5,
+   "crash": 10.5,
+   "failed_drop": 0.0,
+   "timeout": 47.0,
+   "mean_extra": 0.4470588235294118
+  },
+  {
+   "t": 75000,
+   "success": 60.5,
+   "crash": 35.5,
+   "failed_drop": 0.0,
+   "timeout": 4.0,
+   "mean_extra": 0.6611570247933884
+  },
+  {
+   "t": 90000,
+   "success": 57.49999999999999,
+   "crash": 12.0,
+   "failed_drop": 0.0,
+   "timeout": 30.5,
+   "mean_extra": 0.5739130434782609
+  },
+  {
+   "t": 105000,
+   "success": 56.99999999999999,
+   "crash": 27.500000000000004,
+   "failed_drop": 0.0,
+   "timeout": 15.5,
+   "mean_extra": 0.7894736842105263
+  },
+  {
+   "t": 120000,
+   "success": 54.50000000000001,
+   "crash": 27.0,
+   "failed_drop": 0.0,
+   "timeout": 18.5,
+   "mean_extra": 0.5871559633027523
+  },
+  {
+   "t": 135000,
+   "success": 58.5,
+   "crash": 30.5,
+   "failed_drop": 0.0,
+   "timeout": 11.0,
+   "mean_extra": 0.7350427350427351
+  },
+  {
+   "t": 150000,
+   "success": 64.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 36.0,
+   "mean_extra": 0.3828125
+  }
+ ],
+ "final": {
+  "success": 56.00000000000001,
+  "crash": 0.0,
+  "failed_drop": 0.0,
+  "timeout": 44.0,
+  "n": 500,
+  "mean_steps_success": 12.303571428571429,
+  "mean_extra": 0.4142857142857143,
+  "mean_optimal": 12.376,
+  "mean_return": NaN
+ }
+}

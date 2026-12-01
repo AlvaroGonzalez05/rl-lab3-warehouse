@@ -1,0 +1,114 @@
+{
+ "env": 1,
+ "alg": "sarsa",
+ "alpha": 0.0003,
+ "seed": 0,
+ "steps": 150000,
+ "episodes": 3436,
+ "seconds": 46.53420972824097,
+ "args": {
+  "env": 1,
+  "alg": "sarsa",
+  "alpha": 0.0003,
+  "seed": 0,
+  "steps": 150000,
+  "max_steps": 200,
+  "eps0": 0.1,
+  "eps_end": 0.7,
+  "net": "128,128",
+  "n_eval": 200
+ },
+ "curve": [
+  {
+   "t": 15000,
+   "success": 30.0,
+   "crash": 6.0,
+   "failed_drop": 0.0,
+   "timeout": 64.0,
+   "mean_extra": 0.2
+  },
+  {
+   "t": 30000,
+   "success": 31.5,
+   "crash": 6.0,
+   "failed_drop": 0.0,
+   "timeout": 62.5,
+   "mean_extra": 0.20634920634920634
+  },
+  {
+   "t": 45000,
+   "success": 28.499999999999996,
+   "crash": 9.5,
+   "failed_drop": 0.0,
+   "timeout": 62.0,
+   "mean_extra": 1.7543859649122806
+  },
+  {
+   "t": 60000,
+   "success": 23.5,
+   "crash": 13.0,
+   "failed_drop": 0.0,
+   "timeout": 63.5,
+   "mean_extra": 1.574468085106383
+  },
+  {
+   "t": 75000,
+   "success": 22.0,
+   "crash": 8.0,
+   "failed_drop": 0.0,
+   "timeout": 70.0,
+   "mean_extra": 0.25
+  },
+  {
+   "t": 90000,
+   "success": 20.0,
+   "crash": 3.0,
+   "failed_drop": 0.0,
+   "timeout": 77.0,
+   "mean_extra": 0.175
+  },
+  {
+   "t": 105000,
+   "success": 32.5,
+   "crash": 4.0,
+   "failed_drop": 0.0,
+   "timeout": 63.5,
+   "mean_extra": 0.4
+  },
+  {
+   "t": 120000,
+   "success": 53.0,
+   "crash": 34.5,
+   "failed_drop": 0.0,
+   "timeout": 12.5,
+   "mean_extra": 0.9811320754716981
+  },
+  {
+   "t": 135000,
+   "success": 29.5,
+   "crash": 7.5,
+   "failed_drop": 0.0,
+   "timeout": 63.0,
+   "mean_extra": 0.01694915254237288
+  },
+  {
+   "t": 150000,
+   "success": 40.0,
+   "crash": 8.0,
+   "failed_drop": 0.0,
+   "timeout": 52.0,
+   "mean_extra": 0.275
+  }
+ ],
+ "final": {
+  "success": 30.8,
+  "crash": 9.2,
+  "failed_drop": 0.0,
+  "timeout": 60.0,
+  "n": 500,
+  "mean_steps_success": 10.603896103896103,
+  "mean_extra": 0.4155844155844156,
+  "mean_optimal": 12.376,
+  "mean_return": NaN
+ }
+}

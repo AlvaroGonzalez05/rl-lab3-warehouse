@@ -1,0 +1,115 @@
+{
+ "env": 2,
+ "alg": "q_learning",
+ "alpha": 0.01,
+ "seed": 2,
+ "steps": 300000,
+ "episodes": 5906,
+ "seconds": 84.40697693824768,
+ "args": {
+  "env": 2,
+  "alg": "q_learning",
+  "alpha": 0.01,
+  "seed": 2,
+  "steps": 300000,
+  "max_steps": 200,
+  "eps0": 0.1,
+  "eps_end": 0.7,
+  "net": "128,128",
+  "n_eval": 200,
+  "tag": ""
+ },
+ "curve": [
+  {
+   "t": 30000,
+   "success": 0.0,
+   "crash": 50.5,
+   "failed_drop": 0.0,
+   "timeout": 49.5,
+   "mean_extra": NaN
+  },
+  {
+   "t": 60000,
+   "success": 0.0,
+   "crash": 6.5,
+   "failed_drop": 0.0,
+   "timeout": 93.5,
+   "mean_extra": NaN
+  },
+  {
+   "t": 90000,
+   "success": 9.0,
+   "crash": 48.5,
+   "failed_drop": 0.0,
+   "timeout": 42.5,
+   "mean_extra": 0.5555555555555556
+  },
+  {
+   "t": 120000,
+   "success": 0.0,
+   "crash": 34.5,
+   "failed_drop": 0.0,
+   "timeout": 65.5,
+   "mean_extra": NaN
+  },
+  {
+   "t": 150000,
+   "success": 0.0,
+   "crash": 35.5,
+   "failed_drop": 0.0,
+   "timeout": 64.5,
+   "mean_extra": NaN
+  },
+  {
+   "t": 180000,
+   "success": 24.0,
+   "crash": 15.0,
+   "failed_drop": 0.0,
+   "timeout": 61.0,
+   "mean_extra": 5.020833333333333
+  },
+  {
+   "t": 210000,
+   "success": 39.5,
+   "crash": 32.5,
+   "failed_drop": 0.0,
+   "timeout": 28.000000000000004,
+   "mean_extra": 3.240506329113924
+  },
+  {
+   "t": 240000,
+   "success": 43.0,
+   "crash": 32.5,
+   "failed_drop": 0.0,
+   "timeout": 24.5,
+   "mean_extra": 11.046511627906977
+  },
+  {
+   "t": 270000,
+   "success": 60.0,
+   "crash": 40.0,
+   "failed_drop": 0.0,
+   "timeout": 0.0,
+   "mean_extra": 9.625
+  },
+  {
+   "t": 300000,
+   "success": 78.5,
+   "crash": 20.5,
+   "failed_drop": 0.0,
+   "timeout": 1.0,
+   "mean_extra": 7.872611464968153
+  }
+ ],
+ "final": {
+  "success": 78.2,
+  "crash": 20.0,
+  "failed_drop": 0.0,
+  "timeout": 1.7999999999999998,
+  "n": 500,
+  "mean_steps_success": 47.40920716112532,
+  "mean_extra": 8.506393861892583,
+  "mean_optimal": 37.664,
+  "mean_return": NaN
+ }
+}

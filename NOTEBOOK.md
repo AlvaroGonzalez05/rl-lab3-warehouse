@@ -332,6 +332,24 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
   | own NN-based Sarsa(λ) / Q(λ) (traces, no replay) | eligibility traces are also "viewed favourably" | traces plus non-linear FA is less standard and less stable; few references |
 - Questions: which one can you defend line by line in the individual questions? Does the same algorithm cover env 1 → 3?
   Does transferring weights from env 1 to env 2 count as one agent (5 vs 6 actions)? (to confirm with the lecturer)
+- **Lab algorithms vs DQN (2026-12-01, Álvaro asked to try the Sarsa / Q-learning of the previous labs)**. `semi_gradient.py`: P3's semi-gradient
+  Sarsa / Q-learning loop and update (one transition at a time, no replay, no target net; terminated → target R, truncated → bootstrap),
+  with q̂ = the same 128×128 MLP as DQN instead of tile coding (D1; choice confirmed by Álvaro), plain SGD, grad clip 10, P3's ε (0.1 → 0 by 70%).
+  State D4, reward `final`, same step budget as DQN (150k env 1, 300k envs 2–3), 500 validation episodes.
+  α swept on seed 0 (3e-4 … 1e-1): 1e-2 is best everywhere, above it learning collapses. Seeds 0–2 at α = 1e-2:
+
+  | env | DQN (D4 = d3_can_drop runs) | semi-gradient Q-learning | semi-gradient Sarsa |
+  |---|---|---|---|
+  | 1 | **98.5 ± 1.5** (crash 0) | 93.9 ± 2.7 (90 / 97 / 95), crash 5.0% | 89.5 ± 7.1 (99 / 81 / 89), crash 5.3% |
+  | 2 | **83.9 ± 17.4** (crash 0) | 47.7 ± 25.7 (49 / 15 / 78), crash 21% | 15.1 ± 21.4 (0 / 45 / 0) |
+  | 3 | **68.6 ± 4.0** | 5.0 ± 7.1 (0 / 15 / 0) | 0.0 |
+
+  - DQN is better in every env, and the gap grows with the task (env 3: 69% vs ≤ 5%). α was picked on seed 0, which favours the lab algorithms, and they still lose.
+  - ε from 1.0 (DQN's start) instead of 0.1: env 2 Q-learning 24.8 ± 7.0% (worse), Sarsa / env 3: 0% (seed 0). Exploration isn't the bottleneck.
+  - Reading (hypothesis, not tested separately): without replay, consecutive transitions are strongly correlated and each update moves the whole network
+    (the "deadly triad": function approximation + bootstrapping + off-policy for Q-learning). Replay and the target network are what DQN adds to the same update.
+    A replay-only or target-only ablation would test which of the two matters.
+  - Sarsa < Q-learning here, unlike P3: with ε → 0 on a network, the on-policy target chases a noisy policy.
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -360,6 +378,7 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
 | 2026-11-27 | 1–2 | **P4** RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | P4 in `recompensa.py` |
 | 2026-12-01 | 1–3 | P4 (`final`) retrained with D3 vs unified 15 vs D3 + can_drop, 3 seeds (Álvaro) | env 1 equal (98.5); envs 2–3: D3 2.3% / 0.1% (never delivers); D3 + can_drop 83.9% / 68.6% ≈ unified 15 (86.7% / 63.5%) | team decides can_drop |
 | 2026-12-01 | 2–3 | **D4** (Álvaro): D3 + can_drop | — | ✅ |
+| 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 
 ## 5 · Open questions for the lecturer
 - Presentation date and room split (handout: 1 work session + 1 presentation session).

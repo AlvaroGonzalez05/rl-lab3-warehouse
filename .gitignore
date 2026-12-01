@@ -12,3 +12,4 @@ analysis/results/geodesic/
 analysis/results/reward_rl/*.zip
 analysis/results/reward_rl/logs/
 
+analysis/results/semi_gradient/logs/

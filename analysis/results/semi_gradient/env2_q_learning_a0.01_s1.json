@@ -1,0 +1,115 @@
+{
+ "env": 2,
+ "alg": "q_learning",
+ "alpha": 0.01,
+ "seed": 1,
+ "steps": 300000,
+ "episodes": 5125,
+ "seconds": 85.9339189529419,
+ "args": {
+  "env": 2,
+  "alg": "q_learning",
+  "alpha": 0.01,
+  "seed": 1,
+  "steps": 300000,
+  "max_steps": 200,
+  "eps0": 0.1,
+  "eps_end": 0.7,
+  "net": "128,128",
+  "n_eval": 200,
+  "tag": ""
+ },
+ "curve": [
+  {
+   "t": 30000,
+   "success": 0.0,
+   "crash": 52.0,
+   "failed_drop": 0.0,
+   "timeout": 48.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 60000,
+   "success": 15.5,
+   "crash": 15.5,
+   "failed_drop": 0.0,
+   "timeout": 69.0,
+   "mean_extra": 0.3870967741935484
+  },
+  {
+   "t": 90000,
+   "success": 5.0,
+   "crash": 23.5,
+   "failed_drop": 0.0,
+   "timeout": 71.5,
+   "mean_extra": 0.0
+  },
+  {
+   "t": 120000,
+   "success": 21.0,
+   "crash": 39.0,
+   "failed_drop": 0.0,
+   "timeout": 40.0,
+   "mean_extra": 2.0
+  },
+  {
+   "t": 150000,
+   "success": 11.0,
+   "crash": 37.5,
+   "failed_drop": 0.0,
+   "timeout": 51.5,
+   "mean_extra": 7.2727272727272725
+  },
+  {
+   "t": 180000,
+   "success": 22.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 78.0,
+   "mean_extra": 2.6818181818181817
+  },
+  {
+   "t": 210000,
+   "success": 9.5,
+   "crash": 50.0,
+   "failed_drop": 0.0,
+   "timeout": 40.5,
+   "mean_extra": 0.5263157894736842
+  },
+  {
+   "t": 240000,
+   "success": 42.5,
+   "crash": 23.5,
+   "failed_drop": 0.0,
+   "timeout": 34.0,
+   "mean_extra": 4.8
+  },
+  {
+   "t": 270000,
+   "success": 40.0,
+   "crash": 37.5,
+   "failed_drop": 0.0,
+   "timeout": 22.5,
+   "mean_extra": 4.8125
+  },
+  {
+   "t": 300000,
+   "success": 55.00000000000001,
+   "crash": 25.0,
+   "failed_drop": 0.0,
+   "timeout": 20.0,
+   "mean_extra": 2.7363636363636363
+  }
+ ],
+ "final": {
+  "success": 49.4,
+  "crash": 26.6,
+  "failed_drop": 0.0,
+  "timeout": 24.0,
+  "n": 500,
+  "mean_steps_success": 40.92307692307692,
+  "mean_extra": 3.5587044534412957,
+  "mean_optimal": 37.664,
+  "mean_return": NaN
+ }
+}
