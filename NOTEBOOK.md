@@ -306,6 +306,20 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
 - Kept documented **for debate**, not adopted: `can_drop`, the 12 shelf-corner distances (and the P3 distances).
 - Check (2026-11-25, 5 seeds, `results/feature_probe/d3_no_held_*`): env 2, D3 + has_object **94.6 ± 3.5%** vs D3 without has_object **13.1 ± 2.9%** (86.5% timeouts). has_object is required.
 - Open: the flags' legality (trust check above) is settled only by an RL ablation with vs without flags under the same reward.
+- **RL check, P4 reward × D3 (2026-12-01, Álvaro asked to retrain P4 with D3)**: same DQN as the P4 sweep (`train_reward.py --cfg final --features …`, defaults, 150k steps env 1 / 300k envs 2–3),
+  seeds 0–2, final greedy policy on 500 validation episodes (`results/reward_rl/summary.txt`). The 15-input baseline was completed to 3 seeds.
+
+  | env | unified 15 (Esperanza's runs) | D3 (+ has_object, + objects in env 3) | D3 + can_drop |
+  |---|---|---|---|
+  | 1 | 98.5 ± 0.9 (98 / 100 / 98) | 98.5 ± 1.5 (100 / 96 / 99) | — (no drop action) |
+  | 2 | 86.7 ± 4.6 (90 / 80 / 90) | **2.3 ± 3.3** (0 / 0 / 7), 97% timeouts | 83.9 ± 17.4 (95 / 59 / 98) |
+  | 3 | 63.5 ± 1.9 (63 / 61 / 66) | **0.1** (0 / 0 / 0), 96% timeouts | 68.6 ± 4.0 (65 / 74 / 66) |
+
+  - Without `can_drop`, RL never delivers: 0% failed drops, almost all timeouts. A drop outside the zone ends the episode at −100, and without the flag the network doesn't learn where DROP is safe.
+    The imitation probe (D3 + has_object 94.6% in env 2, without can_drop) didn't show this: the flag matters for learnability under RL, not for information.
+  - With `can_drop`, D3 matches the 15-input set (env 3: it is the same information, x, y = the two wall distances). Env 2 seed 1 at 59% shows the run-to-run spread.
+  - Reproducibility: rerunning Esperanza's env 1 seed 0 here gives 96.4% vs her 97.8% (`env1_final_repro_s0`), so DQN runs are not bit-identical across machines/trainer versions; ±2 points is noise.
+  - **For the team**: this is evidence on the open can_drop debate, not a decision.
 
 ### 3.3 Algorithm and approximator
 - Since D1, the approximator is a neural network. What remains open (trade-offs only, the choice is yours):
@@ -342,6 +356,7 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
 | 2026-11-25 | 1–3 | **D3** (Álvaro): x, y, 4 rays, can_pick; can_drop / corners kept for debate | — | ✅ |
 | 2026-11-26 | 1–3 | **P4** reward (Esperanza): literal + variants through `reward_check` (`run_reward_variants.py`) | literal fails (suicide in env 1, never delivers in env 2/3); PBRS form of the same terms: no violations in envs 1–3 | team decides |
 | 2026-11-27 | 1–2 | **P4** RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | P4 in `recompensa.py` |
+| 2026-12-01 | 1–3 | P4 (`final`) retrained with D3 vs unified 15 vs D3 + can_drop, 3 seeds (Álvaro) | env 1 equal (98.5); envs 2–3: D3 2.3% / 0.1% (never delivers); D3 + can_drop 83.9% / 68.6% ≈ unified 15 (86.7% / 63.5%) | team decides can_drop |
 
 ## 5 · Open questions for the lecturer
 - Presentation date and room split (handout: 1 work session + 1 presentation session).

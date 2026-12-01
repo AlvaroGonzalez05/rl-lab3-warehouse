@@ -1,0 +1,118 @@
+{
+ "env": 3,
+ "cfg": "final_d3_can_drop",
+ "seed": 2,
+ "steps": 300000,
+ "seconds": 126.73634791374207,
+ "args": {
+  "env": 3,
+  "cfg": "final",
+  "seed": 2,
+  "steps": 300000,
+  "max_steps": 200,
+  "every": 0,
+  "n_eval": 200,
+  "keep_best": false,
+  "lr": 0.0005,
+  "target_update": 1000,
+  "expl_frac": 0.3,
+  "buffer": 100000,
+  "net": "128,128",
+  "tag": "",
+  "features": "d3_can_drop"
+ },
+ "best_t": null,
+ "curve": [
+  {
+   "t": 30000,
+   "success": 0.0,
+   "crash": 1.0,
+   "failed_drop": 0.0,
+   "timeout": 99.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 60000,
+   "success": 0.0,
+   "crash": 0.5,
+   "failed_drop": 0.0,
+   "timeout": 99.5,
+   "mean_extra": NaN
+  },
+  {
+   "t": 90000,
+   "success": 46.0,
+   "crash": 2.5,
+   "failed_drop": 0.0,
+   "timeout": 51.5,
+   "mean_extra": 2.652173913043478
+  },
+  {
+   "t": 120000,
+   "success": 34.5,
+   "crash": 1.0,
+   "failed_drop": 0.0,
+   "timeout": 64.5,
+   "mean_extra": 7.072463768115942
+  },
+  {
+   "t": 150000,
+   "success": 62.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 37.5,
+   "mean_extra": 3.256
+  },
+  {
+   "t": 180000,
+   "success": 64.0,
+   "crash": 0.5,
+   "failed_drop": 0.0,
+   "timeout": 35.5,
+   "mean_extra": 4.5234375
+  },
+  {
+   "t": 210000,
+   "success": 56.00000000000001,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 44.0,
+   "mean_extra": 2.6964285714285716
+  },
+  {
+   "t": 240000,
+   "success": 65.5,
+   "crash": 12.0,
+   "failed_drop": 0.0,
+   "timeout": 22.5,
+   "mean_extra": 2.6259541984732824
+  },
+  {
+   "t": 270000,
+   "success": 86.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 13.5,
+   "mean_extra": 2.8728323699421967
+  },
+  {
+   "t": 300000,
+   "success": 63.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 37.0,
+   "mean_extra": 4.261904761904762
+  }
+ ],
+ "final": {
+  "success": 66.0,
+  "crash": 0.0,
+  "failed_drop": 0.0,
+  "timeout": 34.0,
+  "n": 500,
+  "mean_steps_success": 38.121212121212125,
+  "mean_extra": 4.248484848484848,
+  "mean_optimal": 35.044,
+  "mean_return": NaN
+ }
+}

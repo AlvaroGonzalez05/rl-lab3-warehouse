@@ -2,6 +2,7 @@
 
     uv run python train_reward.py --env 1 --cfg final --seed 0 --steps 150000
     uv run python train_reward.py --env 2 --cfg final --seed 0 --steps 600000 --keep_best --lr 1e-4 --target_update 5000 --tag stable
+    uv run python train_reward.py --env 3 --cfg final --features d3 --seed 0 --steps 300000
 
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
@@ -27,7 +28,7 @@ from stable_baselines3.common.callbacks import BaseCallback  # noqa: E402
 import feature_sets as F  # noqa: E402
 from common import RESULTS, VALIDATION_SEED, make_env  # noqa: E402
 from evaluate import evaluate, summarize  # noqa: E402
-from features import FeatureWrapper  # noqa: E402
+from features import FeatureWrapper, scaled, state_features  # noqa: E402
 from reward_configs import CONFIGS  # noqa: E402
 
 OUT = RESULTS / "reward_rl"
@@ -36,8 +37,19 @@ SCALE = np.array([10, 10, 10, 10, 10, 10, 1, 1, 1, 10, 10, 10, 10, 10, 10], np.f
 PHI = F.concat(F.walls("LB"), F.rays, F.can_pick, F.can_drop, F.held, F.objects_raw)  # unified 15 (round 3)
 
 
-def phi(obs):
+def unified15(obs):
     return PHI(obs) / SCALE
+
+
+def features_for(name, env_id):
+    """(phi, dim). d3: x, y, 4 rays, can_pick, + has_object (envs 2-3), + object positions (env 3). d3_can_drop adds can_drop."""
+    if name == "unified15":
+        return unified15, 15
+    f, names = state_features(has_object=env_id >= 2, objects=env_id == 3, can_drop_flag=name == "d3_can_drop")
+    return scaled(f, names), len(names)
+
+
+phi = unified15
 
 
 def policy_of(model):
@@ -85,10 +97,13 @@ def main():
     p.add_argument("--buffer", type=int, default=100_000)
     p.add_argument("--net", default="128,128", help="hidden layers, e.g. 256,256")
     p.add_argument("--tag", default="", help="suffix for the output files, e.g. 'stable'")
+    p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop"))
     a = p.parse_args()
 
+    global phi
+    phi, dim = features_for(a.features, a.env)
     rew = CONFIGS[a.env][a.cfg]
-    env = FeatureWrapper(make_env(a.env, recompensa=rew, max_steps=a.max_steps), phi, 15)
+    env = FeatureWrapper(make_env(a.env, recompensa=rew, max_steps=a.max_steps), phi, dim)
     env.reset(seed=1000 + a.seed)
     model = DQN("MlpPolicy", env, learning_rate=a.lr, buffer_size=a.buffer, learning_starts=2_000,
                 batch_size=128, gamma=0.99, train_freq=4, gradient_steps=1, target_update_interval=a.target_update,
@@ -105,7 +120,7 @@ def main():
 
     final = summarize(evaluate(policy_of(model), a.env, 500))
     OUT.mkdir(parents=True, exist_ok=True)
-    name = a.cfg + (f"_{a.tag}" if a.tag else "")
+    name = a.cfg + ("" if a.features == "unified15" else f"_{a.features}") + (f"_{a.tag}" if a.tag else "")
     tag = f"env{a.env}_{name}_s{a.seed}"
     json.dump({"env": a.env, "cfg": name, "seed": a.seed, "steps": a.steps, "seconds": dt, "args": vars(a),
                "best_t": cb.best_t, "curve": cb.rows, "final": final},

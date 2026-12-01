@@ -1,3 +1,9 @@
-env 1 | final            |  150000 steps | 2 seeds | success  98.8 ±  1.0 (98 / 100) | crash   0.1 ±  0.1 | drop   0.0 ±  0.0 | timeout   1.1 ±  1.1 | extra   0.3 ±  0.1 | curve mean  90.7
-env 2 | final            |  300000 steps | 1 seeds | success  90.2 ±  0.0 (90) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout   9.8 ±  0.0 | extra   2.5 ±  0.0 | curve mean  68.2
-env 3 | final            |  300000 steps | 1 seeds | success  63.0 ±  0.0 (63) | crash   1.0 ±  0.0 | drop   0.0 ±  0.0 | timeout  36.0 ±  0.0 | extra   1.8 ±  0.0 | curve mean  51.6
+env 1 | final            |  150000 steps | 3 seeds | success  98.5 ±  0.9 (98 / 100 / 98) | crash   0.1 ±  0.1 | drop   0.0 ±  0.0 | timeout   1.5 ±  1.0 | extra   0.3 ±  0.1 | curve mean  91.0
+env 1 | final_d3         |  150000 steps | 3 seeds | success  98.5 ±  1.5 (100 / 96 / 99) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout   1.5 ±  1.5 | extra   0.3 ±  0.1 | curve mean  89.6
+env 1 | final_repro      |  150000 steps | 1 seeds | success  96.4 ±  0.0 (96) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout   3.6 ±  0.0 | extra   0.2 ±  0.0 | curve mean  83.9
+env 2 | final            |  300000 steps | 3 seeds | success  86.7 ±  4.6 (90 / 80 / 90) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout  13.3 ±  4.6 | extra   1.4 ±  0.8 | curve mean  47.9
+env 2 | final_d3         |  300000 steps | 3 seeds | success   2.3 ±  3.3 (0 / 0 / 7) | crash   0.3 ±  0.5 | drop   0.0 ±  0.0 | timeout  97.3 ±  3.1 | extra   6.5 ±  0.0 | curve mean   0.2
+env 2 | final_d3_can_drop |  300000 steps | 3 seeds | success  83.9 ± 17.4 (95 / 59 / 98) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout  16.1 ± 17.4 | extra   0.8 ±  0.3 | curve mean  59.9
+env 3 | final            |  300000 steps | 3 seeds | success  63.5 ±  1.9 (63 / 61 / 66) | crash   0.3 ±  0.5 | drop   0.0 ±  0.0 | timeout  36.2 ±  1.9 | extra   4.9 ±  2.8 | curve mean  49.3
+env 3 | final_d3         |  300000 steps | 3 seeds | success   0.1 ±  0.1 (0 / 0 / 0) | crash   4.1 ±  4.2 | drop   0.0 ±  0.0 | timeout  95.9 ±  4.3 | extra  14.0 ±  0.0 | curve mean   0.0
+env 3 | final_d3_can_drop |  300000 steps | 3 seeds | success  68.6 ±  4.1 (65 / 74 / 66) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout  31.4 ±  4.1 | extra   3.8 ±  0.9 | curve mean  46.2
