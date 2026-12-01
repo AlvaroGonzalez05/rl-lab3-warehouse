@@ -1,8 +1,14 @@
 # Changelog
 
 One entry per commit, newest first. Each entry says what changed, why, and what the numbers said. The full reasoning is in
-`NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
-All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
+`NOTEBOOK.md` §3.3.1–3.3.3, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
+All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test entry.
+
+## Test seed for the final agents
+
+We ran the three frontier runs on the test seed (500001) for the first time, 500 greedy episodes per network (`analysis/test_eval.py`).
+Every seed: env 1 99.8, env 2 99.7, env 3 99.3. One network per env is proposed as the agent, picked on validation alone so its test score stays unbiased: env 1 seed 1 (100.0), env 2 seed 1 (99.8), env 3 seed 1 (99.2).
+No crashes or failed drops; the few failures are timeouts. Test and validation agree within a point, so choosing on validation didn't overfit it.
 
 ## Frontier per env
 

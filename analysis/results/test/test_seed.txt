@@ -1,0 +1,15 @@
+test seed 500001, 500 greedy episodes per network
+env 1 (env1_final_d4_n3, 5 seeds): test success 99.8 (min 99.4, max 100.0)
+  env1_final_d4_n3_s0: val 100.0% extra 0.94 | test 100.0% crash 0.0% drop 0.0% timeout 0.0% extra 0.80
+  env1_final_d4_n3_s1: val 100.0% extra 0.75 | test 100.0% crash 0.0% drop 0.0% timeout 0.0% extra 0.63  <- agent
+  env1_final_d4_n3_s2: val 100.0% extra 0.79 | test 100.0% crash 0.0% drop 0.0% timeout 0.0% extra 0.67
+  env1_final_d4_n3_s3: val  98.8% extra 0.91 | test  99.4% crash 0.0% drop 0.0% timeout 0.6% extra 0.71
+  env1_final_d4_n3_s4: val 100.0% extra 1.51 | test  99.6% crash 0.0% drop 0.0% timeout 0.4% extra 1.39
+env 2 (env2_final_d4_lrdecay_mask, 3 seeds): test success 99.7 (min 99.4, max 99.8)
+  env2_final_d4_lrdecay_mask_s0: val  99.6% extra 0.44 | test  99.4% crash 0.0% drop 0.0% timeout 0.6% extra 0.39
+  env2_final_d4_lrdecay_mask_s1: val 100.0% extra 0.56 | test  99.8% crash 0.0% drop 0.0% timeout 0.2% extra 0.58  <- agent
+  env2_final_d4_lrdecay_mask_s2: val  99.6% extra 0.25 | test  99.8% crash 0.0% drop 0.0% timeout 0.2% extra 0.31
+env 3 (env3_final_d4_long_mask_lrdecay, 3 seeds): test success 99.3 (min 99.2, max 99.6)
+  env3_final_d4_long_mask_lrdecay_s0: val  99.2% extra 0.35 | test  99.6% crash 0.0% drop 0.0% timeout 0.4% extra 0.28
+  env3_final_d4_long_mask_lrdecay_s1: val  99.4% extra 0.33 | test  99.2% crash 0.0% drop 0.0% timeout 0.8% extra 0.26  <- agent
+  env3_final_d4_long_mask_lrdecay_s2: val  99.0% extra 0.23 | test  99.2% crash 0.0% drop 0.0% timeout 0.8% extra 0.18
