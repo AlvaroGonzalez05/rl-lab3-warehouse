@@ -16,6 +16,10 @@ Read `README.md` (setup, layout, tools) and `NOTEBOOK.md` (verified env facts §
 - Decisions use the validation seed (2627). The test seed (500001) is only for the final numbers.
 - Batch runs and plots: `MPLBACKEND=Agg`. Don't open render windows in experiments.
 
+## Current state representation
+- D3 (team, 2026-11-25): x, y, 4 rays, can_pick, from `analysis/features.py`; + has_object (envs 2–3), + object positions (env 3).
+  can_drop and corners are under debate. Details: `docs/state_representation.md`. Don't change it without a team decision.
+
 ## Env traps (details in NOTEBOOK §1)
 - On `choque`, `nueva_obs` keeps the **old** position. Read crashes from `evento`.
 - `sin_efecto` actions never end an episode, and truncation is at 20 000 steps. Set `max_steps` for training.

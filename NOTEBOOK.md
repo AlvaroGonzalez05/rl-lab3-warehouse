@@ -96,7 +96,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 
 ## 3 · Design (Álvaro's decisions; Claude only codes and questions them)
 
-Status: D1 decided; D2 (features, provisional) decided after probing P1. Each block lists the questions the handout or guide forces, and what a good answer must justify.
+Status: D1 decided; state representation **D3** decided (below, and `docs/state_representation.md`). Each block lists the questions the handout or guide forces, and what a good answer must justify.
 
 **Decision D1 (Álvaro, 2026-11-20): no tile coding, and one approach for all three environments.**
 We know tile coding would most likely work for env 1, but we use the same approach for the whole lab, envs 1–3.
@@ -300,6 +300,13 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 4. **Env 3: anything that doesn't see the objects is ~0%** (it learns the average layout and loops). Raw object coordinates bring it to ~82%. How the objects enter (raw, relative, nearest...) is the open §3.2 question.
 5. ~99% per-state accuracy still means ~80–95% episode success: errors compound over 12–40 steps, and one wrong action next to a shelf is a crash.
 
+**Decision D3 (Álvaro, 2026-11-25): the state is (x, y, ray_up, ray_down, ray_left, ray_right, can_pick)**, "the simplest, most elegant solution".
+Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray math, the evidence and the legality concern are written up in `docs/state_representation.md`.
+- Required on top in later envs (the state isn't complete without them): `has_object` (envs 2–3) and the object positions (env 3).
+- Kept documented **for debate**, not adopted: `can_drop`, the 12 shelf-corner distances (and the P3 distances).
+- Check (2026-11-25, 5 seeds, `results/feature_probe/d3_no_held_*`): env 2, D3 + has_object **94.6 ± 3.5%** vs D3 without has_object **13.1 ± 2.9%** (86.5% timeouts). has_object is required.
+- Open: the flags' legality (trust check above) is settled only by an RL ablation with vs without flags under the same reward.
+
 ### 3.3 Algorithm and approximator
 - Since D1, the approximator is a neural network. What remains open (trade-offs only, the choice is yours):
   | option | for | against |
@@ -331,6 +338,8 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 | 2026-11-25 | 1–3 | P3 round 5: same metrics with 1% / 5% of the data | any distance helps at 1% (env 1: 36 → 57–69%); metric differences within noise; geodesic not better than Manhattan | team decides |
 | 2026-11-25 | 1–3 | **trust check** (Álvaro's doubt): none / margins / flags × 4 networks × 3 seeds, validation + fresh seed, failure mechanism | flags 97–100% in all nets and on the fresh seed; flags ⇔ optimal pick/drop (100%); without flags fails stuck on no-ops at the boundaries; margins only +1–3 | flags kept provisionally; RL ablation pending |
 | 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
+| 2026-11-25 | 2 | D3 without has_object (check) | 13.1% vs 94.6% with it (86.5% timeouts) | has_object required |
+| 2026-11-25 | 1–3 | **D3** (Álvaro): x, y, 4 rays, can_pick; can_drop / corners kept for debate | — | ✅ |
 | 2026-11-26 | 1–3 | **P4** reward (Esperanza): literal + variants through `reward_check` (`run_reward_variants.py`) | literal fails (suicide in env 1, never delivers in env 2/3); PBRS form of the same terms: no violations in envs 1–3 | team decides |
 | 2026-11-27 | 1–2 | **P4** RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | P4 in `recompensa.py` |
 

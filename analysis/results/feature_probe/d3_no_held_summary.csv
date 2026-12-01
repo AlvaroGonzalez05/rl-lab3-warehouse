@@ -1,0 +1,5 @@
+,,,,,,test_action_acc,test_action_acc,test_ctg_mae,test_ctg_mae,success,success,crash,crash,failed_drop,failed_drop,timeout,timeout,extra,extra
+,,,,,,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+env,arch,frac,features,origin,dim,,,,,,,,,,,,,,
+2,mlp,1.0,xy + rays + can_pick,Álvaro,8,99.71,0.14,0.55,0.06,94.6,3.53,0.53,0.3,4.87,3.57,0.0,0.0,0.17,0.06
+2,mlp,1.0,"xy + rays + can_pick, without has_object",check (D3),7,79.84,0.04,9.11,0.05,13.07,2.89,0.0,0.0,0.4,0.6,86.53,2.64,3.69,2.26

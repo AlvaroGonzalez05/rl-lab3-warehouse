@@ -1,0 +1,6 @@
+
+=== env 2 · mlp · 5 seeds · 1 of the training data ===
+                                          dim  test_action_acc  test_ctg_mae  success  success_sd  crash  timeout  extra
+features                                                                                                                
+xy + rays + can_pick                      8.0            99.71          0.55    94.60        3.53   0.53     0.00   0.17
+xy + rays + can_pick, without has_object  7.0            79.84          9.11    13.07        2.89   0.00    86.53   3.69
