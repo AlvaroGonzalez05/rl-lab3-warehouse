@@ -122,6 +122,12 @@ LINEAGE = {
         E(id="2.x10", run="env2_final_d4_net256", date="2026-12-01", who="Claude", status="tested",
           change="256×256 network",
           why="No gain (93.7 ± 4.9). With one fixed layout, capacity isn't what's missing."),
+        E(id="2.x11", run="env2_final_d4_init", date="2026-12-01", who="Claude", status="rejected",
+          change="Start from env-1 weights, ε from 1.0",
+          why="The random phase overwrites the transferred values (0 / 96 / 8%)."),
+        E(id="2.x12", run="env2_final_d4_init_e03", date="2026-12-01", who="Claude", status="tested",
+          change="Start from env-1 weights, ε from 0.3",
+          why="Steady last network (96.7 ± 2.2), but the env-1 net knows nothing about DROP, so the best checkpoint doesn't improve."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -172,6 +178,12 @@ LINEAGE = {
         E(id="3.5", run="env3_final_d4_long", date="2026-12-01", who="Claude", status="frontier",
           change="1.5M steps, 500k buffer, 256×256",
           why="Data was the limit: the imitation probe reaches 98.7% with these inputs. 2-cell loops fall from 12.5% to 4.1%, and the best checkpoints come at about 1.15M steps."),
+        E(id="3.x10", run="env3_final_d4_init", date="2026-12-01", who="Claude", status="rejected",
+          change="Start from env-2 weights, ε from 1.0",
+          why="83.0 ± 6.8, last network 57.2. The random phase undoes the transfer, as in env 2."),
+        E(id="3.x11", run="env3_final_d4_init_e03", date="2026-12-01", who="Claude", status="tested",
+          change="Start from env-2 weights, ε from 0.3",
+          why="90.3 ± 2.5, taking off at 27% of training instead of 50%. The env-2 agent already delivers on its own layout."),
     ],
 }
 

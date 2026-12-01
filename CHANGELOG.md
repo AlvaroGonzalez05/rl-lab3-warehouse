@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Transfer from the previous env
+
+The env-1 network already picks objects up, and the env-2 network already delivers on its own layout, so starting from them could save training.
+With ε from 1.0 the random phase overwrites what was transferred (env 2: 0 / 96 / 8%). With ε from 0.3 it works: env 2 97.7 with a steady last network, env 3 90.3 taking off at 27% of training instead of 50%.
+No frontier change. Whether this still counts as one agent is a question for the lecturer.
+
 ## Network size and long training
 
 A 256×256 network with the same steps doesn't help (99.4 / 93.7 / 89.8).

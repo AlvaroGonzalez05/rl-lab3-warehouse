@@ -1,0 +1,14 @@
+# start from the previous env's kb network (same seed), epsilon from 1.0 or 0.3
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/10_transfer.txt
+2 0 init --init env1_final_d4_kb_s0
+2 1 init --init env1_final_d4_kb_s1
+2 2 init --init env1_final_d4_kb_s2
+2 0 init_e03 --init env1_final_d4_kb_s0 --expl_init 0.3
+2 1 init_e03 --init env1_final_d4_kb_s1 --expl_init 0.3
+2 2 init_e03 --init env1_final_d4_kb_s2 --expl_init 0.3
+3 0 init --init env2_final_d4_kb_s0
+3 1 init --init env2_final_d4_kb_s1
+3 2 init --init env2_final_d4_kb_s2
+3 0 init_e03 --init env2_final_d4_kb_s0 --expl_init 0.3
+3 1 init_e03 --init env2_final_d4_kb_s1 --expl_init 0.3
+3 2 init_e03 --init env2_final_d4_kb_s2 --expl_init 0.3

@@ -55,6 +55,8 @@ Current frontier: **2.3 lr decay 5e-4 → 5e-5** at 99.7% (`env2_final_d4_lrdeca
 | 2.x8 | 2026-12-01 | Claude | n-step returns, n = 5 | rejected | **54.8 ± 32.2** (27 / 100 / 37) | 54.3 | stuck 23.3 · loops 14.4 · crash 7.5 | Worse than n = 3 (54.8), and the first option with real crashes (7.5%). |
 | 2.x9 | 2026-12-01 | Claude | n = 3, ε decay over 10% (hypothesis test) | rejected | **65.9 ± 46.6** (98 / 99 / 0) | 64.5 | stuck 27.9 · loops 6.3 · crash 0.0 | Tests whether n-step is delayed by random-ε data in the buffer. Still 98 / 99 / 0 with takeoff at 0.70, so the hypothesis isn't supported. The cause of the delay is open. |
 | 2.x10 | 2026-12-01 | Claude | 256×256 network | tested | **93.7 ± 4.9** (93 / 88 / 100) | 90.0 | stuck 2.1 · loops 4.2 · crash 0.0 | No gain (93.7 ± 4.9). With one fixed layout, capacity isn't what's missing. |
+| 2.x11 | 2026-12-01 | Claude | Start from env-1 weights, ε from 1.0 | rejected | **34.8 ± 43.7** (0 / 96 / 8) | 33.2 | stuck 35.0 · loops 29.7 · crash 0.5 | The random phase overwrites the transferred values (0 / 96 / 8%). |
+| 2.x12 | 2026-12-01 | Claude | Start from env-1 weights, ε from 0.3 | tested | **97.7 ± 1.7** (100 / 95 / 98) | 96.7 | stuck 0.6 · loops 1.7 · crash 0.0 | Steady last network (96.7 ± 2.2), but the env-1 net knows nothing about DROP, so the best checkpoint doesn't improve. |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)
@@ -83,6 +85,8 @@ Current frontier: **3.5 1.5M steps, 500k buffer, 256×256** at 94.8% (`env3_fina
 | 3.x8 | 2026-12-01 | Claude | n = 3, ε decay over 10% (hypothesis test) | rejected | **24.6 ± 34.8** (0 / 0 / 74) | 24.9 | stuck 36.0 · loops 39.1 · crash 0.3 | Worse than n = 3 with the default schedule (24.6 vs 64.7). Shorter exploration doesn't fix n-step here. |
 | 3.x9 | 2026-12-01 | Claude | 256×256 network, 300k steps | tested | **89.8 ± 3.7** (95 / 86 / 89) | 78.1 | stuck 3.3 · loops 4.2 · crash 2.7 | 89.8 ± 3.7. A wider net alone isn't the answer. |
 | 3.5 | 2026-12-01 | Claude | 1.5M steps, 500k buffer, 256×256 | **frontier** | **94.8 ± 1.7** (97 / 94 / 94) | 85.9 | stuck 1.1 · loops 4.1 · crash 0.1 | Data was the limit: the imitation probe reaches 98.7% with these inputs. 2-cell loops fall from 12.5% to 4.1%, and the best checkpoints come at about 1.15M steps. |
+| 3.x10 | 2026-12-01 | Claude | Start from env-2 weights, ε from 1.0 | rejected | **83.0 ± 6.8** (93 / 78 / 79) | 57.2 | stuck 4.5 · loops 12.3 · crash 0.1 | 83.0 ± 6.8, last network 57.2. The random phase undoes the transfer, as in env 2. |
+| 3.x11 | 2026-12-01 | Claude | Start from env-2 weights, ε from 0.3 | tested | **90.3 ± 2.5** (87 / 93 / 90) | 88.0 | stuck 4.3 · loops 5.3 · crash 0.2 | 90.3 ± 2.5, taking off at 27% of training instead of 50%. The env-2 agent already delivers on its own layout. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

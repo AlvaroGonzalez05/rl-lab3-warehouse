@@ -418,6 +418,8 @@ Best-checkpoint success %, mean ± sd over seeds, with the last network's mean i
 | n = 3, ε decay over 10% of training | — | 65.9 ± 46.6 (last 64.5) | 24.6 ± 34.8 (last 24.9) |
 | 256×256 net, same steps | 99.4 ± 0.4 (last 95.7) | 93.7 ± 4.9 (last 90.0) | 89.8 ± 3.7 (last 78.1) |
 | long: 1.5M steps, 500k buffer, 256×256 | — | — | 94.8 ± 1.7 (last 85.9) |
+| transfer from the previous env, ε from 1.0 `--init` | — | 34.8 ± 43.7 (last 33.2) | 83.0 ± 6.8 (last 57.2) |
+| transfer, ε from 0.3 `--expl_init` | — | 97.7 ± 1.7 (last 96.7) | 90.3 ± 2.5 (last 88.0) |
 
 Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 500 validation episodes, mean over seeds, % of episodes):
 
@@ -435,6 +437,8 @@ Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 5
 | 2 · n-step, n = 5 | 54.8 | 23.3 | 14.4 | 0.0 | 7.5 |
 | 2 · n = 3, ε decay over 10% of training | 65.9 | 27.9 | 6.3 | 0.0 | 0.0 |
 | 2 · 256×256 net, same steps | 93.7 | 2.1 | 4.2 | 0.0 | 0.0 |
+| 2 · transfer from the previous env, ε from 1.0 | 34.8 | 35.0 | 28.2 | 1.5 | 0.5 |
+| 2 · transfer, ε from 0.3 | 97.7 | 0.6 | 1.7 | 0.0 | 0.0 |
 | 3 · baseline | 85.0 | 2.4 | 12.5 | 0.0 | 0.1 |
 | 3 · Double DQN | 83.7 | 5.7 | 10.4 | 0.1 | 0.2 |
 | 3 · dueling head | 82.8 | 7.1 | 9.8 | 0.3 | 0.0 |
@@ -448,6 +452,8 @@ Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 5
 | 3 · n = 3, ε decay over 10% of training | 24.6 | 36.0 | 38.0 | 1.1 | 0.3 |
 | 3 · 256×256 net, same steps | 89.8 | 3.3 | 4.2 | 0.0 | 2.7 |
 | 3 · long: 1.5M steps, 500k buffer, 256×256 | 94.8 | 1.1 | 4.1 | 0.0 | 0.1 |
+| 3 · transfer from the previous env, ε from 1.0 | 83.0 | 4.5 | 12.2 | 0.1 | 0.1 |
+| 3 · transfer, ε from 0.3 | 90.3 | 4.3 | 5.2 | 0.1 | 0.2 |
 
 What each option does, and why it helped or not. The facts come first, then our reading; the conclusions are the team's.
 
@@ -463,6 +469,8 @@ What each option does, and why it helped or not. The facts come first, then our 
 - Our hypothesis for the delay: SB3's n-step target uses the logged actions without an off-policy correction. While ε is high (1 → 0.05 over 90k steps) those are random actions that often crash within 3–5 steps, and the 100k buffer keeps that data until about 190k steps. The SB3 buffer itself handles episode ends correctly (we read the code). We tested it with n = 3 and ε decaying over 10% of training (`n3_expl01`, run after the combinations). Env 2 gave 98 / 99 / 0 (takeoff 0.70) and env 3 24.6 ± 34.8, worse than 64.7. The hypothesis isn't supported. The delay is real, but its cause is still open.
 - A 256×256 network with the same steps doesn't help anywhere (env 3 89.8 ± 3.7).
 - Long training in env 3: 1.5M steps, a 500k buffer and 256×256. Env 3 changes the object layout every episode, so 300k steps (about 8k episodes) cover few layouts. The imitation probe reached 98.7% with these inputs, so the representation was enough and data was the limit. The best checkpoint gives 94.8 ± 1.7, and 2-cell loops fall from 12.5% to 4.1%. The best checkpoints come at about 1.15M steps (77% of training), so 300k was far too short. This run changes three things at once (steps, buffer, width), and the wider net alone at 300k doesn't explain it (89.8).
+- Transfer from the previous env (curriculum, `transplant` in `dqn_variants.py`). The env-1 network already goes to an object and picks it up, and the env-2 network already delivers on its own fixed layout. Inputs are matched by feature name, and a new action (DROP from env 1 to env 2) keeps fresh weights. Before any training, the env-1 network picks the object up in 100% of env-2 episodes, and the env-2 network delivers in 57.5% of env-3 episodes.
+- It works only if ε restarts low. With ε from 1.0, the random phase fills the buffer with random-policy data and overwrites the transferred values (env 2: 0 / 96 / 8%). With ε from 0.3, env 2 gives 97.7 (last network 96.7 ± 2.2, steadier than the baseline) and env 3 gives 90.3, taking off at 0.27 of training instead of 0.50. In env 2 it takes off later than the baseline (0.53 vs 0.40), because the env-1 network knows nothing about the drop and ε = 0.3 explores less. In env 3 it starts from an agent that already delivers. The lecturer still has to confirm that this counts as one agent (§5).
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -499,6 +507,7 @@ What each option does, and why it helped or not. The facts come first, then our 
 | 2026-12-01 | 1–3 | action masking (§3.3.1) | 99.0 / 98.4 / 93.1; stuck failures 0.0% in envs 2–3 | env 3 frontier |
 | 2026-12-01 | 1–3 | n-step n = 3 / 5, and the ε hypothesis test (§3.3.1) | n = 3: 100.0 / 65.3 / 64.7; n = 5: 99.2 / 54.8 / 0.0; delayed takeoff in envs 2–3, hypothesis not supported | n = 3: env 1 frontier |
 | 2026-12-01 | 1–3 | 256×256 net; long env 3 (1.5M steps, 500k buffer, 256×256) (§3.3.1) | net256 99.4 / 93.7 / 89.8; long 94.8, loops 12.5 → 4.1% | long: env 3 frontier |
+| 2026-12-01 | 2–3 | transfer from the previous env, ε from 1.0 / 0.3 (§3.3.1) | ε 1.0: 34.8 / 83.0; ε 0.3: 97.7 / 90.3, earlier takeoff in env 3 | no (lecturer to confirm transfer) |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |

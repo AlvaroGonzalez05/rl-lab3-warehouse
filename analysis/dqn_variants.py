@@ -13,6 +13,7 @@ with w- the target network. Here:
 * Action masking: PICK only when can_pick = 1 and DROP only when can_drop = 1. The mask applies to the
   greedy action, to the random action of epsilon-greedy and to the max (or argmax) in the target.
 * Dueling head: q̂(s, a) = v(s) + A(s, a) - mean_a A(s, a), with v and A sharing the hidden layers.
+* transplant: copies a trained network into a new one for the next env (curriculum).
 """
 
 from __future__ import annotations
@@ -115,3 +116,31 @@ class DuelingPolicy(DQNPolicy):
         return DuelingQNetwork(**net_args).to(self.device)
 
 
+def transplant(src, src_names, dst, dst_names):
+    """Copies the MLP of `src` into `dst` (online and target networks).
+
+    Inputs are matched by feature name. A new input gets zero weights, so at first the copy ignores it.
+    Hidden layers are copied as they are. Output rows are copied for the source's actions; a new action
+    (DROP when going from env 1 to env 2) keeps its fresh weights and gets the mean bias of the others.
+    """
+    cols = [src_names.index(n) if n in src_names else None for n in dst_names]
+    for net in ("q_net", "q_net_target"):
+        s_layers = [m for m in getattr(src.policy, net).q_net if isinstance(m, nn.Linear)]
+        d_layers = [m for m in getattr(dst.policy, net).q_net if isinstance(m, nn.Linear)]
+        assert len(s_layers) == len(d_layers), "same hidden layers required"
+        with th.no_grad():
+            for i, (s, d) in enumerate(zip(s_layers, d_layers)):
+                if i == 0:
+                    d.weight.zero_()
+                    for j, c in enumerate(cols):
+                        if c is not None:
+                            d.weight[:, j] = s.weight[:, c]
+                    d.bias.copy_(s.bias)
+                elif i == len(s_layers) - 1:
+                    k = s.weight.shape[0]
+                    d.weight[:k] = s.weight
+                    d.bias[:k] = s.bias
+                    d.bias[k:] = s.bias.mean()
+                else:
+                    d.weight.copy_(s.weight)
+                    d.bias.copy_(s.bias)

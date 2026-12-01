@@ -7,7 +7,7 @@
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
 Selecting on other episodes keeps the final number unbiased. The last network is scored too ("final_last" in the json).
-DQN extensions (dqn_variants.py): --double, --dueling, --tau, --lr_end, --mask, --n_steps.
+DQN extensions (dqn_variants.py): --double, --dueling, --tau, --lr_end, --mask, --n_steps, --init / --expl_init.
 Writes results/reward_rl/env{E}_{cfg}{_tag}_s{seed}.json (+ .zip model).
 """
 
@@ -29,7 +29,7 @@ from stable_baselines3.common.callbacks import BaseCallback  # noqa: E402
 import feature_sets as F  # noqa: E402
 from common import RESULTS, VALIDATION_SEED, make_env  # noqa: E402
 from evaluate import evaluate, summarize  # noqa: E402
-from dqn_variants import DuelingPolicy, VariantDQN  # noqa: E402
+from dqn_variants import DuelingPolicy, VariantDQN, transplant  # noqa: E402
 from features import FeatureWrapper, scaled, state_features, team_state  # noqa: E402
 from reward_configs import CONFIGS  # noqa: E402
 
@@ -120,6 +120,8 @@ def main():
     p.add_argument("--lr_end", type=float, default=None, help="linear learning-rate decay from --lr to this")
     p.add_argument("--mask", action="store_true", help="PICK only if can_pick, DROP only if can_drop")
     p.add_argument("--n_steps", type=int, default=1, help="n-step returns")
+    p.add_argument("--init", default=None, help="start from this run's network, e.g. env1_final_d4_kb_s0")
+    p.add_argument("--expl_init", type=float, default=1.0, help="initial epsilon")
     a = p.parse_args()
 
     global phi
@@ -137,10 +139,15 @@ def main():
                        learning_rate=lr,
                        tau=a.tau,
                        n_steps=a.n_steps,
+                       exploration_initial_eps=a.expl_init,
                        buffer_size=a.buffer, learning_starts=2_000, batch_size=a.batch, gamma=0.99, train_freq=a.train_freq,
                        gradient_steps=1, target_update_interval=a.target_update, exploration_fraction=a.expl_frac,
                        exploration_final_eps=0.05, max_grad_norm=10, policy_kwargs={"net_arch": [int(n) for n in a.net.split(",")]},
                        seed=a.seed, verbose=0, device="cpu")
+    if a.init:
+        src_args = json.load(open(OUT / f"{a.init}.json"))["args"]
+        src = DQN.load(str(OUT / a.init) + ".zip", device="cpu")
+        transplant(src, names_for(src_args["features"], src_args["env"]), model, names_for(a.features, a.env))
     every = a.every or max(a.steps // 10, 1)
     cb = Curve(a.env, every, a.n_eval, a.keep_best)
     t0 = time.time()
