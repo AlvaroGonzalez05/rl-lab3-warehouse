@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Target network schedule
+
+A slower target should make DQN steadier. Updating it every 5000 steps instead of 1000 made every env worse (99.1 / 76.9 / 78.1), probably because values then propagate back one step per refresh and 300k steps give only 60 refreshes.
+Soft updates (τ = 0.005) are within noise in envs 1–2 and give 90.1 in env 3, the first single option to beat the env-3 baseline. Its last network still swings, though.
+Env 3 frontier: soft targets, 90.1 ± 2.8.
+
 ## Dueling head
 
 The stuck agents were near-ties between actions, and a dueling head only has to learn the differences between actions on top of a shared V(s).

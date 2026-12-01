@@ -51,6 +51,12 @@ LINEAGE = {
         E(id="1.x2", run="env1_final_d4_dueling", date="2026-12-01", who="Claude", status="tested",
           change="Dueling head",
           why="Within noise (99.5), and the last network drops to 94.5."),
+        E(id="1.x3", run="env1_final_d4_tu5k", date="2026-12-01", who="Claude", status="tested",
+          change="Target network every 5000 steps",
+          why="The best checkpoint is fine (99.1) but the last network falls to 75.1. A slower target makes the policy less steady."),
+        E(id="1.x4", run="env1_final_d4_soft", date="2026-12-01", who="Claude", status="tested",
+          change="Soft target updates, τ = 0.005",
+          why="Within noise (98.8). One seed's last network falls to 71%."),
     ],
     2: [
         E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -71,6 +77,12 @@ LINEAGE = {
         E(id="2.x2", run="env2_final_d4_dueling", date="2026-12-01", who="Claude", status="rejected",
           change="Dueling head",
           why="Expected to help with near-tied actions. Worse in env 2 (91.9)."),
+        E(id="2.x3", run="env2_final_d4_tu5k", date="2026-12-01", who="Claude", status="rejected",
+          change="Target network every 5000 steps",
+          why="Values propagate back about one step per target refresh, and 300k steps give only 60 refreshes. 76.9, last network 38.0."),
+        E(id="2.x4", run="env2_final_d4_soft", date="2026-12-01", who="Claude", status="tested",
+          change="Soft target updates, τ = 0.005",
+          why="Within noise of the baseline (98.0), last network 89.6."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -91,6 +103,12 @@ LINEAGE = {
         E(id="3.x2", run="env3_final_d4_dueling", date="2026-12-01", who="Claude", status="rejected",
           change="Dueling head",
           why="No gain (82.8). Only the curve is steadier (swing 8.9)."),
+        E(id="3.x3", run="env3_final_d4_tu5k", date="2026-12-01", who="Claude", status="rejected",
+          change="Target network every 5000 steps",
+          why="Worse (78.1), for the same reason as in env 2."),
+        E(id="3.3", run="env3_final_d4_soft", date="2026-12-01", who="Claude", status="frontier",
+          change="Soft target updates, τ = 0.005",
+          why="90.1 ± 2.8 against 85.0 ± 4.3. Env 3 is the only env where soft targets help, and the last network still swings (79.0 ± 15.9)."),
     ],
 }
 

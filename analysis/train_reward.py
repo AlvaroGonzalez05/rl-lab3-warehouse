@@ -7,7 +7,7 @@
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
 Selecting on other episodes keeps the final number unbiased. The last network is scored too ("final_last" in the json).
-DQN extensions (dqn_variants.py): --double, --dueling.
+DQN extensions (dqn_variants.py): --double, --dueling, --tau.
 Writes results/reward_rl/env{E}_{cfg}{_tag}_s{seed}.json (+ .zip model).
 """
 
@@ -107,6 +107,7 @@ def main():
     p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop", "d4"))
     p.add_argument("--double", action="store_true", help="Double DQN target")
     p.add_argument("--dueling", action="store_true", help="dueling head v + A - mean A")
+    p.add_argument("--tau", type=float, default=1.0, help="soft target update (use with --target_update 1)")
     a = p.parse_args()
 
     global phi
@@ -116,6 +117,7 @@ def main():
     env.reset(seed=1000 + a.seed)
     model = VariantDQN(DuelingPolicy if a.dueling else "MlpPolicy", env, double=a.double,
                        learning_rate=a.lr,
+                       tau=a.tau,
                        buffer_size=a.buffer, learning_starts=2_000, batch_size=a.batch, gamma=0.99, train_freq=a.train_freq,
                        gradient_steps=1, target_update_interval=a.target_update, exploration_fraction=a.expl_frac,
                        exploration_final_eps=0.05, max_grad_norm=10, policy_kwargs={"net_arch": [int(n) for n in a.net.split(",")]},

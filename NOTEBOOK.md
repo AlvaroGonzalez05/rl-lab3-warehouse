@@ -408,6 +408,8 @@ Best-checkpoint success %, mean ± sd over seeds, with the last network's mean i
 | baseline `kb` (plain DQN, keep best) | 98.1 ± 2.1 (last 98.5) | 98.5 ± 0.8 (last 83.9) | 85.0 ± 4.3 (last 68.6) |
 | Double DQN `--double` | 99.9 ± 0.1 (last 96.9) | 93.9 ± 1.8 (last 84.1) | 83.7 ± 2.0 (last 66.3) |
 | dueling head `--dueling` | 99.5 ± 0.5 (last 94.5) | 91.9 ± 5.4 (last 76.9) | 82.8 ± 3.3 (last 82.0) |
+| target network every 5000 steps | 99.1 ± 1.1 (last 75.1) | 76.9 ± 10.4 (last 38.0) | 78.1 ± 5.9 (last 71.5) |
+| soft target, τ = 0.005 `--tau` | 98.8 ± 0.4 (last 90.0) | 98.0 ± 1.3 (last 89.6) | 90.1 ± 2.8 (last 79.0) |
 
 Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 500 validation episodes, mean over seeds, % of episodes):
 
@@ -416,15 +418,21 @@ Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 5
 | 2 · baseline | 98.5 | 1.1 | 0.3 | 0.0 | 0.0 |
 | 2 · Double DQN | 93.9 | 3.3 | 2.7 | 0.0 | 0.0 |
 | 2 · dueling head | 91.9 | 5.3 | 2.9 | 0.0 | 0.0 |
+| 2 · target network every 5000 steps | 76.9 | 8.0 | 14.7 | 0.0 | 0.4 |
+| 2 · soft target, τ = 0.005 | 98.0 | 1.5 | 0.5 | 0.0 | 0.0 |
 | 3 · baseline | 85.0 | 2.4 | 12.5 | 0.0 | 0.1 |
 | 3 · Double DQN | 83.7 | 5.7 | 10.4 | 0.1 | 0.2 |
 | 3 · dueling head | 82.8 | 7.1 | 9.8 | 0.3 | 0.0 |
+| 3 · target network every 5000 steps | 78.1 | 6.6 | 14.5 | 0.0 | 0.8 |
+| 3 · soft target, τ = 0.005 | 90.1 | 1.7 | 7.7 | 0.0 | 0.4 |
 
 What each option does, and why it helped or not. The facts come first, then our reading; the conclusions are the team's.
 
 - Keep the best checkpoint. DQN's greedy policy keeps changing after it has learned the task. One update shifts Q in nearby states too (function approximation), and when two actions are almost tied a small shift flips the argmax. So the last network is a random draw from a policy that keeps changing, not the best one it learned. The curves swing by 10–20 points between checkpoints after takeoff (swing 9.6 / 20.5 / 14.5). Picking the checkpoint on separate episodes lifts the baseline from 83.9 ± 17.4 to 98.5 ± 0.8 in env 2 and from 68.6 to 85.0 in env 3. This is model selection, not better learning. It's legitimate because the selection episodes are never used for the reported number. It becomes the baseline `kb` for every option below.
 - Double DQN (Unit 6 map). The max in the target over noisy, near-tied values is biased upward, so we expected Double DQN to help. It didn't in any env, and env 2 got worse (93.9). At the start state, the baseline's Q overestimates the return its own greedy policy gets by 0.1 to 0.5 in env 2 and by 1.5 to 3.0 in env 3 (scaled reward). In env 3 most of that gap is the agent believing it will succeed in episodes where it then loops, so the error is in which action wins, not a uniform upward bias. Overestimation isn't the bottleneck here.
 - Dueling head. V(s) carries the shared value and A(s, a) only has to learn the small differences between actions, which is exactly our near-tie problem. It didn't help: env 2 91.9, env 3 82.8. Env 3's curve is steadier (swing 8.9), and that's all.
+- Target network every 5000 steps instead of 1000. It's worse in every env, most of all env 2 (76.9, last network 38.0). Our hypothesis: bootstrapped values propagate back about one step per target refresh, and 300k steps give only 60 refreshes.
+- Soft target updates (τ = 0.005, every step). Within noise in envs 1–2. In env 3 it gives 90.1 ± 2.8 against 85.0, the first single option to beat the baseline there, but its last network still swings (79.0 ± 15.9).
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -456,6 +464,7 @@ What each option does, and why it helped or not. The facts come first, then our 
 | 2026-12-01 | 1–3 | keep the best checkpoint (`kb`, §3.3.1), 3 seeds | best checkpoint 98.1 / 98.5 / 85.0 against last network 98.5 / 83.9 / 68.6 | ✅ new baseline |
 | 2026-12-01 | 1–3 | Double DQN (§3.3.1; Álvaro) | 99.9 / 93.9 / 83.7: no gain, worse in env 2; Q(s0) bias is small in env 2 | no |
 | 2026-12-01 | 1–3 | dueling head (§3.3.1) | 99.5 / 91.9 / 82.8: no gain | no |
+| 2026-12-01 | 1–3 | target network every 5000 steps; soft target τ = 0.005 (§3.3.1) | tu5k 99.1 / 76.9 / 78.1 (worse); soft 98.8 / 98.0 / 90.1 (env 3 only) | soft: env 3 frontier |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |

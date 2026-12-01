@@ -1,0 +1,3 @@
+greedy, 500 validation episodes (seed 2627), 300-step cap; % of episodes
+env1_final_d4_tu5k_s0: {'crash': 0.2, 'loop2 empty': 2.2, 'success': 97.6}
+    stuck on: {}

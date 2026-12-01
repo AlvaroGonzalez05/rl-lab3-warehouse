@@ -20,6 +20,8 @@ Current frontier: **1.2 Keep the best checkpoint (picked on selection episodes, 
 | 1.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint (picked on selection episodes, not validation) | **frontier** | **98.1 ± 2.1** (100 / 95 / 100) | 98.5 | stuck 0.9 · loops 1.0 · crash 0.0 | A protocol change for every env, because greedy DQN policies swing between checkpoints. In env 1 it changes nothing: it was already at about 98%. |
 | 1.x1 | 2026-12-01 | Álvaro | Double DQN | tested | **99.9 ± 0.1** (100 / 100 / 100) | 96.9 | stuck 0.1 · loops 0.0 · crash 0.0 | Expected to cut the overestimation that comes from a max over near-tied values. In env 1 the gain is within seed noise, and the last network is less steady (96.9). |
 | 1.x2 | 2026-12-01 | Claude | Dueling head | tested | **99.5 ± 0.5** (100 / 99 / 100) | 94.5 | stuck 0.1 · loops 0.4 · crash 0.0 | Within noise (99.5), and the last network drops to 94.5. |
+| 1.x3 | 2026-12-01 | Claude | Target network every 5000 steps | tested | **99.1 ± 1.1** (98 / 100 / 100) | 75.1 | stuck 0.0 · loops 0.8 · crash 0.1 | The best checkpoint is fine (99.1) but the last network falls to 75.1. A slower target makes the policy less steady. |
+| 1.x4 | 2026-12-01 | Claude | Soft target updates, τ = 0.005 | tested | **98.8 ± 0.4** (99 / 98 / 99) | 90.0 | stuck 0.1 · loops 1.1 · crash 0.0 | Within noise (98.8). One seed's last network falls to 71%. |
 
 ![curves](../analysis/results/frontier/curves_env1.png)
 ![failures](../analysis/results/frontier/failures_env1.png)
@@ -38,13 +40,15 @@ Current frontier: **2.2 Keep the best checkpoint** at 98.5% (`env2_final_d4_kb_s
 | 2.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint | **frontier** | **98.5 ± 0.8** (98 / 98 / 100) | 83.9 | stuck 1.1 · loops 0.3 · crash 0.0 | The timeout diagnosis showed that the last network is a random draw from a policy that keeps changing (curves swing by about 20 points). Picking the checkpoint on separate episodes recovers the peak: 83.9 → 98.5. |
 | 2.x1 | 2026-12-01 | Álvaro | Double DQN | rejected | **93.9 ± 1.8** (95 / 91 / 96) | 84.1 | stuck 3.3 · loops 2.7 · crash 0.0 | Overestimation isn't the bottleneck: Q(s0) is only 0.1 to 0.5 above the return the greedy policy gets. Worse in env 2 (93.9). |
 | 2.x2 | 2026-12-01 | Claude | Dueling head | rejected | **91.9 ± 5.4** (95 / 84 / 96) | 76.9 | stuck 5.3 · loops 2.9 · crash 0.0 | Expected to help with near-tied actions. Worse in env 2 (91.9). |
+| 2.x3 | 2026-12-01 | Claude | Target network every 5000 steps | rejected | **76.9 ± 10.4** (88 / 63 / 80) | 38.0 | stuck 8.0 · loops 14.7 · crash 0.4 | Values propagate back about one step per target refresh, and 300k steps give only 60 refreshes. 76.9, last network 38.0. |
+| 2.x4 | 2026-12-01 | Claude | Soft target updates, τ = 0.005 | tested | **98.0 ± 1.3** (99 / 96 / 99) | 89.6 | stuck 1.5 · loops 0.5 · crash 0.0 | Within noise of the baseline (98.0), last network 89.6. |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)
 
 ## Env 3
 
-Current frontier: **3.2 Keep the best checkpoint** at 85.0% (`env3_final_d4_kb_s*`).
+Current frontier: **3.3 Soft target updates, τ = 0.005** at 90.1% (`env3_final_d4_soft_s*`).
 
 ![lineage](../analysis/results/frontier/lineage_env3.png)
 
@@ -56,6 +60,8 @@ Current frontier: **3.2 Keep the best checkpoint** at 85.0% (`env3_final_d4_kb_s
 | 3.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint | **frontier** | **85.0 ± 4.3** (87 / 79 / 89) | 68.6 | stuck 2.4 · loops 12.5 · crash 0.1 | Same swinging curves as env 2: the best checkpoint scores 85.0 against a last network at 68.6. |
 | 3.x1 | 2026-12-01 | Álvaro | Double DQN | rejected | **83.7 ± 2.0** (86 / 83 / 82) | 66.3 | stuck 5.7 · loops 10.5 · crash 0.2 | No gain (83.7). The Q(s0) error here is about which action wins, not a uniform upward bias. |
 | 3.x2 | 2026-12-01 | Claude | Dueling head | rejected | **82.8 ± 3.3** (79 / 82 / 87) | 82.0 | stuck 7.1 · loops 10.1 · crash 0.0 | No gain (82.8). Only the curve is steadier (swing 8.9). |
+| 3.x3 | 2026-12-01 | Claude | Target network every 5000 steps | rejected | **78.1 ± 5.9** (85 / 71 / 78) | 71.5 | stuck 6.6 · loops 14.5 · crash 0.8 | Worse (78.1), for the same reason as in env 2. |
+| 3.3 | 2026-12-01 | Claude | Soft target updates, τ = 0.005 | **frontier** | **90.1 ± 2.8** (94 / 89 / 88) | 79.0 | stuck 1.7 · loops 7.7 · crash 0.4 | 90.1 ± 2.8 against 85.0 ± 4.3. Env 3 is the only env where soft targets help, and the last network still swings (79.0 ± 15.9). |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)
