@@ -96,7 +96,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 
 ## 3 · Design (Álvaro's decisions; Claude only codes and questions them)
 
-Status: D1 decided; state representation **D3** decided (below, and `docs/state_representation.md`). Each block lists the questions the handout or guide forces, and what a good answer must justify.
+Status: D1 decided; state representation **D4** (= D3 + can_drop) decided (below, and `docs/state_representation.md`). Each block lists the questions the handout or guide forces, and what a good answer must justify.
 
 **Decision D1 (Álvaro, 2026-11-20): no tile coding, and one approach for all three environments.**
 We know tile coding would most likely work for env 1, but we use the same approach for the whole lab, envs 1–3.
@@ -321,6 +321,8 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
   - Reproducibility: rerunning Esperanza's env 1 seed 0 here gives 96.4% vs her 97.8% (`env1_final_repro_s0`), so DQN runs are not bit-identical across machines/trainer versions; ±2 points is noise.
   - **For the team**: this is evidence on the open can_drop debate, not a decision.
 
+**Decision D4 (Álvaro, 2026-12-01): add `can_drop` to D3 in envs 2–3.** Code: `features.team_state(env_id)`, `make_team_env`; `train_reward.py --features d4`.
+
 ### 3.3 Algorithm and approximator
 - Since D1, the approximator is a neural network. What remains open (trade-offs only, the choice is yours):
   | option | for | against |
@@ -357,6 +359,7 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
 | 2026-11-26 | 1–3 | **P4** reward (Esperanza): literal + variants through `reward_check` (`run_reward_variants.py`) | literal fails (suicide in env 1, never delivers in env 2/3); PBRS form of the same terms: no violations in envs 1–3 | team decides |
 | 2026-11-27 | 1–2 | **P4** RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | P4 in `recompensa.py` |
 | 2026-12-01 | 1–3 | P4 (`final`) retrained with D3 vs unified 15 vs D3 + can_drop, 3 seeds (Álvaro) | env 1 equal (98.5); envs 2–3: D3 2.3% / 0.1% (never delivers); D3 + can_drop 83.9% / 68.6% ≈ unified 15 (86.7% / 63.5%) | team decides can_drop |
+| 2026-12-01 | 2–3 | **D4** (Álvaro): D3 + can_drop | — | ✅ |
 
 ## 5 · Open questions for the lecturer
 - Presentation date and room split (handout: 1 work session + 1 presentation session).

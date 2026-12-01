@@ -1,16 +1,17 @@
-"""State representation: the current team solution (D3) and the pieces under debate.
+"""State representation: the current team solution (D4) and the pieces under debate.
 
 D3 (team, 2026-11-25): s = (x, y, ray_up, ray_down, ray_left, ray_right, can_pick).
-Under debate (documented, not adopted): can_drop, the 12 shelf-corner distances.
+D4 (Álvaro, 2026-12-01): D3 + can_drop in envs 2-3 (RL without it never delivers, NOTEBOOK §3.2).
+Under debate (documented, not adopted): the 12 shelf-corner distances.
 Required for the state to be complete in later envs (not optional): has_object (envs 2-3),
 object positions (env 3). Derivations and evidence: docs/state_representation.md.
 
 Every feature is a deterministic function of the env observation plus the geometry published in
 the handout (env.py constants). Nothing reads the env's internal state.
 
-    phi, names = state_features()                       # D3
-    phi, names = state_features(has_object=True)        # D3 + what env 2 needs
-    env = make_state_env(2, recompensa=r2, has_object=True, max_steps=1000)
+    phi, names = team_state(2)                          # D4 for env 2
+    env = make_team_env(2, recompensa=r2, max_steps=1000)
+    phi, names = state_features(has_object=True)        # any custom combination
 """
 
 from __future__ import annotations
@@ -105,6 +106,11 @@ def state_features(has_object=False, objects=False, can_drop_flag=False, shelf_c
     return concat(*(p for p, _ in parts)), [n for _, ns in parts for n in ns]
 
 
+def team_state(env_id):
+    """D4: D3 + can_drop, has_object (envs 2-3) + object positions (env 3). Returns (phi, names), unscaled."""
+    return state_features(has_object=env_id >= 2, objects=env_id == 3, can_drop_flag=env_id >= 2)
+
+
 def scaled(phi, names):
     """Lengths divided by 10 m (inputs roughly in [0, 1]) for networks; flags unchanged."""
     s = np.array([1.0 if n in ("can_pick", "can_drop", "has_object") else 1 / W.WIDTH for n in names])
@@ -128,6 +134,14 @@ class FeatureWrapper(gym.ObservationWrapper):
 
 def make_state_env(env_id, recompensa=None, max_steps=W.MAX_STEPS, render_mode=None, **blocks):
     phi, names = state_features(**blocks)
+    kw = {"recompensa": recompensa} if recompensa else {}
+    return FeatureWrapper(make_env(env_id, max_steps=max_steps, render_mode=render_mode, **kw),
+                          scaled(phi, names), len(names))
+
+
+def make_team_env(env_id, recompensa=None, max_steps=W.MAX_STEPS, render_mode=None):
+    """WarehouseEnv wrapped with the D4 state, lengths scaled by 1/10 m."""
+    phi, names = team_state(env_id)
     kw = {"recompensa": recompensa} if recompensa else {}
     return FeatureWrapper(make_env(env_id, max_steps=max_steps, render_mode=render_mode, **kw),
                           scaled(phi, names), len(names))

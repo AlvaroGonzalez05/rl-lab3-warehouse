@@ -28,7 +28,7 @@ from stable_baselines3.common.callbacks import BaseCallback  # noqa: E402
 import feature_sets as F  # noqa: E402
 from common import RESULTS, VALIDATION_SEED, make_env  # noqa: E402
 from evaluate import evaluate, summarize  # noqa: E402
-from features import FeatureWrapper, scaled, state_features  # noqa: E402
+from features import FeatureWrapper, scaled, state_features, team_state  # noqa: E402
 from reward_configs import CONFIGS  # noqa: E402
 
 OUT = RESULTS / "reward_rl"
@@ -42,9 +42,12 @@ def unified15(obs):
 
 
 def features_for(name, env_id):
-    """(phi, dim). d3: x, y, 4 rays, can_pick, + has_object (envs 2-3), + object positions (env 3). d3_can_drop adds can_drop."""
+    """(phi, dim). d3: x, y, 4 rays, can_pick, + has_object (envs 2-3), + object positions (env 3). d3_can_drop adds can_drop. d4 = team state (= d3_can_drop)."""
     if name == "unified15":
         return unified15, 15
+    if name == "d4":
+        f, names = team_state(env_id)
+        return scaled(f, names), len(names)
     f, names = state_features(has_object=env_id >= 2, objects=env_id == 3, can_drop_flag=name == "d3_can_drop")
     return scaled(f, names), len(names)
 
@@ -97,7 +100,7 @@ def main():
     p.add_argument("--buffer", type=int, default=100_000)
     p.add_argument("--net", default="128,128", help="hidden layers, e.g. 256,256")
     p.add_argument("--tag", default="", help="suffix for the output files, e.g. 'stable'")
-    p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop"))
+    p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop", "d4"))
     a = p.parse_args()
 
     global phi

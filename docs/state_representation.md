@@ -1,8 +1,20 @@
-# State representation (status 2026-11-25)
+# State representation (status 2026-12-01)
 
 Code: `analysis/features.py` (current solution) · `analysis/feature_sets.py` (every set we tested) · full log: `NOTEBOOK.md` §3.2 and §4.
 
-## 1 · Current solution: D3
+## 1 · Current solution: D4 = D3 + `can_drop`
+
+**Decision D4 (Álvaro, 2026-12-01): add `can_drop` (envs 2–3).** The RL ablation §6 asked for settled it. With the P4 reward and DQN
+(3 seeds, 500 validation episodes), D3 without `can_drop` almost never delivers (env 2: 2.3%, env 3: 0.1%, ~97% timeouts),
+and with it reaches 83.9% / 68.6%, the level of the 15-input set (86.7% / 63.5%). Details: NOTEBOOK §3.2.
+
+```python
+from features import team_state, make_team_env
+phi, names = team_state(3)                       # x, y, 4 rays, can_pick, can_drop, has_object, 6 object coords
+env = make_team_env(3, recompensa=r3, max_steps=200)
+```
+
+### D3 (2026-11-25), the base of D4
 
 **Decision D3 (Álvaro, 2026-11-25).** The state the agent sees is
 
@@ -147,7 +159,9 @@ Is this still state engineering, or are we handing the agent the answer?
 - They encode exact env rules (0.8 m reach, zone limits). A real robot would need a sensor or a learned classifier for "can I grab it?".
 - The rays and geodesic distances use the **map**. Is map knowledge allowed? It's the question for the lecturer (NOTEBOOK §5).
 
-**Where we stand:** keep `can_pick` in D3, keep `can_drop` under debate, and settle it with RL, not with the probe:
+**Settled 2026-12-01 (D4):** the RL ablation below was run, and without `can_drop` RL never delivers, so it is kept. The legality concerns above still belong in the presentation.
+
+**Where we stood (2026-11-25):** keep `can_pick` in D3, keep `can_drop` under debate, and settle it with RL, not with the probe:
 an **RL ablation with vs without the flags under the same reward** once the reward exists. If RL without flags reaches the same success,
 we drop them and the doubt disappears. If it doesn't, we have a measured reason to keep them for the presentation.
 
