@@ -520,7 +520,7 @@ One network per env is proposed as the agent, picked on validation alone (highes
 
 No test episode ends in a crash or a failed drop. The few failures are timeouts. The test numbers sit within a point of the validation ones (99.8 / 99.7 / 99.2), so the choices we made on validation didn't overfit those 500 episodes.
 
-The three proposed agents are saved in `agents/` (`env{1,2,3}.zip` with the training config in `env{1,2,3}.json`), so they no longer depend on the run files.
+Superseded by D5 (§3.3.5): the agents in `agents/` are now the no-mask ones. The masked agents below were the first proposal. The three proposed agents are saved in `agents/` (`env{1,2,3}.zip` with the training config in `env{1,2,3}.json`), so they no longer depend on the run files.
 `final_agents.py check` loads the saved copies and gives the same test numbers (100.0 / 99.8 / 99.2). `final_agents.py video 3` records the first 3 test episodes of each env
 to `results/videos/agent_env{E}_test{K}.mp4` (10 fps, git-ignored); all 9 are successes.
 
@@ -565,6 +565,11 @@ the agent learns not to drop outside the zone. What masking buys is learning spe
 (seed 2 only delivered after 825k steps), the last network is about a point lower, and a few stuck no-ops come back (0.7%). In env 2 the last network varies more (97 / 100 / 97).
 So the no-mask agents are a valid fallback if the lecturer rules masking out (§5), at the cost of a slower, less steady training. Keeping or dropping masking is the team's call.
 
+**D5** (Álvaro, 2026-12-01): the final agents don't use masking. They reach the same test numbers, and the legality question goes away.
+`agents/` now holds `env1_final_d4_n3_s1` (n = 3), `env2_final_d4_lrdecay_s1` (lr decay) and `env3_final_d4_long_lrdecay_s0` (long + lr decay), all picked on validation.
+`final_agents.py check` gives 100.0 / 100.0 / 99.2 on the test seed, and the 9 test-episode videos were re-recorded from them, all successes.
+The masked runs stay in the log as the faster-training variant.
+
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
 - Metrics: success %, crash %, failed-drop %, timeout %, mean steps, extra over optimum (`evaluate.py`), learning curves. Videos (`video.py`).
@@ -608,6 +613,7 @@ So the no-mask agents are a valid fallback if the lecturer rules masking out (§
 | 2026-12-01 | 1–3 | frontier runs on the test seed 500001 (§3.3.3, `test_eval.py`) | all seeds 99.8 / 99.7 / 99.3; proposed agents (picked on validation) 100.0 / 99.8 / 99.2; no crashes or failed drops | team to adopt |
 | 2026-12-01 | 2–3 | fixed lr (2.75e-4, 1e-4, 5e-5) instead of the decay, on the final configs (§3.3.4; Álvaro) | env 2 best 97.9–99.0 vs decay 99.7; env 3 96.4–98.7 vs 99.2; fixed 2.75e-4 still swings (last 85 / 87), small fixed rates settle but learn less | decay stays |
 | 2026-12-01 | 2–3 | final configs without masking (§3.3.5; Álvaro) | env 3 long + lr decay 98.6 (last 98.1) vs 99.2 with masking; takeoff 0.45 vs 0.27; test seed 100.0 / 99.2 vs 99.8 / 99.2 masked | fallback if masking is ruled out |
+| 2026-12-01 | 1–3 | **D5** (Álvaro): final agents without masking: env 1 n3 s1, env 2 lrdecay s1, env 3 long_lrdecay s0 (§3.3.5) | test seed 100.0 / 100.0 / 99.2 | ✅ |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |

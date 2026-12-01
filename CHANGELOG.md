@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test entry.
 
+## Final agents without masking (D5)
+
+Álvaro decided the final agents don't use masking: they reach the same test numbers, and the question of whether masking is allowed goes away.
+`agents/` now holds env 1 n = 3 (seed 1), env 2 lr decay (seed 1) and env 3 long + lr decay (seed 0), all picked on validation. The saved copies score 100.0 / 100.0 / 99.2 on the test seed.
+The videos were re-recorded from these agents; all 9 test episodes are successes.
+
 ## Without action masking
 
 Masking isn't in the rules or the slides, so Álvaro asked whether the final agents need it. The closest course support is the MDP's state-dependent action set 𝒜(s) (Unit 2).

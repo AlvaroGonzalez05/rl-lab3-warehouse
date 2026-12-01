@@ -1,7 +1,7 @@
 """The final agent of each env: saved to agents/, loaded from there, and recorded as MP4.
 
     uv run python final_agents.py save          → agents/env{1,2,3}.zip + .json (weights and training config)
-    uv run python final_agents.py check         → test success of the saved copies (must match results/test/test_seed.txt)
+    uv run python final_agents.py check         → test success of the saved copies (must match results/test/test_seed_nomask.txt)
     uv run python final_agents.py video [N]     → results/videos/agent_env{E}_test{K}.mp4, the first N test episodes
 
     from final_agents import load
@@ -22,7 +22,7 @@ import train_reward as T
 from video import record
 
 AGENTS = Path(__file__).resolve().parents[1] / "agents"
-RUNS = {1: "env1_final_d4_n3_s1", 2: "env2_final_d4_lrdecay_mask_s1", 3: "env3_final_d4_long_mask_lrdecay_s1"}  # picked in test_eval.py
+RUNS = {1: "env1_final_d4_n3_s1", 2: "env2_final_d4_lrdecay_s1", 3: "env3_final_d4_long_lrdecay_s0"}  # no masking; picked in test_eval.py nomask
 
 
 def save():
