@@ -531,6 +531,24 @@ with lower success and longer paths (1.7–2.4 extra steps in env 2 against 0.4)
 The closest is 1e-4 in env 3 (98.7, last 97.4), still below the decay on every column.
 Our reading: the decay gets both halves. Large early steps learn the task fast, and small late steps stop the policy from changing. That is the S&B §2.7 argument for shrinking step sizes, and it is what the data shows. The decay stays.
 
+#### 3.3.5 Without action masking (2026-12-01; Álvaro asked)
+Question: do the final agents need masking? Masking isn't forbidden by the guide or the handout, and no slide mentions it. The closest course support is the MDP definition with a
+state-dependent action set, a ∈ 𝒜(s) (Unit 2, slide 6). It's still built-in knowledge, and it rules out failed drops by construction. So we checked what the final configs give without it.
+Env 1's agent never used masking. Env 2 without masking is the existing `lrdecay` run. Env 3 without masking is new: `long_lrdecay` (`jobs/16_no_mask.txt`, 3 seeds).
+
+| env | config | best ckpt | last network (per seed) | takeoff | stuck · 2-cell loops | test seed, picked network (all seeds) |
+|---|---|---|---|---|---|---|
+| 2 | lr decay + masking | 99.7 ± 0.2 | 99.8 ± 0.2 (100 / 100 / 100) | 0.17 | 0.0 · 0.3 | 99.8 (99.7) |
+| 2 | lr decay, no masking | 99.7 ± 0.4 | 98.1 ± 1.3 (97 / 100 / 97) | 0.43 | 0.2 · 0.1 | 100.0 (99.3) |
+| 3 | long + masking + lr decay | 99.2 ± 0.2 | 99.5 ± 0.1 (100 / 100 / 99) | 0.27 | 0.0 · 0.7 | 99.2 (99.3) |
+| 3 | long + lr decay, no masking | 98.6 ± 0.6 | 98.1 ± 0.8 (99 / 98 / 97) | 0.45 | 0.7 · 0.7 | 99.2 (98.3) |
+
+The test column uses `test_eval.py nomask` → `results/test/test_seed_nomask.txt`; the network is again picked on validation only.
+Without masking the agents still reach the same final level. The picked networks score 100.0 and 99.2 on the test seed, the same as the masked ones, and there are no failed drops either:
+the agent learns not to drop outside the zone. What masking buys is learning speed and steadiness. Without it, env 3 takes off at 45% of training instead of 27%
+(seed 2 only delivered after 825k steps), the last network is about a point lower, and a few stuck no-ops come back (0.7%). In env 2 the last network varies more (97 / 100 / 97).
+So the no-mask agents are a valid fallback if the lecturer rules masking out (§5), at the cost of a slower, less steady training. Keeping or dropping masking is the team's call.
+
 #### 3.3.3 Test seed (2026-12-01)
 `test_eval.py` → `results/test/test_seed.txt`. This is the first time the test seed (500001) was used. Every seed of the three frontier runs plays 500 greedy test episodes.
 One network per env is proposed as the agent, picked on validation alone (highest validation success, ties broken by fewer extra steps), so its test number is unbiased. Adopting it is the team's call.
@@ -589,6 +607,7 @@ to `results/videos/agent_env{E}_test{K}.mp4` (10 fps, git-ignored); all 9 are su
 | 2026-12-01 | 3 | combinations with masking, at 300k and long (§3.3.2) | long + masking + lr decay 99.2 ± 0.2, last network 99.5 | env 3 frontier |
 | 2026-12-01 | 1–3 | frontier runs on the test seed 500001 (§3.3.3, `test_eval.py`) | all seeds 99.8 / 99.7 / 99.3; proposed agents (picked on validation) 100.0 / 99.8 / 99.2; no crashes or failed drops | team to adopt |
 | 2026-12-01 | 2–3 | fixed lr (2.75e-4, 1e-4, 5e-5) instead of the decay, on the final configs (§3.3.4; Álvaro) | env 2 best 97.9–99.0 vs decay 99.7; env 3 96.4–98.7 vs 99.2; fixed 2.75e-4 still swings (last 85 / 87), small fixed rates settle but learn less | decay stays |
+| 2026-12-01 | 2–3 | final configs without masking (§3.3.5; Álvaro) | env 3 long + lr decay 98.6 (last 98.1) vs 99.2 with masking; takeoff 0.45 vs 0.27; test seed 100.0 / 99.2 vs 99.8 / 99.2 masked | fallback if masking is ruled out |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |

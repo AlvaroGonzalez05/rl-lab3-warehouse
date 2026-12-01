@@ -1,6 +1,7 @@
 """Final agents on the test seed (500001), which no decision has used.
 
-    uv run python test_eval.py        → results/test/test_seed.txt + test_seed.csv
+    uv run python test_eval.py            → results/test/test_seed.txt + test_seed.csv
+    uv run python test_eval.py nomask     → the same without action masking (fallback if masking isn't allowed): test_seed_nomask.*
 
 For each env, every seed of the frontier run is scored on 500 test episodes (the method's spread), and one network is
 named the env's agent. It is picked on validation only: highest validation success, ties broken by fewer extra steps.
@@ -18,6 +19,7 @@ from evaluate import evaluate, summarize
 import train_reward as T
 
 FINAL = {1: "env1_final_d4_n3", 2: "env2_final_d4_lrdecay_mask", 3: "env3_final_d4_long_mask_lrdecay"}
+NOMASK = {1: "env1_final_d4_n3", 2: "env2_final_d4_lrdecay", 3: "env3_final_d4_long_lrdecay"}
 OUT = RESULTS / "test"
 
 
@@ -32,10 +34,10 @@ def policy(run, env_id):
     return pol
 
 
-def main():
+def main(final=FINAL, name="test_seed"):
     OUT.mkdir(parents=True, exist_ok=True)
     rows, lines = [], []
-    for env_id, run in FINAL.items():
+    for env_id, run in final.items():
         runs = sorted(f.stem for f in (RESULTS / "reward_rl").glob(f"{run}_s[0-9].json"))
         res = []
         for r in runs:
@@ -53,12 +55,13 @@ def main():
             lines.append(f"  {r}: val {v['success']:5.1f}% extra {v['mean_extra']:.2f} | test {t['success']:5.1f}% crash {t['crash']:.1f}% "
                          f"drop {t['failed_drop']:.1f}% timeout {t['timeout']:.1f}% extra {t['mean_extra']:.2f}{mark}")
         print("\n".join(lines[-len(res) - 1:]), flush=True)
-    (OUT / "test_seed.txt").write_text(f"test seed {TEST_SEED}, 500 greedy episodes per network\n" + "\n".join(lines) + "\n")
-    with open(OUT / "test_seed.csv", "w", newline="") as f:
+    (OUT / f"{name}.txt").write_text(f"test seed {TEST_SEED}, 500 greedy episodes per network\n" + "\n".join(lines) + "\n")
+    with open(OUT / f"{name}.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys())
         w.writeheader()
         w.writerows(rows)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(NOMASK, "test_seed_nomask") if sys.argv[1:] == ["nomask"] else main()

@@ -108,6 +108,7 @@ Current frontier: **3.7b long + masking + lr decay** at 99.2% (`env3_final_d4_lo
 | 3.8a | 2026-12-01 | Álvaro (asked), Claude (ran) | long + masking + fixed lr 2.75e-4 | tested | **97.3 ± 0.7** (97 / 98 / 97) | 86.7 | stuck 0.0 · loops 2.6 · crash 0.1 | 97.3 ± 0.7, last network 86.7 ± 7.6: the same as a fixed 5e-4 (97.0, last 87.5). The mean step size doesn't explain the decay's gain. |
 | 3.8b | 2026-12-01 | Álvaro (asked), Claude (ran) | long + masking + fixed lr 1e-4 | tested | **98.7 ± 0.6** (99 / 98 / 99) | 97.4 | stuck 0.0 · loops 1.3 · crash 0.0 | The closest fixed rate: 98.7 ± 0.6, last network 97.4 ± 1.6, 2-cell loops 1.3%. Still below the decay (99.2, last 99.5 ± 0.1, loops 0.7%). |
 | 3.8c | 2026-12-01 | Álvaro (asked), Claude (ran) | long + masking + fixed lr 5e-5 | tested | **96.4 ± 0.7** (96 / 97 / 96) | 96.3 | stuck 0.0 · loops 3.6 · crash 0.0 | Steady (last 96.3) but lower (96.4 ± 0.7), with more loops (3.6%). Too small a step for the first part of training. |
+| 3.9 | 2026-12-01 | Álvaro (asked), Claude (ran) | long + lr decay, no masking | tested | **98.6 ± 0.6** (99 / 99 / 98) | 98.1 | stuck 0.7 · loops 0.7 · crash 0.0 | 98.6 ± 0.6, last network 98.1 ± 0.8, against 99.2 / 99.5 with masking. Without the mask it takes off much later (0.45 vs 0.27 of training; one seed only at 55%) and keeps a few stuck no-ops (0.7%), but it ends close. On the test seed its picked network scores 99.2, the same as the masked agent. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

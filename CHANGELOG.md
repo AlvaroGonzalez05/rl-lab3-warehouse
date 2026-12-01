@@ -1,8 +1,15 @@
 # Changelog
 
 One entry per commit, newest first. Each entry says what changed, why, and what the numbers said. The full reasoning is in
-`NOTEBOOK.md` §3.3.1–3.3.4, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
+`NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test entry.
+
+## Without action masking
+
+Masking isn't in the rules or the slides, so Álvaro asked whether the final agents need it. The closest course support is the MDP's state-dependent action set 𝒜(s) (Unit 2).
+Env 3 with long training and lr decay but no masking gives 98.6 ± 0.6 (last network 98.1) against 99.2 with masking. It takes off much later (45% of training against 27%; one seed only delivered after 825k steps).
+On the test seed the no-mask networks, picked on validation, score 100.0 (env 2) and 99.2 (env 3), the same as the masked ones, with no failed drops.
+So masking speeds up and steadies training but isn't needed for the final level. The no-mask agents are a fallback if the lecturer rules it out (`test_eval.py nomask`). Details in NOTEBOOK §3.3.5.
 
 ## Fixed learning rate instead of the decay
 

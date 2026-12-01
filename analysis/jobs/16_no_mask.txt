@@ -1,0 +1,5 @@
+# final configs without action masking (env 2 = existing lrdecay runs; env 1 has no masking)
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/16_no_mask.txt
+3 0 long_lrdecay --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --lr_end 5e-5
+3 1 long_lrdecay --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --lr_end 5e-5
+3 2 long_lrdecay --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --lr_end 5e-5

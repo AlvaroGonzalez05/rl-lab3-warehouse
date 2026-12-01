@@ -247,6 +247,9 @@ LINEAGE = {
         E(id="3.8c", run="env3_final_d4_long_mask_lr5e5", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="tested",
           change="long + masking + fixed lr 5e-5",
           why="Steady (last 96.3) but lower (96.4 ± 0.7), with more loops (3.6%). Too small a step for the first part of training."),
+        E(id="3.9", run="env3_final_d4_long_lrdecay", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="tested",
+          change="long + lr decay, no masking",
+          why="98.6 ± 0.6, last network 98.1 ± 0.8, against 99.2 / 99.5 with masking. Without the mask it takes off much later (0.45 vs 0.27 of training; one seed only at 55%) and keeps a few stuck no-ops (0.7%), but it ends close. On the test seed its picked network scores 99.2, the same as the masked agent."),
     ],
 }
 
