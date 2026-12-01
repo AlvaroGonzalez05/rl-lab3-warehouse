@@ -4,6 +4,11 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.3, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test entry.
 
+## Saved agents and videos
+
+The three proposed agents are copied to `agents/` (weights + training config), and `analysis/final_agents.py` loads them from there. The saved copies give the same test numbers (100.0 / 99.8 / 99.2).
+It also records MP4s of the first 3 test episodes per env for the presentation (`results/videos/`, not tracked); all 9 are successes.
+
 ## Test seed for the final agents
 
 We ran the three frontier runs on the test seed (500001) for the first time, 500 greedy episodes per network (`analysis/test_eval.py`).

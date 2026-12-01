@@ -91,6 +91,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 | `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
 | `timeout_diagnosis.py` | classifies every greedy failure of saved DQN models: stuck on a no-op PICK/DROP, 2-cell loop, longer loop, holding or not, Q gap at stuck states | — |
 | `test_eval.py` | the frontier runs of each env on the test seed (500001, 500 episodes per network); names one network per env, picked on validation only | — |
+| `final_agents.py` | saves the proposed agents to `agents/`, loads them (`load(env_id)` → greedy policy), checks them on the test seed, records MP4s | saved copies reproduce the test numbers exactly |
 
 - The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
   In S1, PBRS geodesic did exactly that, and the methodological question was noted then.
@@ -518,6 +519,10 @@ One network per env is proposed as the agent, picked on validation alone (highes
 | 3 | long + masking + lr decay | 99.3 (99.2–99.6) | `env3_final_d4_long_mask_lrdecay_s1` | 99.4 | 99.2 | 0.26 |
 
 No test episode ends in a crash or a failed drop. The few failures are timeouts. The test numbers sit within a point of the validation ones (99.8 / 99.7 / 99.2), so the choices we made on validation didn't overfit those 500 episodes.
+
+The three proposed agents are saved in `agents/` (`env{1,2,3}.zip` with the training config in `env{1,2,3}.json`), so they no longer depend on the run files.
+`final_agents.py check` loads the saved copies and gives the same test numbers (100.0 / 99.8 / 99.2). `final_agents.py video 3` records the first 3 test episodes of each env
+to `results/videos/agent_env{E}_test{K}.mp4` (10 fps, git-ignored); all 9 are successes.
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
