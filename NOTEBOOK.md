@@ -89,6 +89,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 | `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs BFS, mean error 0.1 step |
 | `trust_check.py` | flags vs margins vs none across 4 network shapes, validation + fresh seed 31415, failures classified by mechanism | reproduces earlier probe runs bit for bit (`fit` refactor) |
 | `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
+| `timeout_diagnosis.py` | classifies every greedy failure of saved DQN models: stuck on a no-op PICK/DROP, 2-cell loop, longer loop, holding or not, Q gap at stuck states | — |
 
 - The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
   In S1, PBRS geodesic did exactly that, and the methodological question was noted then.
@@ -330,6 +331,22 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
   | own DQN (torch MLP, replay, target net) | experience replay is explicitly "viewed favourably"; you know every line for the questions | more code and hyperparameters, slower to get working |
   | stable-baselines3 DQN (or sb3-contrib QR-DQN) | quick to a working agent, logging built in, already installed | a black box in the individual questions; you still have to explain replay, target network and ε schedule |
   | own NN-based Sarsa(λ) / Q(λ) (traces, no replay) | eligibility traces are also "viewed favourably" | traces plus non-linear FA is less standard and less stable; few references |
+- **Why the D4 agents time out (2026-12-01, Claude; `timeout_diagnosis.py` → `results/timeout_diagnosis.txt`).** The 6 `final_d3_can_drop` (= D4) models of envs 2–3,
+  greedy, 500 validation episodes, 300-step cap. Failures are only timeouts (0 crashes, 0 failed drops), and every one of them is one of two kinds:
+
+  | env | success | stuck repeating a no-op PICK/DROP | bouncing between 2 cells (empty / holding) | longer loops |
+  |---|---|---|---|---|
+  | 2 | 83.9 (94.8 / 59.4 / 97.6) | 9.4 (3.6 / 23.0 / 1.6) | 6.7 (5.8 / 0.9) | 0 |
+  | 3 | 68.6 (65.4 / 74.4 / 66.0) | 8.5 (13.8 / 6.2 / 5.6) | 22.9 (13.0 / 9.9) | 0 |
+
+  - Stuck states: mostly PICK or DROP while empty-handed with can_pick = 0 (e.g. env 2 s1: PICK 91×, DROP 24× of 500). In env 3 s0, 48/500 episodes repeat DROP empty-handed
+    **with can_pick = 1**, i.e. next to an object where PICK would work.
+  - At the stuck states the network ranks the no-op first, only 0.010–0.024 above the second action (mean per seed). Under the P4 reward a no-op costs about one
+    step (0.1 after scaling) more than the best move, so the learned action values are wrong by more than that gap. A deterministic greedy policy that picks a no-op never leaves the state.
+  - The 2-cell loops are the same problem for moves: the greedy action at A leads to B and at B back to A.
+  - The learning curves swing by up to ±40 points between checkpoints (env 2 s1: 97% at 210k → 59% final). Best checkpoint on the selection set: env 2 98 / 97 / 98, env 3 90 / 86 / 86.
+    None of these runs used `--keep_best`.
+  - Directions for the team (not decisions): `docs/improvement_plan.md`.
 - Questions: which one can you defend line by line in the individual questions? Does the same algorithm cover env 1 → 3?
   Does transferring weights from env 1 to env 2 count as one agent (5 vs 6 actions)? (to confirm with the lecturer)
 - **Lab algorithms vs DQN (2026-12-01, Álvaro asked to try the Sarsa / Q-learning of the previous labs)**. `semi_gradient.py`: P3's semi-gradient
@@ -350,6 +367,26 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
     (the "deadly triad": function approximation + bootstrapping + off-policy for Q-learning). Replay and the target network are what DQN adds to the same update.
     A replay-only or target-only ablation would test which of the two matters.
   - Sarsa < Q-learning here, unlike P3: with ε → 0 on a network, the on-policy target chases a noisy policy.
+- **Ablation: what makes DQN win (2026-12-01, Álvaro)**. SB3 DQN, D4, reward `final`, defaults otherwise, 3 seeds, 500 validation episodes; one change per row
+  (`train_reward.py --features d4 --tag …`: `notarget` = `--target_update 1`; `noreplay` = `--buffer 1 --batch 1 --train_freq 1`; `neither` = both;
+  `replay_b1` = buffer 100k but `--batch 1 --train_freq 1`).
+
+  | config | replay buffer | minibatch | target net | env 1 | env 2 | env 3 |
+  |---|---|---|---|---|---|---|
+  | full DQN | 100k | 128 | every 1000 | **98.5 ± 1.5** | **83.9 ± 17.4** | **68.6 ± 4.1** |
+  | no target | 100k | 128 | — | 76.9 ± 26.8 | 77.3 ± 10.9 | 36.0 ± 26.2 |
+  | replay, batch 1 | 100k | 1 | every 1000 | 65.8 ± 6.6 | 13.8 ± 19.5 | 0.0 |
+  | no replay | — | 1 | every 1000 | 13.9 ± 13.3 | 0.0 | 0.0 |
+  | neither | — | 1 | — | 72.3 ± 21.6 | 32.8 ± 23.2 | 2.1 ± 2.9 |
+  | lab Q-learning (SGD, MSE, above) | — | 1 | — | 93.9 ± 2.7 | 47.7 ± 25.7 | 5.0 ± 7.1 |
+
+  - **Replay with a large minibatch is the main ingredient**: without it, envs 2–3 fall to 0–33%. Keeping the buffer but sampling 1 transition recovers little
+    (65.8 / 13.8 / 0), so most of the gain is the minibatch of 128 decorrelated transitions (averaged gradient), not the buffer alone.
+  - **The target network matters more as the task grows**: removing it costs 22 points in env 1, 7 in env 2, 33 in env 3, and makes runs less consistent.
+  - Interaction: with batch 1, a target frozen for 1000 steps is worse than no target (env 1: 13.9 vs 72.3). Hypothesis, not tested: noisy single-sample updates
+    move the online net far from a stale target. The target net only helps once the updates are averaged.
+  - Online, the lab's SGD + MSE beats SB3's Adam + Huber (env 1: 93.9 vs 72.3), so optimizer and loss also matter without replay. Secondary to replay.
+  - Caveat: `noreplay` / `replay_b1` also do 4× more gradient steps (train_freq 1 vs 4) on 1 sample each; the comparison is at equal environment steps.
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -378,7 +415,9 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
 | 2026-11-27 | 1–2 | **P4** RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | P4 in `recompensa.py` |
 | 2026-12-01 | 1–3 | P4 (`final`) retrained with D3 vs unified 15 vs D3 + can_drop, 3 seeds (Álvaro) | env 1 equal (98.5); envs 2–3: D3 2.3% / 0.1% (never delivers); D3 + can_drop 83.9% / 68.6% ≈ unified 15 (86.7% / 63.5%) | team decides can_drop |
 | 2026-12-01 | 2–3 | **D4** (Álvaro): D3 + can_drop | — | ✅ |
+| 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
+| 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |
 
 ## 5 · Open questions for the lecturer
 - Presentation date and room split (handout: 1 work session + 1 presentation session).

@@ -97,7 +97,9 @@ def main():
     p.add_argument("--lr", type=float, default=5e-4)
     p.add_argument("--target_update", type=int, default=1_000)
     p.add_argument("--expl_frac", type=float, default=0.3, help="fraction of training with decaying epsilon")
-    p.add_argument("--buffer", type=int, default=100_000)
+    p.add_argument("--buffer", type=int, default=100_000, help="replay size; 1 with --batch 1 --train_freq 1 = no replay")
+    p.add_argument("--batch", type=int, default=128)
+    p.add_argument("--train_freq", type=int, default=4)
     p.add_argument("--net", default="128,128", help="hidden layers, e.g. 256,256")
     p.add_argument("--tag", default="", help="suffix for the output files, e.g. 'stable'")
     p.add_argument("--features", default="unified15", choices=("unified15", "d3", "d3_can_drop", "d4"))
@@ -109,7 +111,7 @@ def main():
     env = FeatureWrapper(make_env(a.env, recompensa=rew, max_steps=a.max_steps), phi, dim)
     env.reset(seed=1000 + a.seed)
     model = DQN("MlpPolicy", env, learning_rate=a.lr, buffer_size=a.buffer, learning_starts=2_000,
-                batch_size=128, gamma=0.99, train_freq=4, gradient_steps=1, target_update_interval=a.target_update,
+                batch_size=a.batch, gamma=0.99, train_freq=a.train_freq, gradient_steps=1, target_update_interval=a.target_update,
                 exploration_fraction=a.expl_frac, exploration_final_eps=0.05, max_grad_norm=10,
                 policy_kwargs={"net_arch": [int(n) for n in a.net.split(",")]}, seed=a.seed, verbose=0, device="cpu")
     every = a.every or max(a.steps // 10, 1)

@@ -1,9 +1,21 @@
 env 1 | final            |  150000 steps | 3 seeds | success  98.5 ±  0.9 (98 / 100 / 98) | crash   0.1 ±  0.1 | drop   0.0 ±  0.0 | timeout   1.5 ±  1.0 | extra   0.3 ±  0.1 | curve mean  91.0
 env 1 | final_d3         |  150000 steps | 3 seeds | success  98.5 ±  1.5 (100 / 96 / 99) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout   1.5 ±  1.5 | extra   0.3 ±  0.1 | curve mean  89.6
+env 1 | final_d4_neither |  150000 steps | 3 seeds | success  72.3 ± 21.6 (94 / 43 / 79) | crash  19.5 ± 26.2 | drop   0.0 ±  0.0 | timeout   8.2 ±  7.9 | extra   0.6 ±  0.1 | curve mean  48.7
+env 1 | final_d4_noreplay |  150000 steps | 3 seeds | success  13.9 ± 13.3 (0 / 32 / 10) | crash   4.3 ±  6.1 | drop   0.0 ±  0.0 | timeout  81.7 ± 19.2 | extra   1.0 ±  0.3 | curve mean  38.5
+env 1 | final_d4_notarget |  150000 steps | 3 seeds | success  76.9 ± 26.8 (99 / 93 / 39) | crash   0.1 ±  0.1 | drop   0.0 ±  0.0 | timeout  23.1 ± 26.8 | extra   0.5 ±  0.2 | curve mean  68.9
+env 1 | final_d4_replay_b1 |  150000 steps | 3 seeds | success  65.8 ±  6.6 (72 / 57 / 69) | crash   5.4 ±  5.4 | drop   0.0 ±  0.0 | timeout  28.8 ± 10.1 | extra   1.1 ±  0.9 | curve mean  46.6
 env 1 | final_repro      |  150000 steps | 1 seeds | success  96.4 ±  0.0 (96) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout   3.6 ±  0.0 | extra   0.2 ±  0.0 | curve mean  83.9
 env 2 | final            |  300000 steps | 3 seeds | success  86.7 ±  4.6 (90 / 80 / 90) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout  13.3 ±  4.6 | extra   1.4 ±  0.8 | curve mean  47.9
 env 2 | final_d3         |  300000 steps | 3 seeds | success   2.3 ±  3.3 (0 / 0 / 7) | crash   0.3 ±  0.5 | drop   0.0 ±  0.0 | timeout  97.3 ±  3.1 | extra   6.5 ±  0.0 | curve mean   0.2
 env 2 | final_d3_can_drop |  300000 steps | 3 seeds | success  83.9 ± 17.4 (95 / 59 / 98) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout  16.1 ± 17.4 | extra   0.8 ±  0.3 | curve mean  59.9
+env 2 | final_d4_neither |  300000 steps | 3 seeds | success  32.8 ± 23.2 (0 / 47 / 51) | crash  19.1 ± 11.4 | drop   0.0 ±  0.0 | timeout  48.1 ± 34.3 | extra   7.6 ±  3.6 | curve mean   9.9
+env 2 | final_d4_noreplay |  300000 steps | 3 seeds | success   0.0 ±  0.0 (0 / 0 / 0) | crash   3.9 ±  5.3 | drop   0.0 ±  0.0 | timeout  96.1 ±  5.3 | extra   nan ±  nan | curve mean   2.1
+env 2 | final_d4_notarget |  300000 steps | 3 seeds | success  77.3 ± 10.9 (83 / 87 / 62) | crash   0.3 ±  0.5 | drop   0.0 ±  0.0 | timeout  22.4 ± 10.4 | extra   1.1 ±  0.2 | curve mean  32.3
+env 2 | final_d4_replay_b1 |  300000 steps | 3 seeds | success  13.8 ± 19.5 (41 / 0 / 0) | crash   7.9 ±  6.2 | drop   0.0 ±  0.0 | timeout  78.3 ± 24.9 | extra   3.0 ±  0.0 | curve mean   4.1
 env 3 | final            |  300000 steps | 3 seeds | success  63.5 ±  1.9 (63 / 61 / 66) | crash   0.3 ±  0.5 | drop   0.0 ±  0.0 | timeout  36.2 ±  1.9 | extra   4.9 ±  2.8 | curve mean  49.3
 env 3 | final_d3         |  300000 steps | 3 seeds | success   0.1 ±  0.1 (0 / 0 / 0) | crash   4.1 ±  4.2 | drop   0.0 ±  0.0 | timeout  95.9 ±  4.3 | extra  14.0 ±  0.0 | curve mean   0.0
 env 3 | final_d3_can_drop |  300000 steps | 3 seeds | success  68.6 ±  4.1 (65 / 74 / 66) | crash   0.0 ±  0.0 | drop   0.0 ±  0.0 | timeout  31.4 ±  4.1 | extra   3.8 ±  0.9 | curve mean  46.2
+env 3 | final_d4_neither |  300000 steps | 3 seeds | success   2.1 ±  2.9 (0 / 6 / 0) | crash   4.4 ±  1.8 | drop   0.5 ±  0.7 | timeout  93.1 ±  5.3 | extra   0.5 ±  0.0 | curve mean   1.5
+env 3 | final_d4_noreplay |  300000 steps | 3 seeds | success   0.0 ±  0.0 (0 / 0 / 0) | crash  14.1 ± 19.3 | drop   0.0 ±  0.0 | timeout  85.9 ± 19.3 | extra   nan ±  nan | curve mean   0.0
+env 3 | final_d4_notarget |  300000 steps | 3 seeds | success  36.0 ± 26.2 (62 / 46 / 0) | crash   5.9 ±  8.0 | drop   0.0 ±  0.0 | timeout  58.1 ± 18.6 | extra   4.8 ±  3.0 | curve mean  22.0
+env 3 | final_d4_replay_b1 |  300000 steps | 3 seeds | success   0.0 ±  0.0 (0 / 0 / 0) | crash  31.8 ± 38.9 | drop   0.0 ±  0.0 | timeout  68.2 ± 38.9 | extra   nan ±  nan | curve mean   0.0
