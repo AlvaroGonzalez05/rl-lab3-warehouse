@@ -4,6 +4,13 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Learning rate
+
+With a constant step size every minibatch moves the weights by the same amount, so the policy never settles (S&B §2.7). A linear decay from 5e-4 to 5e-5 makes the late updates small.
+Env 2 goes to 99.7 ± 0.4 and its last network from 83.9 to 98.1, with almost no failures left. Env 3 gets 90.1 with a steadier last network (88.5), and env 1 stays within noise.
+A smaller constant rate (1e-4) with twice the steps steadies the curves too, but costs double and doesn't beat the decay.
+Env 2 frontier: lr decay, 99.7 ± 0.4.
+
 ## Target network schedule
 
 A slower target should make DQN steadier. Updating it every 5000 steps instead of 1000 made every env worse (99.1 / 76.9 / 78.1), probably because values then propagate back one step per refresh and 300k steps give only 60 refreshes.

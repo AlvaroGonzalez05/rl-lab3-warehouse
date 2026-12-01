@@ -7,7 +7,7 @@
 --keep_best: during training, evaluate every --every steps on a SELECTION set (different episodes from validation)
 and keep the network with the highest success; the final evaluation (500 validation episodes) uses that network.
 Selecting on other episodes keeps the final number unbiased. The last network is scored too ("final_last" in the json).
-DQN extensions (dqn_variants.py): --double, --dueling, --tau.
+DQN extensions (dqn_variants.py): --double, --dueling, --tau, --lr_end.
 Writes results/reward_rl/env{E}_{cfg}{_tag}_s{seed}.json (+ .zip model).
 """
 
@@ -108,6 +108,7 @@ def main():
     p.add_argument("--double", action="store_true", help="Double DQN target")
     p.add_argument("--dueling", action="store_true", help="dueling head v + A - mean A")
     p.add_argument("--tau", type=float, default=1.0, help="soft target update (use with --target_update 1)")
+    p.add_argument("--lr_end", type=float, default=None, help="linear learning-rate decay from --lr to this")
     a = p.parse_args()
 
     global phi
@@ -115,8 +116,9 @@ def main():
     rew = CONFIGS[a.env][a.cfg]
     env = FeatureWrapper(make_env(a.env, recompensa=rew, max_steps=a.max_steps), phi, dim)
     env.reset(seed=1000 + a.seed)
+    lr = a.lr if a.lr_end is None else (lambda left: a.lr_end + (a.lr - a.lr_end) * left)
     model = VariantDQN(DuelingPolicy if a.dueling else "MlpPolicy", env, double=a.double,
-                       learning_rate=a.lr,
+                       learning_rate=lr,
                        tau=a.tau,
                        buffer_size=a.buffer, learning_starts=2_000, batch_size=a.batch, gamma=0.99, train_freq=a.train_freq,
                        gradient_steps=1, target_update_interval=a.target_update, exploration_fraction=a.expl_frac,

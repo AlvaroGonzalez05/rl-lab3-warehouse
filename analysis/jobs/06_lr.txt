@@ -1,0 +1,20 @@
+# learning rate: linear decay to 5e-5, or 1e-4 with twice the steps
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/06_lr.txt
+1 0 lrdecay --lr_end 5e-5
+1 1 lrdecay --lr_end 5e-5
+1 2 lrdecay --lr_end 5e-5
+2 0 lrdecay --lr_end 5e-5
+2 1 lrdecay --lr_end 5e-5
+2 2 lrdecay --lr_end 5e-5
+3 0 lrdecay --lr_end 5e-5
+3 1 lrdecay --lr_end 5e-5
+3 2 lrdecay --lr_end 5e-5
+1 0 lr1e4x2 --lr 1e-4 --steps 300000
+1 1 lr1e4x2 --lr 1e-4 --steps 300000
+1 2 lr1e4x2 --lr 1e-4 --steps 300000
+2 0 lr1e4x2 --lr 1e-4 --steps 600000
+2 1 lr1e4x2 --lr 1e-4 --steps 600000
+2 2 lr1e4x2 --lr 1e-4 --steps 600000
+3 0 lr1e4x2 --lr 1e-4 --steps 600000
+3 1 lr1e4x2 --lr 1e-4 --steps 600000
+3 2 lr1e4x2 --lr 1e-4 --steps 600000

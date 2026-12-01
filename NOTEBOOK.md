@@ -410,6 +410,8 @@ Best-checkpoint success %, mean ± sd over seeds, with the last network's mean i
 | dueling head `--dueling` | 99.5 ± 0.5 (last 94.5) | 91.9 ± 5.4 (last 76.9) | 82.8 ± 3.3 (last 82.0) |
 | target network every 5000 steps | 99.1 ± 1.1 (last 75.1) | 76.9 ± 10.4 (last 38.0) | 78.1 ± 5.9 (last 71.5) |
 | soft target, τ = 0.005 `--tau` | 98.8 ± 0.4 (last 90.0) | 98.0 ± 1.3 (last 89.6) | 90.1 ± 2.8 (last 79.0) |
+| lr decay 5e-4 → 5e-5 `--lr_end` | 99.4 ± 0.5 (last 99.7) | 99.7 ± 0.4 (last 98.1) | 90.1 ± 5.2 (last 88.5) |
+| lr 1e-4, 2× steps | 99.5 ± 0.5 (last 99.6) | 99.0 ± 0.6 (last 94.5) | 83.7 ± 2.6 (last 81.1) |
 
 Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 500 validation episodes, mean over seeds, % of episodes):
 
@@ -420,11 +422,15 @@ Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 5
 | 2 · dueling head | 91.9 | 5.3 | 2.9 | 0.0 | 0.0 |
 | 2 · target network every 5000 steps | 76.9 | 8.0 | 14.7 | 0.0 | 0.4 |
 | 2 · soft target, τ = 0.005 | 98.0 | 1.5 | 0.5 | 0.0 | 0.0 |
+| 2 · lr decay 5e-4 → 5e-5 | 99.7 | 0.2 | 0.1 | 0.0 | 0.0 |
+| 2 · lr 1e-4, 2× steps | 99.0 | 0.2 | 0.8 | 0.0 | 0.0 |
 | 3 · baseline | 85.0 | 2.4 | 12.5 | 0.0 | 0.1 |
 | 3 · Double DQN | 83.7 | 5.7 | 10.4 | 0.1 | 0.2 |
 | 3 · dueling head | 82.8 | 7.1 | 9.8 | 0.3 | 0.0 |
 | 3 · target network every 5000 steps | 78.1 | 6.6 | 14.5 | 0.0 | 0.8 |
 | 3 · soft target, τ = 0.005 | 90.1 | 1.7 | 7.7 | 0.0 | 0.4 |
+| 3 · lr decay 5e-4 → 5e-5 | 90.1 | 3.3 | 6.1 | 0.1 | 0.5 |
+| 3 · lr 1e-4, 2× steps | 83.7 | 6.5 | 7.3 | 0.0 | 2.5 |
 
 What each option does, and why it helped or not. The facts come first, then our reading; the conclusions are the team's.
 
@@ -433,6 +439,8 @@ What each option does, and why it helped or not. The facts come first, then our 
 - Dueling head. V(s) carries the shared value and A(s, a) only has to learn the small differences between actions, which is exactly our near-tie problem. It didn't help: env 2 91.9, env 3 82.8. Env 3's curve is steadier (swing 8.9), and that's all.
 - Target network every 5000 steps instead of 1000. It's worse in every env, most of all env 2 (76.9, last network 38.0). Our hypothesis: bootstrapped values propagate back about one step per target refresh, and 300k steps give only 60 refreshes.
 - Soft target updates (τ = 0.005, every step). Within noise in envs 1–2. In env 3 it gives 90.1 ± 2.8 against 85.0, the first single option to beat the baseline there, but its last network still swings (79.0 ± 15.9).
+- Learning-rate decay, 5e-4 → 5e-5 over training (S&B §2.7: step sizes must shrink for the estimates to settle, Σα = ∞, Σα² < ∞). With a constant α every new minibatch moves the weights by the same amount, so the policy never settles. With a decaying α the late updates are small and the policy stops changing. It cuts the swing (env 2 20.5 → 12.5, env 3 14.5 → 9.4) and brings the last network up to the best one (env 2 98.1 ± 1.3 against 83.9 ± 17.4; env 3 88.5 against 68.6). Env 2 is left with almost no failures (stuck 0.2%, loops 0.1%). It's the best single option in env 2 (99.7 ± 0.4).
+- A smaller constant rate (1e-4) with twice the steps also steadies the curves (env 2 swing 5.1) but costs twice the training and doesn't beat the decay.
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -465,6 +473,7 @@ What each option does, and why it helped or not. The facts come first, then our 
 | 2026-12-01 | 1–3 | Double DQN (§3.3.1; Álvaro) | 99.9 / 93.9 / 83.7: no gain, worse in env 2; Q(s0) bias is small in env 2 | no |
 | 2026-12-01 | 1–3 | dueling head (§3.3.1) | 99.5 / 91.9 / 82.8: no gain | no |
 | 2026-12-01 | 1–3 | target network every 5000 steps; soft target τ = 0.005 (§3.3.1) | tu5k 99.1 / 76.9 / 78.1 (worse); soft 98.8 / 98.0 / 90.1 (env 3 only) | soft: env 3 frontier |
+| 2026-12-01 | 1–3 | lr decay 5e-4 → 5e-5; lr 1e-4 with 2× steps (§3.3.1) | lr decay 99.4 / 99.7 / 90.1, last network 99.7 / 98.1 / 88.5; lr 1e-4 99.5 / 99.0 / 83.7 | lr decay: env 2 frontier |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |

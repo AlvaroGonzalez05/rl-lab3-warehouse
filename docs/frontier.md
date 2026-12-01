@@ -22,13 +22,15 @@ Current frontier: **1.2 Keep the best checkpoint (picked on selection episodes, 
 | 1.x2 | 2026-12-01 | Claude | Dueling head | tested | **99.5 ± 0.5** (100 / 99 / 100) | 94.5 | stuck 0.1 · loops 0.4 · crash 0.0 | Within noise (99.5), and the last network drops to 94.5. |
 | 1.x3 | 2026-12-01 | Claude | Target network every 5000 steps | tested | **99.1 ± 1.1** (98 / 100 / 100) | 75.1 | stuck 0.0 · loops 0.8 · crash 0.1 | The best checkpoint is fine (99.1) but the last network falls to 75.1. A slower target makes the policy less steady. |
 | 1.x4 | 2026-12-01 | Claude | Soft target updates, τ = 0.005 | tested | **98.8 ± 0.4** (99 / 98 / 99) | 90.0 | stuck 0.1 · loops 1.1 · crash 0.0 | Within noise (98.8). One seed's last network falls to 71%. |
+| 1.x5 | 2026-12-01 | Claude | lr decay 5e-4 → 5e-5 | tested | **99.4 ± 0.5** (99 / 99 / 100) | 99.7 | stuck 0.1 · loops 0.5 · crash 0.0 | The last network is steadier (99.7). The best checkpoint is within noise. |
+| 1.x6 | 2026-12-01 | Claude | lr 1e-4 with 2× the steps | tested | **99.5 ± 0.5** (99 / 100 / 100) | 99.6 | stuck 0.0 · loops 0.4 · crash 0.1 | Also steady (last 99.6), but it costs twice the steps for the same result. |
 
 ![curves](../analysis/results/frontier/curves_env1.png)
 ![failures](../analysis/results/frontier/failures_env1.png)
 
 ## Env 2
 
-Current frontier: **2.2 Keep the best checkpoint** at 98.5% (`env2_final_d4_kb_s*`).
+Current frontier: **2.3 lr decay 5e-4 → 5e-5** at 99.7% (`env2_final_d4_lrdecay_s*`).
 
 ![lineage](../analysis/results/frontier/lineage_env2.png)
 
@@ -42,6 +44,8 @@ Current frontier: **2.2 Keep the best checkpoint** at 98.5% (`env2_final_d4_kb_s
 | 2.x2 | 2026-12-01 | Claude | Dueling head | rejected | **91.9 ± 5.4** (95 / 84 / 96) | 76.9 | stuck 5.3 · loops 2.9 · crash 0.0 | Expected to help with near-tied actions. Worse in env 2 (91.9). |
 | 2.x3 | 2026-12-01 | Claude | Target network every 5000 steps | rejected | **76.9 ± 10.4** (88 / 63 / 80) | 38.0 | stuck 8.0 · loops 14.7 · crash 0.4 | Values propagate back about one step per target refresh, and 300k steps give only 60 refreshes. 76.9, last network 38.0. |
 | 2.x4 | 2026-12-01 | Claude | Soft target updates, τ = 0.005 | tested | **98.0 ± 1.3** (99 / 96 / 99) | 89.6 | stuck 1.5 · loops 0.5 · crash 0.0 | Within noise of the baseline (98.0), last network 89.6. |
+| 2.3 | 2026-12-01 | Claude | lr decay 5e-4 → 5e-5 | **frontier** | **99.7 ± 0.4** (100 / 100 / 99) | 98.1 | stuck 0.2 · loops 0.1 · crash 0.0 | Shrinking step sizes let the estimates settle (S&B §2.7). Swing 20.5 → 12.5, last network 83.9 → 98.1, and almost no failures left. |
+| 2.x5 | 2026-12-01 | Claude | lr 1e-4 with 2× the steps | tested | **99.0 ± 0.6** (100 / 99 / 98) | 94.5 | stuck 0.2 · loops 0.8 · crash 0.0 | A smaller constant step also steadies the curve (swing 5.1), but it needs twice the steps and the last network is lower (94.5). |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)
@@ -62,6 +66,8 @@ Current frontier: **3.3 Soft target updates, τ = 0.005** at 90.1% (`env3_final_
 | 3.x2 | 2026-12-01 | Claude | Dueling head | rejected | **82.8 ± 3.3** (79 / 82 / 87) | 82.0 | stuck 7.1 · loops 10.1 · crash 0.0 | No gain (82.8). Only the curve is steadier (swing 8.9). |
 | 3.x3 | 2026-12-01 | Claude | Target network every 5000 steps | rejected | **78.1 ± 5.9** (85 / 71 / 78) | 71.5 | stuck 6.6 · loops 14.5 · crash 0.8 | Worse (78.1), for the same reason as in env 2. |
 | 3.3 | 2026-12-01 | Claude | Soft target updates, τ = 0.005 | **frontier** | **90.1 ± 2.8** (94 / 89 / 88) | 79.0 | stuck 1.7 · loops 7.7 · crash 0.4 | 90.1 ± 2.8 against 85.0 ± 4.3. Env 3 is the only env where soft targets help, and the last network still swings (79.0 ± 15.9). |
+| 3.x4 | 2026-12-01 | Claude | lr decay 5e-4 → 5e-5 | tested | **90.1 ± 5.2** (83 / 95 / 92) | 88.5 | stuck 3.3 · loops 6.1 · crash 0.5 | 90.1 ± 5.2: the same mean as soft targets, with more spread. The last network is steadier (88.5). |
+| 3.x5 | 2026-12-01 | Claude | lr 1e-4 with 2× the steps | tested | **83.7 ± 2.6** (87 / 84 / 80) | 81.1 | stuck 6.5 · loops 7.3 · crash 2.5 | No gain (83.7) and more crashes (2.5%). |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

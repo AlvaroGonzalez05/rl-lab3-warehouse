@@ -57,6 +57,12 @@ LINEAGE = {
         E(id="1.x4", run="env1_final_d4_soft", date="2026-12-01", who="Claude", status="tested",
           change="Soft target updates, τ = 0.005",
           why="Within noise (98.8). One seed's last network falls to 71%."),
+        E(id="1.x5", run="env1_final_d4_lrdecay", date="2026-12-01", who="Claude", status="tested",
+          change="lr decay 5e-4 → 5e-5",
+          why="The last network is steadier (99.7). The best checkpoint is within noise."),
+        E(id="1.x6", run="env1_final_d4_lr1e4x2", date="2026-12-01", who="Claude", status="tested",
+          change="lr 1e-4 with 2× the steps",
+          why="Also steady (last 99.6), but it costs twice the steps for the same result."),
     ],
     2: [
         E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -83,6 +89,12 @@ LINEAGE = {
         E(id="2.x4", run="env2_final_d4_soft", date="2026-12-01", who="Claude", status="tested",
           change="Soft target updates, τ = 0.005",
           why="Within noise of the baseline (98.0), last network 89.6."),
+        E(id="2.3", run="env2_final_d4_lrdecay", date="2026-12-01", who="Claude", status="frontier",
+          change="lr decay 5e-4 → 5e-5",
+          why="Shrinking step sizes let the estimates settle (S&B §2.7). Swing 20.5 → 12.5, last network 83.9 → 98.1, and almost no failures left."),
+        E(id="2.x5", run="env2_final_d4_lr1e4x2", date="2026-12-01", who="Claude", status="tested",
+          change="lr 1e-4 with 2× the steps",
+          why="A smaller constant step also steadies the curve (swing 5.1), but it needs twice the steps and the last network is lower (94.5)."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -109,6 +121,12 @@ LINEAGE = {
         E(id="3.3", run="env3_final_d4_soft", date="2026-12-01", who="Claude", status="frontier",
           change="Soft target updates, τ = 0.005",
           why="90.1 ± 2.8 against 85.0 ± 4.3. Env 3 is the only env where soft targets help, and the last network still swings (79.0 ± 15.9)."),
+        E(id="3.x4", run="env3_final_d4_lrdecay", date="2026-12-01", who="Claude", status="tested",
+          change="lr decay 5e-4 → 5e-5",
+          why="90.1 ± 5.2: the same mean as soft targets, with more spread. The last network is steadier (88.5)."),
+        E(id="3.x5", run="env3_final_d4_lr1e4x2", date="2026-12-01", who="Claude", status="tested",
+          change="lr 1e-4 with 2× the steps",
+          why="No gain (83.7) and more crashes (2.5%)."),
     ],
 }
 
