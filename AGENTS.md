@@ -20,6 +20,10 @@ Read `README.md` (setup, layout, tools) and `NOTEBOOK.md` (verified env facts §
 - D4 (Álvaro, 2026-12-01) = D3 (x, y, 4 rays, can_pick) + can_drop, from `analysis/features.py` (`team_state(env_id)`, `make_team_env`);
   + has_object (envs 2–3), + object positions (env 3). Corners are under debate. Details: `docs/state_representation.md`. Don't change it without a team decision.
 
+## Final agents
+- D5 (Álvaro, 2026-12-01): no action masking. `agents/env{1,2,3}.zip` + `.json`, loaded with `analysis/final_agents.py` (`load(env_id)`): env 1 n-step 3, env 2 lr decay,
+  env 3 1.5M steps + 500k buffer + 256×256 + lr decay. Test seed 100.0 / 100.0 / 99.2 (NOTEBOOK §3.3.3–3.3.5). Every change is a commit with a `CHANGELOG.md` entry.
+
 ## Env traps (details in NOTEBOOK §1)
 - On `choque`, `nueva_obs` keeps the **old** position. Read crashes from `evento`.
 - `sin_efecto` actions never end an episode, and truncation is at 20 000 steps. Set `max_steps` for training.
