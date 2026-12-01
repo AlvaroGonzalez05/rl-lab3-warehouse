@@ -70,7 +70,7 @@ Current frontier: **2.4a lr decay + masking** at 99.7% (`env2_final_d4_lrdecay_m
 
 ## Env 3
 
-Current frontier: **3.5 1.5M steps, 500k buffer, 256×256** at 94.8% (`env3_final_d4_long_s*`).
+Current frontier: **3.7b long + masking + lr decay** at 99.2% (`env3_final_d4_long_mask_lrdecay_s*`).
 
 ![lineage](../analysis/results/frontier/lineage_env3.png)
 
@@ -95,6 +95,13 @@ Current frontier: **3.5 1.5M steps, 500k buffer, 256×256** at 94.8% (`env3_fina
 | 3.x10 | 2026-12-01 | Claude | Start from env-2 weights, ε from 1.0 | rejected | **83.0 ± 6.8** (93 / 78 / 79) | 57.2 | stuck 4.5 · loops 12.3 · crash 0.1 | 83.0 ± 6.8, last network 57.2. The random phase undoes the transfer, as in env 2. |
 | 3.x11 | 2026-12-01 | Claude | Start from env-2 weights, ε from 0.3 | tested | **90.3 ± 2.5** (87 / 93 / 90) | 88.0 | stuck 4.3 · loops 5.3 · crash 0.2 | 90.3 ± 2.5, taking off at 27% of training instead of 50%. The env-2 agent already delivers on its own layout. |
 | 3.x12 | 2026-12-01 | Claude | Objects relative to the agent (not D4) | tested | **88.3 ± 6.4** (95 / 90 / 80) | 75.5 | stuck 7.0 · loops 4.5 · crash 0.2 | 88.3 ± 6.4, within noise of the baseline. One seed is stuck in 16% of episodes. |
+| 3.6a | 2026-12-01 | Claude | masking + lr decay (300k) | tested | **93.3 ± 2.3** (96 / 91 / 93) | 94.0 | stuck 0.0 · loops 6.5 · crash 0.1 | 93.3 ± 2.3. The last network is steadier (94.0) but no higher than masking alone: at 300k steps data is still the limit. |
+| 3.6b | 2026-12-01 | Claude | masking + env-2 init (300k) | tested | **93.2 ± 4.6** (97 / 87 / 96) | 86.7 | stuck 0.0 · loops 6.7 · crash 0.1 | 93.2 ± 4.6. It takes off at 17% of training but spreads over seeds. |
+| 3.6c | 2026-12-01 | Claude | masking + lr decay + env-2 init (300k) | **frontier** | **96.5 ± 0.3** (97 / 96 / 96) | 96.7 | stuck 0.0 · loops 3.5 · crash 0.0 | 96.5 ± 0.3, last network 96.7: the best result at the 300k budget. The env-2 start gives a head start (takeoff 0.17), masking removes the stuck failures and lr decay lets it settle. It needs the lecturer's OK on transfer. |
+| 3.6d | 2026-12-01 | Claude | masking + relative objects (300k) | tested | **94.0 ± 1.2** (95 / 92 / 94) | 85.1 | stuck 0.0 · loops 5.8 · crash 0.2 | 94.0 ± 1.2 vs 93.1 with absolute objects. Within noise, so not worth changing D4 for. |
+| 3.6e | 2026-12-01 | Claude | masking + soft target (300k) | rejected | **90.1 ± 3.1** (87 / 94 / 89) | 78.7 | stuck 0.0 · loops 9.9 · crash 0.0 | 90.1 ± 3.1, last network 78.7 ± 14.8. Soft targets undo the steadiness that masking gave. |
+| 3.7a | 2026-12-01 | Claude | long + masking | **frontier** | **97.0 ± 1.4** (98 / 95 / 98) | 87.5 | stuck 0.0 · loops 2.9 · crash 0.1 | 97.0 ± 1.4. More data (fewer 2-cell loops) and masking (no stuck failures) fix different failure classes, so they add up. |
+| 3.7b | 2026-12-01 | Claude | long + masking + lr decay | **frontier** | **99.2 ± 0.2** (99 / 99 / 99) | 99.5 | stuck 0.0 · loops 0.7 · crash 0.1 | 99.2 ± 0.2, last network 99.5 ± 0.1 (100 / 100 / 99), swing 3.7. Each change covers one problem: data the loops, masking the stuck no-ops, lr decay a policy that keeps changing. It no longer needs checkpoint selection. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

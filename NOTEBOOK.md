@@ -489,9 +489,18 @@ We only combined options that helped that env (Álvaro: one agent per env, each 
 | 2 | lr decay + env-1 init (ε 0.3) | 98.7 ± 0.5 | 98.3 ± 0.2 (98 / 98 / 99) | 0.50 · 14.3 | 0.6 · 0.7 |
 | 2 | lr decay + masking + env-1 init | 99.1 ± 0.3 | 99.5 ± 0.2 (100 / 99 / 99) | 0.23 · 8.2 | 0.0 · 0.9 |
 | 2 | lr decay + soft target | 98.3 ± 1.1 | 98.5 ± 1.2 (97 / 98 / 100) | 0.43 · 7.9 | 0.7 · 1.0 |
+| 3 | masking + lr decay (300k) | 93.3 ± 2.3 | 94.0 ± 1.8 (97 / 93 / 93) | 0.30 · 8.9 | 0.0 · 6.5 |
+| 3 | masking + env-2 init (300k) | 93.2 ± 4.6 | 86.7 ± 4.8 (93 / 81 / 86) | 0.17 · 9.4 | 0.0 · 6.7 |
+| 3 | masking + lr decay + env-2 init (300k) | 96.5 ± 0.3 | 96.7 ± 0.5 (97 / 96 / 97) | 0.17 · 10.1 | 0.0 · 3.5 |
+| 3 | masking + relative objects (300k) | 94.0 ± 1.2 | 85.1 ± 5.1 (80 / 84 / 92) | 0.30 · 10.4 | 0.0 · 5.8 |
+| 3 | masking + soft target (300k) | 90.1 ± 3.1 | 78.7 ± 14.8 (90 / 89 / 58) | 0.40 · 9.7 | 0.0 · 9.9 |
+| 3 | long + masking | 97.0 ± 1.4 | 87.5 ± 7.6 (79 / 87 / 97) | 0.25 · 7.9 | 0.0 · 2.8 |
+| 3 | long + masking + lr decay | 99.2 ± 0.2 | 99.5 ± 0.1 (100 / 100 / 99) | 0.27 · 3.7 | 0.0 · 0.7 |
 
 - Env 1. With two more seeds, n = 3 alone gives 99.8 ± 0.5, and kb gives 98.2 ± 1.7 on the same 5. Adding lr decay, masking or Double DQN to it stays within noise (99.7 / 99.8 / 99.9); masking gives the steadiest last network (99.1). Env 1 is saturated. Nothing is left to fix (no stuck failures, about 98% already), and n-step returns, which hurt envs 2–3, are the one thing that gave every seed 100% on short episodes.
 - Env 2. lr decay + masking gives 99.7 ± 0.2, and its last network is 100 / 100 / 100. It takes off at 17% of training instead of 43%. A single fixed layout means 300k steps are enough data, so what was left were the stuck no-ops (fixed by masking) and the swinging policy (fixed by lr decay). Transfer and soft targets add nothing on top of lr decay (98.7 / 99.1 / 98.3).
+- Env 3 at 300k steps. masking + lr decay is steadier but not higher (93.3): data is still the limit. masking + env-2 init starts fast but spreads over seeds (93.2 ± 4.6). All three together give 96.5 ± 0.3, the best at this budget and still rising at 300k. Relative objects stay within noise of absolute ones (94.0), and soft targets make it worse (90.1, last 78.7 ± 14.8).
+- Env 3 with long training. long + masking gives 97.0 ± 1.4, and long + masking + lr decay gives 99.2 ± 0.2 with a last network at 99.5 ± 0.1 (100 / 100 / 99). Each change was checked on its own above, and each fixes a different failure class, so the effects add up instead of overlapping. Long training with a big buffer gives enough object layouts, which cuts the 2-cell loops (12.5 → 4.1%). Masking removes the stuck no-ops (→ 0.0%) and makes exploration move the agent. lr decay makes the late updates small, so the policy stops changing: swing 3.7 points, and the last network matches the best checkpoint. Masking also halves the takeoff of the long run (0.45 → 0.25 of training), because the bigger net and buffer otherwise spend the whole ε phase without a single delivery.
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -532,6 +541,7 @@ We only combined options that helped that env (Álvaro: one agent per env, each 
 | 2026-12-01 | 3 | objects relative to the agent, `d4_rel` (§3.3.1) | 88.3 ± 6.4, within noise | no |
 | 2026-12-01 | 1 | combinations with n = 3, + 2 seeds for kb and n = 3 (§3.3.2) | n = 3 99.8 ± 0.5 on 5 seeds (kb 98.2); combinations within noise | n = 3 stays |
 | 2026-12-01 | 2 | combinations with lr decay (§3.3.2) | lr decay + masking 99.7 ± 0.2, last network 100 / 100 / 100 | env 2 frontier |
+| 2026-12-01 | 3 | combinations with masking, at 300k and long (§3.3.2) | long + masking + lr decay 99.2 ± 0.2, last network 99.5 | env 3 frontier |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |

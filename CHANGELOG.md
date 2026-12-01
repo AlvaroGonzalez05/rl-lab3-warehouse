@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Env 3 combinations
+
+At 300k steps the best is masking + lr decay + env-2 init (96.5 ± 0.3), but it relies on transfer.
+With long training, masking adds up (97.0), and long + masking + lr decay reaches 99.2 ± 0.2 with a last network at 99.5 ± 0.1. Each part fixes a different failure: more data cuts the loops, masking removes the stuck no-ops, and lr decay stops the policy from changing.
+Env 3 frontier: long + masking + lr decay.
+
 ## Env 2 combinations
 
 lr decay + masking gives 99.7 ± 0.2, and the last network is 100 / 100 / 100. The two fix different problems: masking removes the stuck no-ops and makes exploration move the agent, and lr decay lets the policy settle.
