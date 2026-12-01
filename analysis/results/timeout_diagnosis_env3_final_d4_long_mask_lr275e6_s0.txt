@@ -1,0 +1,3 @@
+greedy, 500 validation episodes (seed 2627), 300-step cap; % of episodes
+env3_final_d4_long_mask_lr275e6_s0: {'loop2 empty': 2.6, 'loop2 holding': 0.2, 'success': 97.2}
+    stuck on: {}

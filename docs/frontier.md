@@ -64,6 +64,9 @@ Current frontier: **2.4a lr decay + masking** at 99.7% (`env2_final_d4_lrdecay_m
 | 2.4b | 2026-12-01 | Claude | lr decay + env-1 init (ε 0.3) | tested | **98.7 ± 0.5** (98 / 99 / 99) | 98.3 | stuck 0.6 · loops 0.7 · crash 0.0 | 98.7 ± 0.5. The env-1 start adds nothing once lr decay is on, since the env-1 net knows nothing about DROP. |
 | 2.4c | 2026-12-01 | Claude | lr decay + masking + env-1 init | tested | **99.1 ± 0.3** (99 / 100 / 99) | 99.5 | stuck 0.0 · loops 0.9 · crash 0.0 | 99.1 ± 0.3: no better than lr decay + masking, and it needs the transfer question answered. |
 | 2.4d | 2026-12-01 | Claude | lr decay + soft target | tested | **98.3 ± 1.1** (97 / 98 / 100) | 98.5 | stuck 0.7 · loops 1.0 · crash 0.0 | 98.3 ± 1.1. Soft targets add nothing to lr decay. |
+| 2.5a | 2026-12-01 | Álvaro (asked), Claude (ran) | masking + fixed lr 2.75e-4 (the decay's mean step) | tested | **99.0 ± 0.5** (100 / 99 / 98) | 84.9 | stuck 0.0 · loops 1.0 · crash 0.0 | 99.0 ± 0.5, but the last network swings like a fixed 5e-4 (84.9 ± 16.6, one seed 62%). A smaller average step is not what the decay adds. |
+| 2.5b | 2026-12-01 | Álvaro (asked), Claude (ran) | masking + fixed lr 1e-4 | tested | **97.9 ± 2.2** (99 / 95 / 99) | 97.8 | stuck 0.0 · loops 1.8 · crash 0.3 | Steady (last 97.8, swing 7.7) but lower (97.9 ± 2.2) and less direct paths (2.4 extra steps vs 0.4). |
+| 2.5c | 2026-12-01 | Álvaro (asked), Claude (ran) | masking + fixed lr 5e-5 (the decay's last step) | tested | **98.6 ± 1.6** (100 / 100 / 96) | 98.6 | stuck 0.0 · loops 1.4 · crash 0.0 | Steady (last 98.6) but 98.6 ± 1.6 and 1.7 extra steps. Small steps from the start settle, but they learn a worse policy in 300k steps. |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)
@@ -102,6 +105,9 @@ Current frontier: **3.7b long + masking + lr decay** at 99.2% (`env3_final_d4_lo
 | 3.6e | 2026-12-01 | Claude | masking + soft target (300k) | rejected | **90.1 ± 3.1** (87 / 94 / 89) | 78.7 | stuck 0.0 · loops 9.9 · crash 0.0 | 90.1 ± 3.1, last network 78.7 ± 14.8. Soft targets undo the steadiness that masking gave. |
 | 3.7a | 2026-12-01 | Claude | long + masking | **frontier** | **97.0 ± 1.4** (98 / 95 / 98) | 87.5 | stuck 0.0 · loops 2.9 · crash 0.1 | 97.0 ± 1.4. More data (fewer 2-cell loops) and masking (no stuck failures) fix different failure classes, so they add up. |
 | 3.7b | 2026-12-01 | Claude | long + masking + lr decay | **frontier** | **99.2 ± 0.2** (99 / 99 / 99) | 99.5 | stuck 0.0 · loops 0.7 · crash 0.1 | 99.2 ± 0.2, last network 99.5 ± 0.1 (100 / 100 / 99), swing 3.7. Each change covers one problem: data the loops, masking the stuck no-ops, lr decay a policy that keeps changing. It no longer needs checkpoint selection. |
+| 3.8a | 2026-12-01 | Álvaro (asked), Claude (ran) | long + masking + fixed lr 2.75e-4 | tested | **97.3 ± 0.7** (97 / 98 / 97) | 86.7 | stuck 0.0 · loops 2.6 · crash 0.1 | 97.3 ± 0.7, last network 86.7 ± 7.6: the same as a fixed 5e-4 (97.0, last 87.5). The mean step size doesn't explain the decay's gain. |
+| 3.8b | 2026-12-01 | Álvaro (asked), Claude (ran) | long + masking + fixed lr 1e-4 | tested | **98.7 ± 0.6** (99 / 98 / 99) | 97.4 | stuck 0.0 · loops 1.3 · crash 0.0 | The closest fixed rate: 98.7 ± 0.6, last network 97.4 ± 1.6, 2-cell loops 1.3%. Still below the decay (99.2, last 99.5 ± 0.1, loops 0.7%). |
+| 3.8c | 2026-12-01 | Álvaro (asked), Claude (ran) | long + masking + fixed lr 5e-5 | tested | **96.4 ± 0.7** (96 / 97 / 96) | 96.3 | stuck 0.0 · loops 3.6 · crash 0.0 | Steady (last 96.3) but lower (96.4 ± 0.7), with more loops (3.6%). Too small a step for the first part of training. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

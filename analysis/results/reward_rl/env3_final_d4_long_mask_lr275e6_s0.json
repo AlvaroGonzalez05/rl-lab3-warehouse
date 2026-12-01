@@ -1,0 +1,219 @@
+{
+ "env": 3,
+ "cfg": "final_d4_long_mask_lr275e6",
+ "seed": 0,
+ "steps": 1500000,
+ "seconds": 816.6101078987122,
+ "args": {
+  "env": 3,
+  "cfg": "final",
+  "seed": 0,
+  "steps": 1500000,
+  "max_steps": 200,
+  "every": 75000,
+  "n_eval": 200,
+  "keep_best": true,
+  "lr": 0.000275,
+  "target_update": 1000,
+  "expl_frac": 0.3,
+  "buffer": 500000,
+  "batch": 128,
+  "train_freq": 4,
+  "net": "256,256",
+  "tag": "long_mask_lr275e6",
+  "features": "d4",
+  "double": false,
+  "dueling": false,
+  "tau": 1.0,
+  "lr_end": null,
+  "mask": true,
+  "n_steps": 1,
+  "init": null,
+  "expl_init": 1.0
+ },
+ "best_t": 1275000,
+ "curve": [
+  {
+   "t": 75000,
+   "success": 0.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 100.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 150000,
+   "success": 23.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 76.5,
+   "mean_extra": 2.702127659574468
+  },
+  {
+   "t": 225000,
+   "success": 1.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 98.5,
+   "mean_extra": 13.0
+  },
+  {
+   "t": 300000,
+   "success": 5.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 94.5,
+   "mean_extra": 8.727272727272727
+  },
+  {
+   "t": 375000,
+   "success": 65.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 34.5,
+   "mean_extra": 1.9770992366412214
+  },
+  {
+   "t": 450000,
+   "success": 73.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 26.5,
+   "mean_extra": 1.2857142857142858
+  },
+  {
+   "t": 525000,
+   "success": 63.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 37.0,
+   "mean_extra": 2.7222222222222223
+  },
+  {
+   "t": 600000,
+   "success": 72.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 28.000000000000004,
+   "mean_extra": 1.4861111111111112
+  },
+  {
+   "t": 675000,
+   "success": 95.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 4.5,
+   "mean_extra": 0.9738219895287958
+  },
+  {
+   "t": 750000,
+   "success": 79.5,
+   "crash": 0.5,
+   "failed_drop": 0.0,
+   "timeout": 20.0,
+   "mean_extra": 0.9182389937106918
+  },
+  {
+   "t": 825000,
+   "success": 93.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 7.000000000000001,
+   "mean_extra": 0.45161290322580644
+  },
+  {
+   "t": 900000,
+   "success": 80.0,
+   "crash": 1.5,
+   "failed_drop": 0.0,
+   "timeout": 18.5,
+   "mean_extra": 1.8625
+  },
+  {
+   "t": 975000,
+   "success": 97.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 2.5,
+   "mean_extra": 0.8358974358974359
+  },
+  {
+   "t": 1050000,
+   "success": 82.5,
+   "crash": 1.5,
+   "failed_drop": 0.0,
+   "timeout": 16.0,
+   "mean_extra": 1.709090909090909
+  },
+  {
+   "t": 1125000,
+   "success": 97.5,
+   "crash": 0.5,
+   "failed_drop": 0.0,
+   "timeout": 2.0,
+   "mean_extra": 0.8
+  },
+  {
+   "t": 1200000,
+   "success": 91.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 9.0,
+   "mean_extra": 0.7912087912087912
+  },
+  {
+   "t": 1275000,
+   "success": 98.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 1.5,
+   "mean_extra": 0.6548223350253807
+  },
+  {
+   "t": 1350000,
+   "success": 97.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 3.0,
+   "mean_extra": 0.4381443298969072
+  },
+  {
+   "t": 1425000,
+   "success": 96.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 3.5000000000000004,
+   "mean_extra": 0.30569948186528495
+  },
+  {
+   "t": 1500000,
+   "success": 96.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 4.0,
+   "mean_extra": 1.7135416666666667
+  }
+ ],
+ "final": {
+  "success": 97.2,
+  "crash": 0.0,
+  "failed_drop": 0.0,
+  "timeout": 2.8000000000000003,
+  "n": 500,
+  "mean_steps_success": 35.358024691358025,
+  "mean_extra": 0.6049382716049383,
+  "mean_optimal": 35.044,
+  "mean_return": NaN
+ },
+ "final_last": {
+  "success": 96.8,
+  "crash": 0.4,
+  "failed_drop": 0.0,
+  "timeout": 2.8000000000000003,
+  "n": 500,
+  "mean_steps_success": 36.799586776859506,
+  "mean_extra": 1.8822314049586777,
+  "mean_optimal": 35.044,
+  "mean_return": NaN
+ }
+}

@@ -1,0 +1,21 @@
+# fixed learning rate instead of the decay, on the final env-2 and env-3 configs. 5e-4 fixed already exists (mask, long_mask).
+# 2.75e-4 = mean step of the 5e-4 -> 5e-5 decay; 1e-4 and 5e-5 = small fixed steps
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/15_fixed_lr.txt
+3 0 long_mask_lr275e6 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 2.75e-4
+3 1 long_mask_lr275e6 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 2.75e-4
+3 2 long_mask_lr275e6 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 2.75e-4
+3 0 long_mask_lr1e4 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 1e-4
+3 1 long_mask_lr1e4 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 1e-4
+3 2 long_mask_lr1e4 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 1e-4
+3 0 long_mask_lr5e5 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 5e-5
+3 1 long_mask_lr5e5 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 5e-5
+3 2 long_mask_lr5e5 --steps 1500000 --buffer 500000 --net 256,256 --every 75000 --mask --lr 5e-5
+2 0 mask_lr275e6 --mask --lr 2.75e-4
+2 1 mask_lr275e6 --mask --lr 2.75e-4
+2 2 mask_lr275e6 --mask --lr 2.75e-4
+2 0 mask_lr1e4 --mask --lr 1e-4
+2 1 mask_lr1e4 --mask --lr 1e-4
+2 2 mask_lr1e4 --mask --lr 1e-4
+2 0 mask_lr5e5 --mask --lr 5e-5
+2 1 mask_lr5e5 --mask --lr 5e-5
+2 2 mask_lr5e5 --mask --lr 5e-5

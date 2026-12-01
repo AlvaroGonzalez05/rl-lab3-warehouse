@@ -1,0 +1,219 @@
+{
+ "env": 3,
+ "cfg": "final_d4_long_mask_lr1e4",
+ "seed": 1,
+ "steps": 1500000,
+ "seconds": 813.0334069728851,
+ "args": {
+  "env": 3,
+  "cfg": "final",
+  "seed": 1,
+  "steps": 1500000,
+  "max_steps": 200,
+  "every": 75000,
+  "n_eval": 200,
+  "keep_best": true,
+  "lr": 0.0001,
+  "target_update": 1000,
+  "expl_frac": 0.3,
+  "buffer": 500000,
+  "batch": 128,
+  "train_freq": 4,
+  "net": "256,256",
+  "tag": "long_mask_lr1e4",
+  "features": "d4",
+  "double": false,
+  "dueling": false,
+  "tau": 1.0,
+  "lr_end": null,
+  "mask": true,
+  "n_steps": 1,
+  "init": null,
+  "expl_init": 1.0
+ },
+ "best_t": 1125000,
+ "curve": [
+  {
+   "t": 75000,
+   "success": 0.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 100.0,
+   "mean_extra": NaN
+  },
+  {
+   "t": 150000,
+   "success": 5.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 94.5,
+   "mean_extra": 12.181818181818182
+  },
+  {
+   "t": 225000,
+   "success": 2.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 97.5,
+   "mean_extra": 18.6
+  },
+  {
+   "t": 300000,
+   "success": 69.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 31.0,
+   "mean_extra": 2.5144927536231885
+  },
+  {
+   "t": 375000,
+   "success": 81.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 19.0,
+   "mean_extra": 2.3209876543209877
+  },
+  {
+   "t": 450000,
+   "success": 83.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 17.0,
+   "mean_extra": 1.1626506024096386
+  },
+  {
+   "t": 525000,
+   "success": 87.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 12.5,
+   "mean_extra": 1.0457142857142858
+  },
+  {
+   "t": 600000,
+   "success": 90.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 9.5,
+   "mean_extra": 1.6077348066298343
+  },
+  {
+   "t": 675000,
+   "success": 92.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 8.0,
+   "mean_extra": 1.2880434782608696
+  },
+  {
+   "t": 750000,
+   "success": 96.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 4.0,
+   "mean_extra": 0.6979166666666666
+  },
+  {
+   "t": 825000,
+   "success": 90.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 9.5,
+   "mean_extra": 2.0828729281767955
+  },
+  {
+   "t": 900000,
+   "success": 98.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 1.5,
+   "mean_extra": 0.9796954314720813
+  },
+  {
+   "t": 975000,
+   "success": 97.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 3.0,
+   "mean_extra": 0.6391752577319587
+  },
+  {
+   "t": 1050000,
+   "success": 98.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 2.0,
+   "mean_extra": 1.0051020408163265
+  },
+  {
+   "t": 1125000,
+   "success": 99.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 1.0,
+   "mean_extra": 0.9494949494949495
+  },
+  {
+   "t": 1200000,
+   "success": 97.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 3.0,
+   "mean_extra": 0.5927835051546392
+  },
+  {
+   "t": 1275000,
+   "success": 95.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 5.0,
+   "mean_extra": 0.5631578947368421
+  },
+  {
+   "t": 1350000,
+   "success": 96.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 4.0,
+   "mean_extra": 0.671875
+  },
+  {
+   "t": 1425000,
+   "success": 97.0,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 3.0,
+   "mean_extra": 1.2010309278350515
+  },
+  {
+   "t": 1500000,
+   "success": 97.5,
+   "crash": 0.0,
+   "failed_drop": 0.0,
+   "timeout": 2.5,
+   "mean_extra": 0.7025641025641025
+  }
+ ],
+ "final": {
+  "success": 98.0,
+  "crash": 0.0,
+  "failed_drop": 0.0,
+  "timeout": 2.0,
+  "n": 500,
+  "mean_steps_success": 35.940816326530616,
+  "mean_extra": 0.9857142857142858,
+  "mean_optimal": 35.044,
+  "mean_return": NaN
+ },
+ "final_last": {
+  "success": 97.39999999999999,
+  "crash": 0.0,
+  "failed_drop": 0.0,
+  "timeout": 2.6,
+  "n": 500,
+  "mean_steps_success": 35.4517453798768,
+  "mean_extra": 0.6468172484599589,
+  "mean_optimal": 35.044,
+  "mean_return": NaN
+ }
+}

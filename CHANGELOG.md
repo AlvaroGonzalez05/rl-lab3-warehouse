@@ -1,8 +1,15 @@
 # Changelog
 
 One entry per commit, newest first. Each entry says what changed, why, and what the numbers said. The full reasoning is in
-`NOTEBOOK.md` §3.3.1–3.3.3, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
+`NOTEBOOK.md` §3.3.1–3.3.4, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test entry.
+
+## Fixed learning rate instead of the decay
+
+Álvaro asked whether a fixed rate would do as well as the decay. We reran the final env-2 and env-3 configs with fixed rates of 2.75e-4 (the decay's mean step), 1e-4 and 5e-5 (its last step).
+None matches the decay. Env 2: 97.9–99.0 against 99.7. Env 3: 96.4–98.7 against 99.2.
+The mean step behaves like the fixed 5e-4 and still swings (last network 85 in env 2, 87 in env 3). The small rates settle but learn a worse policy in the same steps, with longer paths.
+The decay gets both: fast learning early and a policy that stops changing late. It stays. Details in NOTEBOOK §3.3.4.
 
 ## Saved agents and videos
 
