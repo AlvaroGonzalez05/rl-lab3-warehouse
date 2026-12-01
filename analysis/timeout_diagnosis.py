@@ -1,17 +1,19 @@
 """Why do the trained DQN agents time out? Classifies every greedy failure of saved models.
 
-    uv run python timeout_diagnosis.py                       # D4 runs (final_d4 if present, else final_d3_can_drop), envs 2-3
-    uv run python timeout_diagnosis.py --runs env3_final_d3_can_drop_s0
+    uv run python timeout_diagnosis.py                       # the six final_d3_can_drop runs of envs 2-3
+    uv run python timeout_diagnosis.py --runs env3_final_d4_mask_s0 --out env3_final_d4_mask_s0
 
 Classes: success, crash, drop outside, stuck (same no-effect PICK/DROP for the last 20 steps), loop2 (bouncing between
 two moves), loop (longer cycle). Also records holding or not, can_pick at the stuck state, and the Q gap best - 2nd best.
 → results/timeout_diagnosis.txt
+→ results/timeout_diagnosis_<out>.txt with --out (frontier.py keeps one file per run there)
 """
 
 from __future__ import annotations
 
 import argparse
 import collections
+import json
 
 import numpy as np
 from stable_baselines3 import DQN
@@ -27,7 +29,8 @@ MAX_STEPS = 300
 
 def diagnose(run, n):
     env_id = int(run[3])
-    phi, _ = T.features_for("d3_can_drop", env_id)
+    args = json.load(open(RESULTS / "reward_rl" / f"{run}.json"))["args"]
+    phi, _ = T.features_for(args["features"], env_id)
     m = DQN.load(str(RESULTS / "reward_rl" / run) + ".zip", device="cpu")
     env = make_env(env_id, max_steps=MAX_STEPS)
     c, gaps, stuck = collections.Counter(), [], collections.Counter()
@@ -45,7 +48,7 @@ def diagnose(run, n):
                 break
         ev = info["evento"]
         if term:
-            c[{"entrega": "success", "choque": "crash", "entrega_fallida": "drop outside"}.get(ev, ev)] += 1
+            c[{"entrega": "success", "recogida": "success", "choque": "crash", "entrega_fallida": "drop outside"}[ev]] += 1
             continue
         stage = "holding" if held(prev)[0] else "empty"
         if len(set(acts[-20:])) == 1 and acts[-1] in (W.PICK, W.DROP):
@@ -63,13 +66,15 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--runs", nargs="*", default=RUNS)
     p.add_argument("--n", type=int, default=500)
+    p.add_argument("--out", default="", help="suffix of the output file, e.g. the run name")
     a = p.parse_args()
     lines = [f"greedy, {a.n} validation episodes (seed {VALIDATION_SEED}), {MAX_STEPS}-step cap; % of episodes"]
     for run in a.runs:
         pct, stuck, gap = diagnose(run, a.n)
         lines += [f"{run}: {pct}", f"    stuck on: {stuck}" + (f"   mean Q gap best-2nd at stuck states {gap:.4f}" if gap else "")]
         print(*lines[-2:], sep="\n", flush=True)
-    (RESULTS / "timeout_diagnosis.txt").write_text("\n".join(lines) + "\n")
+    out = RESULTS / (f"timeout_diagnosis_{a.out}.txt" if a.out else "timeout_diagnosis.txt")
+    out.write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

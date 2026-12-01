@@ -1,0 +1,13 @@
+# Changelog
+
+One entry per commit, newest first. Each entry says what changed, why, and what the numbers said. The full reasoning is in
+`NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
+All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
+
+## Changelog and frontier lineage tooling
+
+We want to explain how each env's best model came to be, so from now on every upgrade is its own commit with an entry here.
+`analysis/frontier.py` keeps a hand-written lineage per env (what changed, who decided it, why) and reads every number from the run files.
+It writes `docs/frontier.md` and three figures per env: the lineage, the learning curves of the frontier models and the failure classes.
+`timeout_diagnosis.py` gets `--out` so each run has its own diagnosis file, and env-1 pickups now count as successes.
+The lineage starts with what we already had: P4 reward, D3, and D4 = D3 + can_drop.

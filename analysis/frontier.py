@@ -1,0 +1,245 @@
+"""Frontier lineage: how the best model of each env evolved, what changed at each step, why, and the evidence.
+
+The lineage below is curated by hand (what was tried, in order, with its reasoning). Every number is read from the run files.
+    uv run python frontier.py        → docs/frontier.md + results/frontier/*.png
+
+Metric: "deployed" success = the network a run hands over (best checkpoint with --keep_best, else the last one), 500 validation
+episodes (seed 2627), mean ± sd over seeds. Status: frontier = best measured so far in that env (adopting it is the team's call);
+tested = tried, not better; rejected = clearly worse; pending = not run yet.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import os
+import textwrap
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+from common import RESULTS  # noqa: E402
+
+RR = RESULTS / "reward_rl"
+OUT = RESULTS / "frontier"
+DOC = Path(__file__).resolve().parents[1] / "docs" / "frontier.md"
+
+# ink and surfaces from the dataviz reference palette
+SURF, INK, INK2, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#9a9893", "#e6e5e0"
+CAT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#7b5cd6", "#6b6b6b"]
+FAIL = {"stuck": "#eb6834", "loop2": "#1baf7a", "loop": "#eda100", "crash": "#e87ba4", "drop": "#7b5cd6"}
+
+E = dict  # one lineage entry: id, run (file prefix), date, who, change, why, status
+LINEAGE = {
+    1: [
+        E(id="1.0", run="env1_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN to test it)", status="frontier",
+          change="P4 reward in PBRS form, ×0.1 scale, k = 3; DQN 128×128; unified 15 inputs",
+          why="With the literal P4 reward, crashing was optimal (reward_check). The potential-difference form of the same terms passes every check. The ×0.1 scale is there because the Huber loss clips TD errors at ±1."),
+        E(id="1.1", run="env1_final_d3", date="2026-12-01", who="Álvaro (D3)", status="frontier",
+          change="State D3: x, y, 4 rays, can_pick (7 inputs)",
+          why="The simplest state that imitates the optimal policy at 100%. Same RL result as the 15 inputs, with half of them."),
+    ],
+    2: [
+        E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
+          change="P4 reward (PBRS, stage offset C = 48 steps), DQN, unified 15 inputs",
+          why="PBRS keeps the optimal policy (Ng et al. 1999) and makes the 37-step delivery task learnable. A random policy delivers in 0 of 200 episodes."),
+        E(id="2.r1", run="env2_final_d3", date="2026-12-01", who="Álvaro (D3)", status="rejected",
+          change="State D3 without can_drop",
+          why="RL never learns where DROP is safe (97% timeouts). A failed drop ends the episode at −100, so the agent stops dropping altogether."),
+        E(id="2.1", run="env2_final_d3_can_drop", date="2026-12-01", who="Álvaro (D4)", status="frontier",
+          change="State D4 = D3 + can_drop",
+          why="The affordance flag makes the drop condition learnable. It matches the 15-input set with 9 inputs."),
+    ],
+    3: [
+        E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
+          change="P4 reward with exact per-episode object fields, DQN, unified 15 inputs",
+          why="Same reward as env 2. The geodesic fields are recomputed for each object layout."),
+        E(id="3.r1", run="env3_final_d3", date="2026-12-01", who="Álvaro (D3)", status="rejected",
+          change="State D3 without can_drop",
+          why="Never delivers (96% timeouts), by the same mechanism as env 2."),
+        E(id="3.1", run="env3_final_d3_can_drop", date="2026-12-01", who="Álvaro (D4)", status="frontier",
+          change="State D4 = D3 + can_drop",
+          why="Same information as the 15-input set, and slightly better (68.6 vs 63.5, within noise)."),
+    ],
+}
+
+
+def load(run):
+    ds = [json.load(open(f)) for f in sorted(RR.glob(f"{run}_s[0-9].json"))]
+    return [d for d in ds if "final" in d]
+
+
+def diag(run, seed):
+    """Failure classes of one run (cached by timeout_diagnosis.py; computed here if missing and the model exists)."""
+    f = RESULTS / f"timeout_diagnosis_{run}_s{seed}.txt"
+    if not f.exists():
+        if not (RR / f"{run}_s{seed}.zip").exists():
+            return None
+        os.system(f"uv run python timeout_diagnosis.py --runs {run}_s{seed} --out {run}_s{seed} > /dev/null 2>&1")
+    d = ast.literal_eval(f.read_text().splitlines()[1].split(": ", 1)[1])
+    out = {}
+    for k, v in d.items():
+        cls = {"drop outside": "drop"}.get(k, k.split()[0])
+        out[cls] = out.get(cls, 0) + v
+    return out
+
+
+def stats(entry):
+    ds = load(entry["run"])
+    if not ds:
+        return None
+    dep = np.array([d["final"]["success"] for d in ds])
+    last = np.array([d.get("final_last", d["final"])["success"] for d in ds])
+    dg = [x for x in (diag(entry["run"], d["seed"]) for d in ds) if x]
+    fails = {k: np.mean([x.get(k, 0) for x in dg]) for k in FAIL} if dg else None
+    return dict(n=len(ds), dep=dep, last=last, steps=ds[0]["steps"], curves=[d["curve"] for d in ds], fails=fails)
+
+
+def style(ax):
+    ax.set_facecolor(SURF)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color(MUTED)
+    ax.tick_params(colors=INK2, labelsize=8)
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+
+
+def plot_lineage(env, rows):
+    fig, ax = plt.subplots(figsize=(11, 4.6), facecolor=SURF)
+    style(ax)
+    xs, front = [], []
+    for i, (e, s) in enumerate(rows):
+        if s is None:
+            continue
+        m = s["dep"].mean()
+        col = CAT[0] if e["status"] == "frontier" else MUTED
+        if e["status"] == "pending":
+            ax.scatter([i], [m], s=60, color=SURF, edgecolor=MUTED, lw=1.2, linestyle="--", zorder=3)
+            ax.annotate(f"{m:.1f}\n({s['n']} seed{'s' if s['n'] > 1 else ''})", (i, m), textcoords="offset points",
+                        xytext=(0, 9), ha="center", fontsize=7, color=MUTED)
+            continue
+        ax.scatter(np.full(len(s["dep"]), i), s["dep"], s=12, color=col, alpha=0.45, lw=0, zorder=2)
+        ax.scatter([i], [m], s=60, zorder=3, color=col if e["status"] == "frontier" else SURF,
+                   edgecolor=col, lw=2, marker="o" if e["status"] != "rejected" else "X")
+        ax.annotate(f"{m:.1f}", (i, m), textcoords="offset points", xytext=(0, 9), ha="center", fontsize=8,
+                    color=INK if e["status"] == "frontier" else INK2)
+        xs.append(i)
+        if e["status"] == "frontier":
+            front.append((i, m))
+    if front:
+        fx, fy = zip(*front)
+        ax.plot(fx, fy, color=CAT[0], lw=2, zorder=1)
+    ax.set_xticks(range(len(rows)))
+    ax.set_xticklabels([textwrap.shorten(f"{e['id']} {e['change']}", 44, placeholder="…") for e, _ in rows],
+                       rotation=35, ha="right", fontsize=7.5, color=INK2)
+    ax.set_ylim(-5, 116)
+    ax.set_yticks(range(0, 101, 20))
+    ax.set_ylabel("deployed success % (500 val. episodes)", color=INK2, fontsize=9)
+    ax.set_title(f"Env {env}: frontier lineage (blue = best so far; hollow = tested; × = rejected; dashed = still running; dots = seeds)",
+                 loc="left", fontsize=10, color=INK)
+    fig.tight_layout()
+    fig.savefig(OUT / f"lineage_env{env}.png", dpi=160)
+    plt.close(fig)
+
+
+def plot_curves(env, rows):
+    # keep_best changes the model handed over, not training: its curve is its parent's, so it is not drawn twice
+    fr = [(e, s) for e, s in rows if s and e["status"] == "frontier" and len(s["curves"][0]) > 1
+          and not e["change"].startswith("Keep the best")]
+    fig, ax = plt.subplots(figsize=(8, 4.2), facecolor=SURF)
+    style(ax)
+    for k, (e, s) in enumerate(fr[-len(CAT):]):
+        n = min(len(c) for c in s["curves"])
+        t = np.array([r["t"] for r in s["curves"][0][:n]])
+        y = np.array([[r["success"] for r in c[:n]] for c in s["curves"]])
+        col = CAT[k % len(CAT)]
+        ax.fill_between(t, y.min(0), y.max(0), color=col, alpha=0.12, lw=0)
+        ax.plot(t, y.mean(0), color=col, lw=2, marker="o", ms=4, label=textwrap.shorten(f"{e['id']} {e['change']}", 48, placeholder="…"))
+    ax.set_xlabel("training steps", color=INK2, fontsize=9)
+    ax.set_ylabel("success % on selection episodes", color=INK2, fontsize=9)
+    ax.set_ylim(-3, 103)
+    ax.set_title(f"Env {env}: learning curves of the frontier models (line = seed mean, band = min–max)", loc="left", fontsize=10, color=INK)
+    ax.legend(fontsize=7.5, frameon=False, labelcolor=INK2, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(OUT / f"curves_env{env}.png", dpi=160)
+    plt.close(fig)
+
+
+def plot_failures(env, rows):
+    rows = [(e, s) for e, s in rows if s and s["fails"] and e["status"] != "pending"]
+    if not rows:
+        return
+    fig, ax = plt.subplots(figsize=(8, 0.42 * len(rows) + 1.2), facecolor=SURF)
+    style(ax)
+    ax.grid(axis="x", color=GRID, lw=0.8)
+    ax.grid(axis="y", visible=False)
+    for i, (e, s) in enumerate(rows):
+        left = 0.0
+        for k, col in FAIL.items():
+            v = s["fails"][k]
+            if v > 0:
+                ax.barh(i, v, left=left, color=col, height=0.6, edgecolor=SURF, lw=1)
+                left += v
+        ax.text(left + 0.3, i, f"{left:.1f}", va="center", fontsize=7.5, color=INK2)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([textwrap.shorten(f"{e['id']} {e['change']}", 42, placeholder="…") for e, _ in rows], fontsize=7.5, color=INK2)
+    ax.invert_yaxis()
+    ax.set_xlabel("% of validation episodes failed, by mechanism", color=INK2, fontsize=9)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in FAIL.values()]
+    ax.legend(handles, ["stuck on a no-op", "2-cell loop", "longer loop", "crash", "drop outside"], fontsize=7.5, frameon=False,
+              labelcolor=INK2, ncol=5, loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
+    ax.set_title(f"Env {env}: how the deployed models fail", loc="left", fontsize=10, color=INK, pad=22)
+    fig.tight_layout()
+    fig.savefig(OUT / f"failures_env{env}.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def fmt(s):
+    if s is None:
+        return "not run yet", "", ""
+    dep = f"**{s['dep'].mean():.1f} ± {s['dep'].std():.1f}** ({' / '.join(f'{v:.0f}' for v in s['dep'])})"
+    last = f"{s['last'].mean():.1f}"
+    f = s["fails"]
+    fails = f"stuck {f['stuck']:.1f} · loops {f['loop2'] + f['loop']:.1f} · crash {f['crash']:.1f}" if f else ""
+    return dep, last, fails
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    md = ["# Frontier lineage: how the best model of each env evolved",
+          "",
+          "Generated by `analysis/frontier.py`. Edit the lineage there and rerun; every number is read from `analysis/results/reward_rl/`.",
+          "Deployed is the network a run hands over (the best checkpoint with keep_best, else the last), on 500 validation episodes, mean ± sd with the per-seed values.",
+          "Last is the network at the end of training. Failures are the `timeout_diagnosis.py` classes, in % of episodes.",
+          "Status: frontier is the best measured so far in that env (adopting it is the team's call), tested is not better, rejected is clearly worse, pending is not run yet.",
+          "`CHANGELOG.md` says which commit added each step.",
+          "Test-seed numbers (500001) come only at the end, for the final agents.", ""]
+    for env, entries in LINEAGE.items():
+        rows = [(e, stats(e)) for e in entries]
+        plot_lineage(env, rows)
+        plot_curves(env, rows)
+        plot_failures(env, rows)
+        best = [(e, s) for e, s in rows if s and e["status"] == "frontier"][-1]  # latest frontier step
+        md += [f"## Env {env}", "",
+               f"Current frontier: **{best[0]['id']} {best[0]['change']}** at {best[1]['dep'].mean():.1f}% (`{best[0]['run']}_s*`).", "",
+               f"![lineage](../analysis/results/frontier/lineage_env{env}.png)", "",
+               "| step | date | who | change | status | deployed success | last | failures | why |",
+               "|---|---|---|---|---|---|---|---|---|"]
+        for e, s in rows:
+            dep, last, fails = fmt(s)
+            st = f"**{e['status']}**" if e["status"] == "frontier" else e["status"]
+            md.append(f"| {e['id']} | {e['date']} | {e['who']} | {e['change']} | {st} | {dep} | {last} | {fails} | {e['why']} |")
+        md += ["", f"![curves](../analysis/results/frontier/curves_env{env}.png)",
+               f"![failures](../analysis/results/frontier/failures_env{env}.png)", ""]
+    DOC.write_text("\n".join(md) + "\n")
+    print(f"wrote {DOC} and {OUT}/*.png")
+
+
+if __name__ == "__main__":
+    main()
