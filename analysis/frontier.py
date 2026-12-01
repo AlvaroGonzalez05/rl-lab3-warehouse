@@ -45,6 +45,9 @@ LINEAGE = {
         E(id="1.2", run="env1_final_d4_kb", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="frontier",
           change="Keep the best checkpoint (picked on selection episodes, not validation)",
           why="A protocol change for every env, because greedy DQN policies swing between checkpoints. In env 1 it changes nothing: it was already at about 98%."),
+        E(id="1.x1", run="env1_final_d4_double", date="2026-12-01", who="Álvaro", status="tested",
+          change="Double DQN",
+          why="Expected to cut the overestimation that comes from a max over near-tied values. In env 1 the gain is within seed noise, and the last network is less steady (96.9)."),
     ],
     2: [
         E(id="2.0", run="env2_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -59,6 +62,9 @@ LINEAGE = {
         E(id="2.2", run="env2_final_d4_kb", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="frontier",
           change="Keep the best checkpoint",
           why="The timeout diagnosis showed that the last network is a random draw from a policy that keeps changing (curves swing by about 20 points). Picking the checkpoint on separate episodes recovers the peak: 83.9 → 98.5."),
+        E(id="2.x1", run="env2_final_d4_double", date="2026-12-01", who="Álvaro", status="rejected",
+          change="Double DQN",
+          why="Overestimation isn't the bottleneck: Q(s0) is only 0.1 to 0.5 above the return the greedy policy gets. Worse in env 2 (93.9)."),
     ],
     3: [
         E(id="3.0", run="env3_final", date="2026-11-27", who="Esperanza (reward), Claude (DQN)", status="frontier",
@@ -73,6 +79,9 @@ LINEAGE = {
         E(id="3.2", run="env3_final_d4_kb", date="2026-12-01", who="Álvaro (asked), Claude (ran)", status="frontier",
           change="Keep the best checkpoint",
           why="Same swinging curves as env 2: the best checkpoint scores 85.0 against a last network at 68.6."),
+        E(id="3.x1", run="env3_final_d4_double", date="2026-12-01", who="Álvaro", status="rejected",
+          change="Double DQN",
+          why="No gain (83.7). The Q(s0) error here is about which action wins, not a uniform upward bias."),
     ],
 }
 

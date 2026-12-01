@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.2, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated.
 
+## Double DQN
+
+Álvaro asked for Double DQN first. The online network picks the next action and the target network scores it, which should remove the upward bias of the max over near-tied values.
+No gain anywhere: 99.9 / 93.9 / 83.7 against 98.1 / 98.5 / 85.0, and env 2 got worse.
+The baseline's Q(s0) is only 0.1 to 0.5 above the return its greedy policy gets in env 2, so overestimation was not the bottleneck. Not kept.
+
 ## Keep the best checkpoint (`kb`)
 
 The timeout diagnosis showed that the last network is a random draw from a policy that keeps changing: curves swing by 10 to 20 points between checkpoints.

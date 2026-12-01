@@ -1,0 +1,11 @@
+# Double DQN target
+# ENV SEED TAG [train_reward.py args]; run with: bash run_variants.sh jobs/03_double.txt
+1 0 double --double
+1 1 double --double
+1 2 double --double
+2 0 double --double
+2 1 double --double
+2 2 double --double
+3 0 double --double
+3 1 double --double
+3 2 double --double

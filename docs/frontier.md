@@ -18,6 +18,7 @@ Current frontier: **1.2 Keep the best checkpoint (picked on selection episodes, 
 | 1.0 | 2026-11-27 | Esperanza (reward), Claude (DQN to test it) | P4 reward in PBRS form, ×0.1 scale, k = 3; DQN 128×128; unified 15 inputs | **frontier** | **98.5 ± 0.9** (98 / 100 / 98) | 98.5 | stuck 0.6 · loops 1.6 · crash 0.0 | With the literal P4 reward, crashing was optimal (reward_check). The potential-difference form of the same terms passes every check. The ×0.1 scale is there because the Huber loss clips TD errors at ±1. |
 | 1.1 | 2026-12-01 | Álvaro (D3) | State D3: x, y, 4 rays, can_pick (7 inputs) | **frontier** | **98.5 ± 1.5** (100 / 96 / 99) | 98.5 | stuck 0.3 · loops 1.2 · crash 0.0 | The simplest state that imitates the optimal policy at 100%. Same RL result as the 15 inputs, with half of them. |
 | 1.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint (picked on selection episodes, not validation) | **frontier** | **98.1 ± 2.1** (100 / 95 / 100) | 98.5 | stuck 0.9 · loops 1.0 · crash 0.0 | A protocol change for every env, because greedy DQN policies swing between checkpoints. In env 1 it changes nothing: it was already at about 98%. |
+| 1.x1 | 2026-12-01 | Álvaro | Double DQN | tested | **99.9 ± 0.1** (100 / 100 / 100) | 96.9 | stuck 0.1 · loops 0.0 · crash 0.0 | Expected to cut the overestimation that comes from a max over near-tied values. In env 1 the gain is within seed noise, and the last network is less steady (96.9). |
 
 ![curves](../analysis/results/frontier/curves_env1.png)
 ![failures](../analysis/results/frontier/failures_env1.png)
@@ -34,6 +35,7 @@ Current frontier: **2.2 Keep the best checkpoint** at 98.5% (`env2_final_d4_kb_s
 | 2.r1 | 2026-12-01 | Álvaro (D3) | State D3 without can_drop | rejected | **2.3 ± 3.3** (0 / 0 / 7) | 2.3 | stuck 70.6 · loops 26.7 · crash 0.3 | RL never learns where DROP is safe (97% timeouts). A failed drop ends the episode at −100, so the agent stops dropping altogether. |
 | 2.1 | 2026-12-01 | Álvaro (D4) | State D4 = D3 + can_drop | **frontier** | **83.9 ± 17.4** (95 / 59 / 98) | 83.9 | stuck 9.4 · loops 6.7 · crash 0.0 | The affordance flag makes the drop condition learnable. It matches the 15-input set with 9 inputs. |
 | 2.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint | **frontier** | **98.5 ± 0.8** (98 / 98 / 100) | 83.9 | stuck 1.1 · loops 0.3 · crash 0.0 | The timeout diagnosis showed that the last network is a random draw from a policy that keeps changing (curves swing by about 20 points). Picking the checkpoint on separate episodes recovers the peak: 83.9 → 98.5. |
+| 2.x1 | 2026-12-01 | Álvaro | Double DQN | rejected | **93.9 ± 1.8** (95 / 91 / 96) | 84.1 | stuck 3.3 · loops 2.7 · crash 0.0 | Overestimation isn't the bottleneck: Q(s0) is only 0.1 to 0.5 above the return the greedy policy gets. Worse in env 2 (93.9). |
 
 ![curves](../analysis/results/frontier/curves_env2.png)
 ![failures](../analysis/results/frontier/failures_env2.png)
@@ -50,6 +52,7 @@ Current frontier: **3.2 Keep the best checkpoint** at 85.0% (`env3_final_d4_kb_s
 | 3.r1 | 2026-12-01 | Álvaro (D3) | State D3 without can_drop | rejected | **0.1 ± 0.1** (0 / 0 / 0) | 0.1 | stuck 47.8 · loops 48.1 · crash 4.1 | Never delivers (96% timeouts), by the same mechanism as env 2. |
 | 3.1 | 2026-12-01 | Álvaro (D4) | State D4 = D3 + can_drop | **frontier** | **68.6 ± 4.1** (65 / 74 / 66) | 68.6 | stuck 8.5 · loops 22.9 · crash 0.0 | Same information as the 15-input set, and slightly better (68.6 vs 63.5, within noise). |
 | 3.2 | 2026-12-01 | Álvaro (asked), Claude (ran) | Keep the best checkpoint | **frontier** | **85.0 ± 4.3** (87 / 79 / 89) | 68.6 | stuck 2.4 · loops 12.5 · crash 0.1 | Same swinging curves as env 2: the best checkpoint scores 85.0 against a last network at 68.6. |
+| 3.x1 | 2026-12-01 | Álvaro | Double DQN | rejected | **83.7 ± 2.0** (86 / 83 / 82) | 66.3 | stuck 5.7 · loops 10.5 · crash 0.2 | No gain (83.7). The Q(s0) error here is about which action wins, not a uniform upward bias. |
 
 ![curves](../analysis/results/frontier/curves_env3.png)
 ![failures](../analysis/results/frontier/failures_env3.png)

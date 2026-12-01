@@ -398,23 +398,29 @@ training, and the best is the checkpoint picked on the selection set. That pick 
 Runs: `run_variants.sh jobs/NN_*.txt` (parallel) → `summarize_variants.py` → `results/reward_rl/variants_summary.txt`.
 Curve columns: takeoff is the fraction of training at the first checkpoint ≥ 50%, and swing is the mean |change| between consecutive checkpoints after takeoff (points).
 Failure classes: `timeout_diagnosis.py --runs <run> --out <run>` → `results/timeout_diagnosis_<run>.txt`.
+Code (Claude): `dqn_variants.py` subclasses SB3's `DQN` as `VariantDQN`. Each option is a flag in `train_reward.py`. With every option off,
+`VariantDQN` gives bit-identical weights to SB3's `DQN` (8k steps, env 2), and rerunning the baseline reproduced the earlier last-network numbers exactly, per seed.
 
 Best-checkpoint success %, mean ± sd over seeds, with the last network's mean in brackets:
 
 | option (one change) | env 1 | env 2 | env 3 |
 |---|---|---|---|
 | baseline `kb` (plain DQN, keep best) | 98.1 ± 2.1 (last 98.5) | 98.5 ± 0.8 (last 83.9) | 85.0 ± 4.3 (last 68.6) |
+| Double DQN `--double` | 99.9 ± 0.1 (last 96.9) | 93.9 ± 1.8 (last 84.1) | 83.7 ± 2.0 (last 66.3) |
 
 Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 500 validation episodes, mean over seeds, % of episodes):
 
 | env · option | success | stuck on a no-op | 2-cell loop | longer loop | crash |
 |---|---|---|---|---|---|
 | 2 · baseline | 98.5 | 1.1 | 0.3 | 0.0 | 0.0 |
+| 2 · Double DQN | 93.9 | 3.3 | 2.7 | 0.0 | 0.0 |
 | 3 · baseline | 85.0 | 2.4 | 12.5 | 0.0 | 0.1 |
+| 3 · Double DQN | 83.7 | 5.7 | 10.4 | 0.1 | 0.2 |
 
 What each option does, and why it helped or not. The facts come first, then our reading; the conclusions are the team's.
 
 - Keep the best checkpoint. DQN's greedy policy keeps changing after it has learned the task. One update shifts Q in nearby states too (function approximation), and when two actions are almost tied a small shift flips the argmax. So the last network is a random draw from a policy that keeps changing, not the best one it learned. The curves swing by 10–20 points between checkpoints after takeoff (swing 9.6 / 20.5 / 14.5). Picking the checkpoint on separate episodes lifts the baseline from 83.9 ± 17.4 to 98.5 ± 0.8 in env 2 and from 68.6 to 85.0 in env 3. This is model selection, not better learning. It's legitimate because the selection episodes are never used for the reported number. It becomes the baseline `kb` for every option below.
+- Double DQN (Unit 6 map). The max in the target over noisy, near-tied values is biased upward, so we expected Double DQN to help. It didn't in any env, and env 2 got worse (93.9). At the start state, the baseline's Q overestimates the return its own greedy policy gets by 0.1 to 0.5 in env 2 and by 1.5 to 3.0 in env 3 (scaled reward). In env 3 most of that gap is the agent believing it will succeed in episodes where it then loops, so the error is in which action wins, not a uniform upward bias. Overestimation isn't the bottleneck here.
 
 ### 3.4 Training and evaluation protocol
 - Training `max_steps` (20 000 is the env default), episodes or steps per env, exploration schedule, seeds.
@@ -444,6 +450,7 @@ What each option does, and why it helped or not. The facts come first, then our 
 | 2026-12-01 | 1–3 | P4 (`final`) retrained with D3 vs unified 15 vs D3 + can_drop, 3 seeds (Álvaro) | env 1 equal (98.5); envs 2–3: D3 2.3% / 0.1% (never delivers); D3 + can_drop 83.9% / 68.6% ≈ unified 15 (86.7% / 63.5%) | team decides can_drop |
 | 2026-12-01 | 2–3 | **D4** (Álvaro): D3 + can_drop | — | ✅ |
 | 2026-12-01 | 1–3 | keep the best checkpoint (`kb`, §3.3.1), 3 seeds | best checkpoint 98.1 / 98.5 / 85.0 against last network 98.5 / 83.9 / 68.6 | ✅ new baseline |
+| 2026-12-01 | 1–3 | Double DQN (§3.3.1; Álvaro) | 99.9 / 93.9 / 83.7: no gain, worse in env 2; Q(s0) bias is small in env 2 | no |
 | 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
 | 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
 | 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |
