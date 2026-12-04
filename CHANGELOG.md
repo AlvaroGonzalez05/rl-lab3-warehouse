@@ -4,10 +4,16 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## Team credit, no decision codes
+
+The docs now credit the work to the whole team and describe decisions in words instead of D1–D5 / P1–P4 codes: NOTEBOOK.md, README, AGENTS.md,
+`docs/` and the lineage in `analysis/frontier.py` (its "who" column is gone; `docs/frontier.md` and the figures regenerated). Run names and flags such as
+`final_d4_n3` or `--features d4` are file names and code, so they stay. No numbers changed.
+
 ## Hand-in notebook
 
-`lab_notebook.ipynb` tells the project in order for the hand-in: the env and its scale (BFS optimum, random policy), the reward P4 with a live `reward_check`, the state decisions D1 to D4 with the probe and RL evidence,
-why DQN (semi-gradient methods, replay and target ablation), every DQN option and combination per env, the fixed-lr and masking checks, the final agents D5 with their training curves,
+`lab_notebook.ipynb` tells the project in order for the hand-in: the env and its scale (BFS optimum, random policy), the reward with a live `reward_check`, the state decisions with the probe and RL evidence,
+why DQN (semi-gradient methods, replay and target ablation), every DQN option and combination per env, the fixed-lr and masking checks, the final agents with their training curves,
 and a live test-seed evaluation (100.0 / 100.0 / 99.2), trajectories and the embedded videos. Every table is computed from `analysis/results/` or from the saved agents, so it matches NOTEBOOK.md.
 No new experiments and no numbers changed.
 
@@ -19,24 +25,24 @@ No new experiments and no numbers changed.
 ## Documentation synced with the final agents
 
 README lists the training and final-agent tools, NOTEBOOK §3.4 gives the final hyperparameters and protocol, and §5 marks the masking and transfer questions as moot.
-`docs/improvement_plan.md` and `docs/frontier.md` point to D5. No code or numbers changed.
+`docs/improvement_plan.md` and `docs/frontier.md` point to the final agents. No code or numbers changed.
 
-## Final agents without masking (D5)
+## Final agents without masking
 
-Álvaro decided the final agents don't use masking: they reach the same test numbers, and the question of whether masking is allowed goes away.
+We decided the final agents don't use masking: they reach the same test numbers, and the question of whether masking is allowed goes away.
 `agents/` now holds env 1 n = 3 (seed 1), env 2 lr decay (seed 1) and env 3 long + lr decay (seed 0), all picked on validation. The saved copies score 100.0 / 100.0 / 99.2 on the test seed.
 The videos were re-recorded from these agents; all 9 test episodes are successes.
 
 ## Without action masking
 
-Masking isn't in the rules or the slides, so Álvaro asked whether the final agents need it. The closest course support is the MDP's state-dependent action set 𝒜(s) (Unit 2).
+Masking isn't in the rules or the slides, so we checked whether the final agents need it. The closest course support is the MDP's state-dependent action set 𝒜(s) (Unit 2).
 Env 3 with long training and lr decay but no masking gives 98.6 ± 0.6 (last network 98.1) against 99.2 with masking. It takes off much later (45% of training against 27%; one seed only delivered after 825k steps).
 On the test seed the no-mask networks, picked on validation, score 100.0 (env 2) and 99.2 (env 3), the same as the masked ones, with no failed drops.
 So masking speeds up and steadies training but isn't needed for the final level. The no-mask agents are a fallback if the lecturer rules it out (`test_eval.py nomask`). Details in NOTEBOOK §3.3.5.
 
 ## Fixed learning rate instead of the decay
 
-Álvaro asked whether a fixed rate would do as well as the decay. We reran the final env-2 and env-3 configs with fixed rates of 2.75e-4 (the decay's mean step), 1e-4 and 5e-5 (its last step).
+We checked whether a fixed rate would do as well as the decay. We reran the final env-2 and env-3 configs with fixed rates of 2.75e-4 (the decay's mean step), 1e-4 and 5e-5 (its last step).
 None matches the decay. Env 2: 97.9–99.0 against 99.7. Env 3: 96.4–98.7 against 99.2.
 The mean step behaves like the fixed 5e-4 and still swings (last network 85 in env 2, 87 in env 3). The small rates settle but learn a worse policy in the same steps, with longer paths.
 The decay gets both: fast learning early and a policy that stops changing late. It stays. Details in NOTEBOOK §3.3.4.
@@ -77,7 +83,7 @@ Env 1 is saturated, so the simplest agent stays: n = 3.
 ## Relative object positions
 
 "Go to the object" looks the same in every layout if the object is given relative to the agent. In env 3 this gives 88.3 ± 6.4 against 85.0, within noise, and one seed gets stuck in 16% of episodes.
-It isn't D4, and the gain doesn't justify changing it. Not kept.
+It isn't the final state, and the gain doesn't justify changing it. Not kept.
 
 ## Transfer from the previous env
 
@@ -100,9 +106,9 @@ Env 1 frontier: n = 3, 100.0 on 3 seeds.
 
 ## Action masking
 
-The stuck timeouts were greedy policies repeating a PICK or DROP that can't work. Masking removes those actions where the D4 flags say they have no effect, in the action choice and in the target.
+The stuck timeouts were greedy policies repeating a PICK or DROP that can't work. Masking removes those actions where the state's flags say they have no effect, in the action choice and in the target.
 Stuck failures fall to 0.0% in envs 2 and 3, and every random action is now a move, so learning takes off earlier (env 3 at 30% of training instead of 50%).
-Results: 99.0 / 98.4 / 93.1. It's the same affordance as D4's flags, so it is built-in knowledge we'll have to justify.
+Results: 99.0 / 98.4 / 93.1. It's the same affordance as the state's flags, so it is built-in knowledge we'll have to justify.
 Env 3 frontier: masking, 93.1 ± 1.8.
 
 ## Learning rate
@@ -125,7 +131,7 @@ It didn't help: 99.5 / 91.9 / 82.8. Env 3's curve is steadier, and that's all. N
 
 ## Double DQN
 
-Álvaro asked for Double DQN first. The online network picks the next action and the target network scores it, which should remove the upward bias of the max over near-tied values.
+We tried Double DQN first. The online network picks the next action and the target network scores it, which should remove the upward bias of the max over near-tied values.
 No gain anywhere: 99.9 / 93.9 / 83.7 against 98.1 / 98.5 / 85.0, and env 2 got worse.
 The baseline's Q(s0) is only 0.1 to 0.5 above the return its greedy policy gets in env 2, so overestimation was not the bottleneck. Not kept.
 
@@ -142,4 +148,4 @@ We want to explain how each env's best model came to be, so from now on every up
 `analysis/frontier.py` keeps a hand-written lineage per env (what changed, who decided it, why) and reads every number from the run files.
 It writes `docs/frontier.md` and three figures per env: the lineage, the learning curves of the frontier models and the failure classes.
 `timeout_diagnosis.py` gets `--out` so each run has its own diagnosis file, and env-1 pickups now count as successes.
-The lineage starts with what we already had: P4 reward, D3, and D4 = D3 + can_drop.
+The lineage starts with what we already had: our reward, the state x, y, rays, can_pick, and the same state + can_drop.

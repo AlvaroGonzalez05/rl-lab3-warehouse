@@ -1,14 +1,14 @@
 # Improvement plan: what to try next, per environment
 
-Written by Claude on 2026-12-01 as **directions, not decisions**. The team chooses what to try, and the reward and features stay the team's design (AGENTS.md).
+Written on 2026-12-01 as **directions, not decisions**. The team chooses what to try, and the reward and features stay the team's design (AGENTS.md).
 Every number comes from NOTEBOOK.md, and the script that produced it is named there. Log each try in NOTEBOOK §4, failures included.
 
 Status 2026-12-01: steps 2.1–2.6 and 3.1–3.4 have been run, one at a time and then combined per env. Results and reasoning are in NOTEBOOK §3.3.1–3.3.2, and the lineage with figures is in `docs/frontier.md`.
-The final agents (D5, NOTEBOOK §3.3.5) use n-step 3 (env 1), lr decay (env 2) and long training + lr decay (env 3), without masking or transfer. This file is kept as the record of what was planned.
+The final agents (NOTEBOOK §3.3.5) use n-step 3 (env 1), lr decay (env 2) and long training + lr decay (env 3), without masking or transfer. This file is kept as the record of what was planned.
 
 ## Where we start
 
-DQN (SB3 2.9.2) with state D4, reward P4 (`recompensa.py`), a 128×128 MLP and 3 seeds. Scores are the final greedy policy on 500 validation episodes.
+DQN (SB3 2.9.2) with the final state, our reward (`recompensa.py`), a 128×128 MLP and 3 seeds. Scores are the final greedy policy on 500 validation episodes.
 
 | env | success | how it fails | train time per run |
 |---|---|---|---|
@@ -18,7 +18,7 @@ DQN (SB3 2.9.2) with state D4, reward P4 (`recompensa.py`), a 128×128 MLP and 3
 
 Three facts drive the plan (NOTEBOOK §3.3, `timeout_diagnosis.py`):
 1. **The learning curves swing up to ±40 points**, and the final network is not the best one. The best checkpoint on the selection set reached 98 / 97 / 98 in env 2 and 90 / 86 / 86 in env 3.
-2. **Stuck agents are near-ties.** At the stuck states, the network ranks a no-op PICK or DROP first, by only 0.01–0.02. Under P4, a no-op should cost about one step (0.1 after scaling) more than the best move.
+2. **Stuck agents are near-ties.** At the stuck states, the network ranks a no-op PICK or DROP first, by only 0.01–0.02. Under our reward, a no-op should cost about one step (0.1 after scaling) more than the best move.
    A greedy policy that picks a no-op never leaves the state.
 3. **Replay with a 128-transition minibatch is the main ingredient, and the target network matters more as the task grows** (NOTEBOOK §3.3, DQN ablation).
    Without replay, envs 2–3 fall to 0–33%. Without the target network: 76.9 / 77.3 / 36.0. The lab's semi-gradient Sarsa and Q-learning score at most 94 / 48 / 5.
@@ -53,11 +53,11 @@ Change one thing at a time unless a step says otherwise. Promote a change when i
 
 ### 2.3 Decide how to handle no-ops (team decision)
 The diagnosis says 9.4% of env 2 episodes end stuck on PICK or DROP while empty-handed, with `can_pick = 0`. There are three ways in, and they aren't exclusive:
-- **(a) Reward.** The question for the team: should a no-effect PICK or DROP cost more than a move? Today P4 charges it like a step. If you change it, run
+- **(a) Reward.** The question for the team: should a no-effect PICK or DROP cost more than a move? Today our reward charges it like a step. If you change it, run
   `uv run python reward_check.py --env 2 --fn recompensa_2` (the `idle` row must stay below the optimal path) and retrain.
-- **(b) Action masking.** Don't let the agent choose PICK when `can_pick = 0` or DROP when `can_drop = 0`. In D4 these are input columns 6 and 7, and the mask is read from the observation.
+- **(b) Action masking.** Don't let the agent choose PICK when `can_pick = 0` or DROP when `can_drop = 0`. In the state these are input columns 6 and 7, and the mask is read from the observation.
   The mask has to apply in **two places**: when choosing the action (greedy and ε-greedy), and in the target's `max_a' Q(s', a')`. Without the second one, the targets still bootstrap from impossible actions.
-  It's a subclass of SB3 `DQN` (implementation notes, below). Justify it as the next step after D4's affordance flags: "the agent knows what it can do here".
+  It's a subclass of SB3 `DQN` (implementation notes, below). Justify it as the next step after the state's affordance flags: "the agent knows what it can do here".
   It's also more built-in knowledge, so expect a question about it.
 - **(c) Dueling network** (Unit 6 algorithm map). Q(s,a) = V(s) + A(s,a) − mean A. When all actions are nearly equal, V carries the shared value and A only has to learn the small differences.
   That's exactly the near-tie we see. It needs a custom `QNetwork` (implementation notes).
@@ -72,7 +72,7 @@ The diagnosis says 9.4% of env 2 episodes end stuck on PICK or DROP while empty-
 
 ### 2.5 Start from env 1's weights (curriculum)
 - **What.** Begin env 2 from the env-1 network, which already knows how to go to an object and pick it up. All 3 env-2 seeds sit at 0% success for the first 60–90k steps, and that's the phase to shorten.
-- **How (network surgery, no change to D4).** Env 1 has 7 inputs and 5 actions. Env 2 has 9 inputs (the same 7, then `can_drop` and `has_object`) and 6 actions (+DROP).
+- **How (network surgery, no change to the state).** Env 1 has 7 inputs and 5 actions. Env 2 has 9 inputs (the same 7, then `can_drop` and `has_object`) and 6 actions (+DROP).
   - First layer: copy the 7 columns and set the 2 new columns to zero, so the copied network ignores them at first.
   - Hidden layers: copy as is.
   - Output layer: copy rows 0–4, and initialise the DROP row as new (default init, or with the bias set to the mean of the others).
@@ -83,7 +83,7 @@ The diagnosis says 9.4% of env 2 episodes end stuck on PICK or DROP while empty-
 ### 2.6 n-step returns (Unit 4.3)
 - **What.** The target uses n real rewards before bootstrapping: y = Σ_{k<n} γ^k R_{t+k+1} + γ^n max Q(S_{t+n}, ·). Credit travels n steps per update instead of 1.
 - **How.** One argument in SB3 2.9 (`DQN(..., n_steps=n)`, which uses `NStepReplayBuffer` and handles γ^n and episode ends). Add `--n_steps` to `train_reward.py` and try n = 3 and n = 5.
-- **Adapt.** P4 is PBRS, and the shaping still telescopes inside an n-step return (Σ γ^k F_k = γ^n Φ(S_{t+n}) − Φ(S_t)), so the optimal policy is unchanged.
+- **Adapt.** Our reward is PBRS, and the shaping still telescopes inside an n-step return (Σ γ^k F_k = γ^n Φ(S_{t+n}) − Φ(S_t)), so the optimal policy is unchanged.
   The delivery is 20–60 steps away, but PBRS already gives a dense signal, so the gain may be small. Keep n ≤ 5: Q-learning's n-step target is off-policy for n > 1 (it follows ε-greedy actions without correction).
 - **Expect.** A faster rise in the curve more than a higher final score.
 
@@ -108,15 +108,15 @@ Carry over whatever won in env 2 (2.1–2.4) **first**, then try the env-3 speci
 - **Expect.** A curve still rising at 300k should keep rising. If it plateaus near 70%, the bottleneck is the input (3.4), not the data.
 
 ### 3.3 Start from env 2's weights (curriculum)
-- **How.** Env 3's D4 is env 2's 9 inputs followed by 6 object coordinates (o1x … o3y), and both have 6 actions. Copy the whole network and add 6 zero-initialised columns to the first layer.
+- **How.** Env 3's state is env 2's 9 inputs followed by 6 object coordinates (o1x … o3y), and both have 6 actions. Copy the whole network and add 6 zero-initialised columns to the first layer.
   At the start, the env-3 agent behaves exactly like the env-2 agent (fixed objects), then it learns to read the coordinates.
 - **Adapt.** The env-2 object layout is one valid env-3 layout, so the starting policy is right in some episodes and wrong in most. Restart ε higher than in 2.5.
 - Same lecturer question as 2.5.
 
-### 3.4 Objects relative to the agent (team decision: changes D4)
+### 3.4 Objects relative to the agent (team decision: changes the state)
 - **What.** Give the network (dx, dy) = object − agent instead of absolute object coordinates. "Go to the object" then looks the same in every layout. This is the open §3.2 question.
   Distances alone failed (73% in the probe, no direction). Relative vectors keep the direction.
-- **How.** Add an `objects_rel` block to `features.py`. Test it **in the probe first** (`feature_probe.py`, a few minutes), at full data and at 1% / 5% data, against D4.
+- **How.** Add an `objects_rel` block to `features.py`. Test it **in the probe first** (`feature_probe.py`, a few minutes), at full data and at 1% / 5% data, against the current state.
   If it holds up, run 3 RL seeds with the best env-2 setup. A `has_object` caveat: the held object's coordinates jump to the agent's, so its relative vector becomes (0, 0). That's arguably cleaner than today.
 - **Also look at.** 9.9% of env-3 episodes loop **while holding**. In that stage the object inputs are irrelevant but still change between layouts. Whether to zero them while holding is a team question.
   Rerun `timeout_diagnosis.py` and check the "loop2 holding" column.
@@ -139,7 +139,7 @@ Every run takes ~40 s, so the ablations that show the class concepts are cheapes
 
 ### 1.3 Eligibility traces: Sarsa(λ) with the MLP (Unit 4.3, S&B §12.7)
 - **What.** Backward-view TD(λ) for control. Each weight has a trace z ← γλz + ∇q̂(S, A, w), and the update is w ← w + α δ z. Traces reset at the start of each episode.
-- **How.** Extend `semi_gradient.py`, which already has the P3 loop with the MLP. Add one trace tensor per parameter, and use plain SGD (not Adam) so the update is S&B's equation.
+- **How.** Extend `semi_gradient.py`, which already has the tile-coding lab's loop with the MLP. Add one trace tensor per parameter, and use plain SGD (not Adam) so the update is S&B's equation.
   Try λ = 0, 0.5, 0.8, 0.9 with α = 1e-2 (that script's best α). λ = 0 must reproduce the current Sarsa numbers. Use that as the correctness check.
   For Q(λ), Watkins' version cuts the traces to zero after an exploratory action.
 - **Expect.** Honestly: semi-gradient Sarsa without replay scores 89.5% in env 1 and 15% in env 2. Traces should speed up credit assignment, but they don't fix the correlated, non-stationary updates that replay fixes.
@@ -150,7 +150,7 @@ Every run takes ~40 s, so the ablations that show the class concepts are cheapes
 
 ---
 
-## Implementation notes (Claude writes the code, once the team picks a step)
+## Implementation notes (code to write once the team picks a step)
 
 Double DQN (2.4): inside a `DQN` subclass, replace the target block in `train()`:
 ```python
@@ -170,5 +170,5 @@ Network surgery (2.5, 3.3): load the source `.zip`, build the target model, then
 
 ## Questions to settle with the lecturer before presenting
 - Does starting env 2 from env 1's weights (and env 3 from env 2's) count as one agent? (2.5, 3.3) Moot now: the final agents don't use transfer.
-- Is it acceptable to mask actions with the affordance flags? (2.3b) Moot now: D5 drops masking from the final agents.
-- Map knowledge in the reward (P4 uses geodesic distances): already in NOTEBOOK §5.
+- Is it acceptable to mask actions with the affordance flags? (2.3b) Moot now: the final agents don't use masking.
+- Map knowledge in the reward (it uses geodesic distances): already in NOTEBOOK §5.

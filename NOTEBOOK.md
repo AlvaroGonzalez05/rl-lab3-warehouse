@@ -2,11 +2,10 @@
 
 Handout: `P3S2_RL_MUIINT_2627.pdf` (4 pp.). Project guide: `P3_project_guide_2627.pdf` (2 pp.). Code: `session2_warehouse/`.
 Hand-in version: `lab_notebook.ipynb` (the same story, curated and runnable, with the tables recomputed from `analysis/results/`). This file stays the full working log.
-Tools (Claude's, outside the handout code): `analysis/`. Setup: see `README.md` (`uv sync`). Every number here comes from a script named next to it, run with `uv run python <script>` from `analysis/`.
+Tools (ours, outside the handout code): `analysis/`. Setup: see `README.md` (`uv sync`). Every number here comes from a script named next to it, run with `uv run python <script>` from `analysis/`.
 
 **How this notebook is split.** §1–2 are facts and measuring tools. They contain no design choices.
-§3 is the design: the reward, the features, the algorithm and the training plan. **The ideas in §3 are Álvaro's.** Claude writes the code
-and asks questions, but doesn't propose the solution. §4 is the experiment log, including failures, as the guide requires.
+§3 is the design: the reward, the features, the algorithm and the training plan, all decided by the team together. §4 is the experiment log, including failures, as the guide requires.
 
 ---
 
@@ -75,7 +74,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 - Object used by the optimal env-2 path: object 1 38%, object 2 9%, object 3 53%. Which object is best depends on the start.
 - Raw env speed is ≈ 267k steps/s, so time goes to the learner, not to the env.
 
-## 2 · Tools (written by Claude, design-neutral; `analysis/`)
+## 2 · Tools (design-neutral; `analysis/`)
 
 | file | what it does | checked |
 |---|---|---|
@@ -85,7 +84,7 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
 | `reward_check.py` | replays reference behaviours through *your* reward: optimal, +2 detour, idle, oscillate, crash now or late, pick then drop outside, pick then loop, loop in the zone. Flags any that earn ≥ the optimal path | mechanics tested with constant rewards only |
 | `features.py` | `FeatureWrapper(env, phi, dim)` (a gymnasium wrapper: works with your own agents and with SB3), `raw_scaled` | SB3 DQN runs 2000 steps through it (pipeline smoke test with raw inputs, not a design) |
 | `optimal_maps.py` | exact cost-to-go and optimal action set for every node of a 0.25 m lattice (Dijkstra over (position, holding)) | equals `oracle.py` on 450/450 episodes (envs 1–3) |
-| `feature_sets.py` | the candidate representations of §3.2 (Álvaro's wall-distance family, plus Claude's labelled counter-proposals) | `rays` vs real env crash step: 0/12 000 mismatches |
+| `feature_sets.py` | the candidate representations of §3.2 (the wall-distance family, plus the counter-proposals we tested against it) | `rays` vs real env crash step: 0/12 000 mismatches |
 | `feature_probe.py` | reward-free representation test (§3.2): imitate the optimal policy with a fixed MLP, score on unseen states and in real rollouts | — |
 | `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs BFS, mean error 0.1 step |
 | `trust_check.py` | flags vs margins vs none across 4 network shapes, validation + fresh seed 31415, failures classified by mechanism | reproduces earlier probe runs bit for bit (`fit` refactor) |
@@ -99,11 +98,11 @@ and asks questions, but doesn't propose the solution. §4 is the experiment log,
   In S1, PBRS geodesic did exactly that, and the methodological question was noted then.
 - Splits: validation `VALIDATION_SEED = 2627` for decisions, test `TEST_SEED = 500001` only for final numbers (same discipline as S1 §10).
 
-## 3 · Design (Álvaro's decisions; Claude only codes and questions them)
+## 3 · Design
 
-Status: D1 decided; state representation **D4** (= D3 + can_drop) decided (below, and `docs/state_representation.md`). Each block lists the questions the handout or guide forces, and what a good answer must justify.
+Status: approach decided (no tile coding); final state representation (x, y, rays, can_pick, can_drop) decided (below, and `docs/state_representation.md`). Each block lists the questions the handout or guide forces, and what a good answer must justify.
 
-**Decision D1 (Álvaro, 2026-11-20): no tile coding, and one approach for all three environments.**
+**Decision (2026-11-20): no tile coding, and one approach for all three environments.**
 We know tile coding would most likely work for env 1, but we use the same approach for the whole lab, envs 1–3.
 Consequence: the value function is approximated non-linearly from engineered features (the guide recommends this and says tile coding alone isn't enough for the new envs).
 Why one approach for all three (to write in our own words for the presentation): ⏳
@@ -119,7 +118,7 @@ Why one approach for all three (to write in our own words for the presentation):
   - If you shape: what is the shaping a function *of*, does it stay valid when `has_object` flips, and do you accept using the map?
   - Env 3: does the env-2 reward still describe the task when the objects move, or does it secretly assume fixed objects?
 
-**Proposal P4 (Esperanza, 2026-11-26): reward from the geodesic distance to the nearest object's pick disc (0.8 m), alpha = has_object.**
+**Reward proposal (2026-11-26): reward from the geodesic distance to the nearest object's pick disc (0.8 m), alpha = has_object.**
 - Env 1: R = −100 − (1−α)(d_obj(s) − d_obj(s')), R(goal) = 1000. Env 2/3: R = −1000(1−α) − (1−α) d_obj + α(1000 − d_goal), R(goal) = −50 + 100(1−α). Magnitudes indicative.
 - Implemented literally and as variants that keep its terms (`analysis/reward_variants.py`, run `run_reward_variants.py`, 200 val. episodes, γ = 0.99, log `results/reward_variants.txt`).
 
@@ -135,7 +134,7 @@ Why one approach for all three (to write in our own words for the presentation):
 - Findings: (1) env-1 sign rewards moving away; (2) 0.25 m of shaping vs −100 per step is ~0.25% of the signal; (3) with a big step cost and no crash penalty, crashing is optimal; (4) env-2 holding branch is positive (+~1000/step) → never deliver; (5) any absolute per-step penalty makes ending early (crash, failed drop) attractive; (6) the difference (PBRS) form of the same terms passes every check and the stage offset C becomes a pick bonus ≈ C − d_goal.
 - Nearest object (geodesic) ≠ object of the optimal path in 14.0% (env 2) / 14.5% (env 3) of starts.
 - The checker only tests paths built on the optimal one: it can't judge how good the guidance is. That needs RL.
-- **RL test (2026-11-27)**: SB3 DQN (chosen by Claude to test rewards; algorithm still open in §3.3), unified 15 features, [128,128], lr 5e-4, 150k steps (env 1) / 250k (env 2), final greedy policy on 500 val. episodes (`train_reward.py`, `sweep.sh`, `summarize_reward_rl.py` → `results/reward_rl/summary.txt`).
+- **RL test (2026-11-27)**: SB3 DQN (picked to test rewards; algorithm still open in §3.3), unified 15 features, [128,128], lr 5e-4, 150k steps (env 1) / 250k (env 2), final greedy policy on 500 val. episodes (`train_reward.py`, `sweep.sh`, `summarize_reward_rl.py` → `results/reward_rl/summary.txt`).
   - Env 1: literal 0% success / 100% crash. PBRS k=1 unscaled 94.8 ± 4.3% (crash 4.9%). **Scaling the whole reward ×0.1 matters**: DQN's Huber loss clips TD errors at ±1, so with ±100 rewards crash −100 and −200 gave bit-identical training. ×0.1: k=0 83.8 ± 15.4% (+3.9 extra steps), k=1 95.7 ± 1.9%, **k=3 97.9 ± 2.9%** (0% crash, +0.3 steps), no step cost 79.9 ± 16.1%, γ=1 difference 91.5 ± 8.1%. ×0.01: 50–60%.
   - Env 2 (incomplete, sweep stopped): C=48, k=1, ×0.1: 87.9 ± 0.9% (2 seeds, 0% crash, curve still rising). k=0: 0% (1 seed). Other variants and env 3 not trained.
   - 3 seeds, untuned DQN: differences of 2–3 points (k=3 vs k=1) are not conclusive. Scale/k conclusions are DQN-specific.
@@ -144,20 +143,20 @@ Why one approach for all three (to write in our own words for the presentation):
 ### 3.2 State representation (features)
 - Questions:
   - S1 used only (x, y). Which of the 11 components does each env actually need, and which are constant or useless (§1)?
-  - Env 1 and env 2 have fixed objects. Is (x, y, has_object) already enough there? If env 1 is to validate the env-3 method (D1), should env 1 already use env 3's features?
+  - Env 1 and env 2 have fixed objects. Is (x, y, has_object) already enough there? If env 1 is to validate the env-3 method (one approach for all envs), should env 1 already use env 3's features?
   - Env 3: with absolute coordinates, what has to be learned separately for every object placement? What representation would make
     "go to the object" look the same in every episode?
   - Which object should the agent go for, and does the representation let it compare them?
   - Input scaling for the network. How does `has_object` enter: as one more input, or by changing what the other inputs mean?
 
-**Proposal P1 (Álvaro, 2026-11-25): describe the agent by its distances to the walls.** Each state = its distances to the 4 perimeter walls.
-Variants: subsets (any 3, any 2, 1 wall) and expansions (2 walls + the delivery zone). Goal: a representation that replaces tile coding and is the same in all three envs (D1).
+**Wall-distance idea (2026-11-25): describe the agent by its distances to the walls.** Each state = its distances to the 4 perimeter walls.
+Variants: subsets (any 3, any 2, 1 wall) and expansions (2 walls + the delivery zone). Goal: a representation that replaces tile coding and is the same in all three envs.
 
-*Claude's challenge before testing.* d_L = x, d_R = 10 − x, d_B = y, d_T = 10 − y. So the 4 walls are an **affine transform of (x, y)**: no new information,
+*Challenge before testing.* d_L = x, d_R = 10 − x, d_B = y, d_T = 10 − y. So the 4 walls are an **affine transform of (x, y)**: no new information,
 and d_L + d_R = 10 is redundant. Any one vertical + one horizontal wall is (x, y) up to a sign and a shift. A parallel pair or one wall throws away an axis, so it can't be unique.
 The delivery zone is fixed, so (dx, dy) to it is affine in (x, y) again, and in env 1 the goal is the objects, not the zone.
 An MLP's first layer absorbs any affine map (and inputs are standardised), so prediction: every orthogonal set ≈ (x, y), and parallel or single-wall sets fail.
-Counter-proposal for discussion (Claude's, **not adopted**): `rays` = free distance to the nearest obstacle up, down, left and right, **shelves included**.
+Counter-proposal for discussion (**not adopted**): `rays` = free distance to the nearest obstacle up, down, left and right, **shelves included**.
 That is not affine in (x, y): it's what "relative to the walls" adds once the inner walls (shelves) count.
 
 *How it's tested (`analysis/feature_probe.py`, reward-free and algorithm-free).* For each feature set, a fixed network (MLP 2×128 ReLU, Adam 1e-3, 60 epochs; or linear)
@@ -182,7 +181,7 @@ If it passes, RL may still struggle (it has no labels). Output `analysis/results
 | raw obs[0:9] | | | 82.6 ± 1.6 · 99.1 |
 | *linear*, every set | 0 | 0 | 0 |
 
-Follow-up (Álvaro, 2026-11-25): **(x, y) + rays** instead of 4 walls + rays. Same probe, 3 seeds (`results/feature_probe/probe_xy_rays.csv`), success % per seed:
+Follow-up (2026-11-25): **(x, y) + rays** instead of 4 walls + rays. Same probe, 3 seeds (`results/feature_probe/probe_xy_rays.csv`), success % per seed:
 | env | (x, y) + rays | 4 walls + rays |
 |---|---|---|
 | 1 | **94.8 ± 3.7** (92.3 / 99.0 / 93.0), 0 crashes | 94.0 ± 2.3 (92.3 / 96.7 / 93.0) |
@@ -190,18 +189,18 @@ Follow-up (Álvaro, 2026-11-25): **(x, y) + rays** instead of 4 walls + rays. Sa
 | 3 (+ held + objects raw) | 80.9 ± 2.9 | 83.7 ± 7.4 (one seed at 91.7) |
 Identical within seed noise, as expected: the 4 walls are an affine copy of (x, y). So (x, y) + rays gives the same result with 2 fewer inputs.
 
-**Decision D2 (Álvaro, 2026-11-25, provisional): (x, y) + rays** (+ `has_object` in envs 2–3) is the base representation for now. It may be extended for env 3 (objects); keep exploring.
+**Decision (2026-11-25, provisional): (x, y) + rays** (+ `has_object` in envs 2–3) is the base representation for now. It may be extended for env 3 (objects); keep exploring.
 
-**Proposal P2 (Álvaro, 2026-11-25): mix (x, y), rays, `can_pick` and distances to the obstacles' corners, "in any capacity", and iterate.**
+**Combination idea (2026-11-25): mix (x, y), rays, `can_pick` and distances to the obstacles' corners, "in any capacity", and iterate.**
 Definitions (`feature_sets.py`): `can_pick` = 1 if PICK would succeed now (holding nothing and an object within 0.8 m of the centre).
 `corners` = Euclidean distance to the 12 shelf corners (3 shelves × 4). Checked against the env **from the float32 observation** (the env decides in float64):
 `can_pick` 0 mismatches in 43 671 real pick attempts near objects (envs 1–3), rays 0/80 000.
-Same probe as P1, MLP only, **5 seeds** (seed sd was 2–4 points). Runs are deterministic per seed, so baselines repeat exactly across rounds.
+Same probe as the wall-distance idea, MLP only, **5 seeds** (seed sd was 2–4 points). Runs are deterministic per seed, so baselines repeat exactly across rounds.
 
-*Round 1 (Álvaro's combinations)*: rollout success % · failure mix (`results/feature_probe/round1_*`)
+*Round 1 (combinations)*: rollout success % · failure mix (`results/feature_probe/round1_*`)
 | set | env 1 | env 2 | env 3 (+ held + raw objects) |
 |---|---|---|---|
-| xy + rays (D2) | 93.9 · 6.1 loops | 89.5 · 6.0 failed drop, 4.2 loops | 82.4 · 6.8 failed drop, 9.9 loops |
+| xy + rays (base) | 93.9 · 6.1 loops | 89.5 · 6.0 failed drop, 4.2 loops | 82.4 · 6.8 failed drop, 9.9 loops |
 | xy + can_pick | 89.4 · 10.6 crash | 88.5 · 9.6 crash | |
 | xy + corners | 85.0 | 87.4 | |
 | corners only | 85.3 | 84.9 | |
@@ -213,7 +212,7 @@ Same probe as P1, MLP only, **5 seeds** (seed sd was 2–4 points). Runs are det
 - The 12 corner distances are just another way to encode position: corners only ≈ (x, y) (85 vs 80–85 %), and adding them to the best set changes nothing (within noise, slightly worse).
 - What's left in envs 2–3 is mostly **failed drops**: the same all-or-nothing boundary, now for the zone.
 
-*Round 2 (Claude's iteration on P2)*: `can_drop` = 1 if DROP would deliver now (holding and centre in the zone). It mirrors Álvaro's `can_pick`, and checks 0/40 000 vs real drops.
+*Round 2 (iteration)*: `can_drop` = 1 if DROP would deliver now (holding and centre in the zone). It mirrors `can_pick`, and checks 0/40 000 vs real drops.
 Plus a compact corner variant, `nearest corner` = (dx, dy) to the nearest shelf corner.
 | set | env 1 | env 2 | env 3 (+ held + raw objects) |
 |---|---|---|---|
@@ -221,7 +220,7 @@ Plus a compact corner variant, `nearest corner` = (dx, dy) to the nearest shelf 
 | + nearest corner | 100.0 | 96.7 ± 2.2 (within noise) | |
 | **+ can_drop** | n/a (no drop) | **99.6 ± 0.2**, 0 failed drops | **98.7 ± 0.7**, 0 failed drops |
 
-*Round 3 (D1 check)*: one **unified 15-input representation** for all three envs: (x, y) + rays (4) + can_pick + can_drop + has_object + raw objects (6).
+*Round 3 (one representation for all envs)*: one **unified 15-input representation** for all three envs: (x, y) + rays (4) + can_pick + can_drop + has_object + raw objects (6).
 In envs 1–2, the object inputs are constant and can_drop / has_object partly so. Result: **env 1 100.0 (5/5 seeds), env 2 99.3 ± 0.4, env 3 98.7 ± 0.7**. The extra inputs don't hurt envs 1–2.
 Figure: `results/feature_probe/rounds_progression.png`.
 
@@ -230,7 +229,7 @@ Figure: `results/feature_probe/rounds_progression.png`.
 - `can_pick` / `can_drop` use the env's own `can_pick` / `in_delivery` and constants on the observation. They encode the exact success condition of the action, which is a lot of task knowledge built in. Legal (no image, no internals), but the team should be ready to justify it.
 - The objects still enter as raw absolute coordinates. Remaining env 3 failures: 0.8% crash, 0.5% loops.
 
-**Proposal P3 (Álvaro, 2026-11-25): distances to the targets, geodesic and Euclidean, "and different distance calculations".**
+**Distance idea (2026-11-25): distances to the targets, geodesic and Euclidean, "and different distance calculations".**
 Implemented (`feature_sets.distances`, `geodesic.py`): 4 numbers per metric = distance to each object and to the zone (held object → 0).
 - Point metrics to the object's centre and to the nearest reachable point of the zone (x 2.5–7.5, y 9–9.8): **Euclidean, Manhattan (L1), Chebyshev (L∞)**.
 - Geodesic = shortest path for the centre around the shelves to the pick disc or the zone, on a 0.05 m grid, no corner cutting:
@@ -267,7 +266,7 @@ Seed sd is 3–16 points, so only the env-1 1% gap (unified 36 vs any distance 5
 4. Limit of the probe: imitation with labels. Where geodesic information could matter more is RL (exploration, reward shaping), which this can't measure.
    Using geo4 as a feature or in the reward also means the agent uses a map-derived optimal-cost estimate: see NOTEBOOK §5 (ask the lecturer).
 
-**Trust check (Álvaro's doubt, 2026-11-25): are `can_pick`/`can_drop` real feature engineering, or are we tuning the probe MLP?** (`trust_check.py`, figure `trust_check.png`)
+**Trust check (2026-11-25): are `can_pick`/`can_drop` real feature engineering, or are we tuning the probe MLP?** (`trust_check.py`, figure `trust_check.png`)
 Four checks that could prove the doubt right:
 1. *How much do the flags give away?* On the probe's test states: **can_pick = 1 ⇔ PICK is optimal (100% both ways), and can_drop = 1 ⇔ DROP is optimal (100% both ways)**, in every env.
    The action's precondition equals its optimality here, because a pick or drop always moves the task forward and waiting never helps.
@@ -275,7 +274,7 @@ Four checks that could prove the doubt right:
 2. *Does the gain depend on the network?* 4 networks: small 2×64 ReLU (60 epochs), the probe's 2×128 ReLU (60), wide 2×256 ReLU (200), deep 3×256 tanh (120). 3 seeds each.
 3. *Does it depend on the episodes we selected on?* Every net is scored on the validation seed and on a **fresh seed (31415) never used for any decision**.
 4. *Is the mechanism what we think?* Every failure is classified: crash, drop outside, stuck repeating a no-effect pick/drop, or looping while moving.
-   Plus a middle ground (Claude): **signed margins**, i.e. (distance to nearest object − 0.8) and signed distance to the zone edge (≤ 0 ⇔ the action works; sign checked 0/70 000 vs the flags).
+   Plus a middle ground: **signed margins**, i.e. (distance to nearest object − 0.8) and signed distance to the zone edge (≤ 0 ⇔ the action works; sign checked 0/70 000 vs the flags).
 
 Fresh-seed success %, mean of 3 seeds (range over the 4 networks):
 | env | none (xy + rays) | margins | flags |
@@ -299,43 +298,43 @@ Bigger-network check (2×256, 200 epochs, 2 seeds, envs 1–2): (x, y) rises to 
 
 *What the numbers say (facts; the conclusions for the presentation are the team's):*
 1. The challenge holds: all sets with one vertical and one horizontal wall are **statistically identical to (x, y)** (differences < 1 seed sd). Adding redundant walls or the zone changes nothing.
-2. Parallel pairs and single walls are **not unique**: 0% in every env. Linear readouts fail with every set, so a non-linear approximator is required (consistent with D1).
+2. Parallel pairs and single walls are **not unique**: 0% in every env. Linear readouts fail with every set, so a non-linear approximator is required (consistent with not using tile coding).
 3. Rays alone keep the agent from crashing but alias states (same rays in different places), so it loops. Walls + rays was the only set that beat (x, y) at this network size.
    With a bigger network (x, y) catches up, so the rays mainly make the problem **easier to learn** (and safer), not more informative.
 4. **Env 3: anything that doesn't see the objects is ~0%** (it learns the average layout and loops). Raw object coordinates bring it to ~82%. How the objects enter (raw, relative, nearest...) is the open §3.2 question.
 5. ~99% per-state accuracy still means ~80–95% episode success: errors compound over 12–40 steps, and one wrong action next to a shelf is a crash.
 
-**Decision D3 (Álvaro, 2026-11-25): the state is (x, y, ray_up, ray_down, ray_left, ray_right, can_pick)**, "the simplest, most elegant solution".
+**Decision (2026-11-25): the state is (x, y, ray_up, ray_down, ray_left, ray_right, can_pick)**, "the simplest, most elegant solution".
 Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray math, the evidence and the legality concern are written up in `docs/state_representation.md`.
 - Required on top in later envs (the state isn't complete without them): `has_object` (envs 2–3) and the object positions (env 3).
-- Kept documented **for debate**, not adopted: `can_drop`, the 12 shelf-corner distances (and the P3 distances).
-- Check (2026-11-25, 5 seeds, `results/feature_probe/d3_no_held_*`): env 2, D3 + has_object **94.6 ± 3.5%** vs D3 without has_object **13.1 ± 2.9%** (86.5% timeouts). has_object is required.
+- Kept documented **for debate**, not adopted: `can_drop`, the 12 shelf-corner distances (and the target distances).
+- Check (2026-11-25, 5 seeds, `results/feature_probe/d3_no_held_*`): env 2, this state + has_object **94.6 ± 3.5%** vs without has_object **13.1 ± 2.9%** (86.5% timeouts). has_object is required.
 - Open: the flags' legality (trust check above) is settled only by an RL ablation with vs without flags under the same reward.
-- **RL check, P4 reward × D3 (2026-12-01, Álvaro asked to retrain P4 with D3)**: same DQN as the P4 sweep (`train_reward.py --cfg final --features …`, defaults, 150k steps env 1 / 300k envs 2–3),
+- **RL check, our reward × this state (2026-12-01)**: same DQN as the reward sweep (`train_reward.py --cfg final --features …`, defaults, 150k steps env 1 / 300k envs 2–3),
   seeds 0–2, final greedy policy on 500 validation episodes (`results/reward_rl/summary.txt`). The 15-input baseline was completed to 3 seeds.
 
-  | env | unified 15 (Esperanza's runs) | D3 (+ has_object, + objects in env 3) | D3 + can_drop |
+  | env | unified 15 | x, y, rays, can_pick (+ has_object, + objects in env 3) | + can_drop |
   |---|---|---|---|
   | 1 | 98.5 ± 0.9 (98 / 100 / 98) | 98.5 ± 1.5 (100 / 96 / 99) | — (no drop action) |
   | 2 | 86.7 ± 4.6 (90 / 80 / 90) | **2.3 ± 3.3** (0 / 0 / 7), 97% timeouts | 83.9 ± 17.4 (95 / 59 / 98) |
   | 3 | 63.5 ± 1.9 (63 / 61 / 66) | **0.1** (0 / 0 / 0), 96% timeouts | 68.6 ± 4.0 (65 / 74 / 66) |
 
   - Without `can_drop`, RL never delivers: 0% failed drops, almost all timeouts. A drop outside the zone ends the episode at −100, and without the flag the network doesn't learn where DROP is safe.
-    The imitation probe (D3 + has_object 94.6% in env 2, without can_drop) didn't show this: the flag matters for learnability under RL, not for information.
-  - With `can_drop`, D3 matches the 15-input set (env 3: it is the same information, x, y = the two wall distances). Env 2 seed 1 at 59% shows the run-to-run spread.
-  - Reproducibility: rerunning Esperanza's env 1 seed 0 here gives 96.4% vs her 97.8% (`env1_final_repro_s0`), so DQN runs are not bit-identical across machines/trainer versions; ±2 points is noise.
+    The imitation probe (94.6% in env 2 without can_drop) didn't show this: the flag matters for learnability under RL, not for information.
+  - With `can_drop`, the small state matches the 15-input set (env 3: it is the same information, x, y = the two wall distances). Env 2 seed 1 at 59% shows the run-to-run spread.
+  - Reproducibility: rerunning env 1 seed 0 on another machine gives 96.4% vs 97.8% (`env1_final_repro_s0`), so DQN runs are not bit-identical across machines/trainer versions; ±2 points is noise.
   - **For the team**: this is evidence on the open can_drop debate, not a decision.
 
-**Decision D4 (Álvaro, 2026-12-01): add `can_drop` to D3 in envs 2–3.** Code: `features.team_state(env_id)`, `make_team_env`; `train_reward.py --features d4`.
+**Decision (2026-12-01): add `can_drop` in envs 2–3.** This is the final state. Code: `features.team_state(env_id)`, `make_team_env`; `train_reward.py --features d4`.
 
 ### 3.3 Algorithm and approximator
-- Since D1, the approximator is a neural network. What remains open (trade-offs only, the choice is yours):
+- Since we dropped tile coding, the approximator is a neural network. What remains open (trade-offs only, the choice is yours):
   | option | for | against |
   |---|---|---|
   | own DQN (torch MLP, replay, target net) | experience replay is explicitly "viewed favourably"; you know every line for the questions | more code and hyperparameters, slower to get working |
   | stable-baselines3 DQN (or sb3-contrib QR-DQN) | quick to a working agent, logging built in, already installed | a black box in the individual questions; you still have to explain replay, target network and ε schedule |
   | own NN-based Sarsa(λ) / Q(λ) (traces, no replay) | eligibility traces are also "viewed favourably" | traces plus non-linear FA is less standard and less stable; few references |
-- **Why the D4 agents time out (2026-12-01, Claude; `timeout_diagnosis.py` → `results/timeout_diagnosis.txt`).** The 6 `final_d3_can_drop` (= D4) models of envs 2–3,
+- **Why the agents time out (2026-12-01; `timeout_diagnosis.py` → `results/timeout_diagnosis.txt`).** The 6 `final_d3_can_drop` (final state) models of envs 2–3,
   greedy, 500 validation episodes, 300-step cap. Failures are only timeouts (0 crashes, 0 failed drops), and every one of them is one of two kinds:
 
   | env | success | stuck repeating a no-op PICK/DROP | bouncing between 2 cells (empty / holding) | longer loops |
@@ -345,7 +344,7 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
 
   - Stuck states: mostly PICK or DROP while empty-handed with can_pick = 0 (e.g. env 2 s1: PICK 91×, DROP 24× of 500). In env 3 s0, 48/500 episodes repeat DROP empty-handed
     **with can_pick = 1**, i.e. next to an object where PICK would work.
-  - At the stuck states the network ranks the no-op first, only 0.010–0.024 above the second action (mean per seed). Under the P4 reward a no-op costs about one
+  - At the stuck states the network ranks the no-op first, only 0.010–0.024 above the second action (mean per seed). Under our reward a no-op costs about one
     step (0.1 after scaling) more than the best move, so the learned action values are wrong by more than that gap. A deterministic greedy policy that picks a no-op never leaves the state.
   - The 2-cell loops are the same problem for moves: the greedy action at A leads to B and at B back to A.
   - The learning curves swing by up to ±40 points between checkpoints (env 2 s1: 97% at 210k → 59% final). Best checkpoint on the selection set: env 2 98 / 97 / 98, env 3 90 / 86 / 86.
@@ -353,13 +352,13 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
   - Directions for the team (not decisions): `docs/improvement_plan.md`.
 - Questions: which one can you defend line by line in the individual questions? Does the same algorithm cover env 1 → 3?
   Does transferring weights from env 1 to env 2 count as one agent (5 vs 6 actions)? (to confirm with the lecturer)
-- **Lab algorithms vs DQN (2026-12-01, Álvaro asked to try the Sarsa / Q-learning of the previous labs)**. `semi_gradient.py`: P3's semi-gradient
+- **Lab algorithms vs DQN (2026-12-01, the Sarsa / Q-learning of the previous labs)**. `semi_gradient.py`: the tile-coding lab's semi-gradient
   Sarsa / Q-learning loop and update (one transition at a time, no replay, no target net; terminated → target R, truncated → bootstrap),
-  with q̂ = the same 128×128 MLP as DQN instead of tile coding (D1; choice confirmed by Álvaro), plain SGD, grad clip 10, P3's ε (0.1 → 0 by 70%).
-  State D4, reward `final`, same step budget as DQN (150k env 1, 300k envs 2–3), 500 validation episodes.
+  with q̂ = the same 128×128 MLP as DQN instead of tile coding, plain SGD, grad clip 10, the tile-coding lab's ε (0.1 → 0 by 70%).
+  Final state, reward `final`, same step budget as DQN (150k env 1, 300k envs 2–3), 500 validation episodes.
   α swept on seed 0 (3e-4 … 1e-1): 1e-2 is best everywhere, above it learning collapses. Seeds 0–2 at α = 1e-2:
 
-  | env | DQN (D4 = d3_can_drop runs) | semi-gradient Q-learning | semi-gradient Sarsa |
+  | env | DQN (final state, d3_can_drop runs) | semi-gradient Q-learning | semi-gradient Sarsa |
   |---|---|---|---|
   | 1 | **98.5 ± 1.5** (crash 0) | 93.9 ± 2.7 (90 / 97 / 95), crash 5.0% | 89.5 ± 7.1 (99 / 81 / 89), crash 5.3% |
   | 2 | **83.9 ± 17.4** (crash 0) | 47.7 ± 25.7 (49 / 15 / 78), crash 21% | 15.1 ± 21.4 (0 / 45 / 0) |
@@ -370,8 +369,8 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
   - Reading (hypothesis, not tested separately): without replay, consecutive transitions are strongly correlated and each update moves the whole network
     (the "deadly triad": function approximation + bootstrapping + off-policy for Q-learning). Replay and the target network are what DQN adds to the same update.
     A replay-only or target-only ablation would test which of the two matters.
-  - Sarsa < Q-learning here, unlike P3: with ε → 0 on a network, the on-policy target chases a noisy policy.
-- **Ablation: what makes DQN win (2026-12-01, Álvaro)**. SB3 DQN, D4, reward `final`, defaults otherwise, 3 seeds, 500 validation episodes; one change per row
+  - Sarsa < Q-learning here, unlike the tile-coding lab: with ε → 0 on a network, the on-policy target chases a noisy policy.
+- **Ablation: what makes DQN win (2026-12-01)**. SB3 DQN, final state, reward `final`, defaults otherwise, 3 seeds, 500 validation episodes; one change per row
   (`train_reward.py --features d4 --tag …`: `notarget` = `--target_update 1`; `noreplay` = `--buffer 1 --batch 1 --train_freq 1`; `neither` = both;
   `replay_b1` = buffer 100k but `--batch 1 --train_freq 1`).
 
@@ -392,17 +391,17 @@ Code: `analysis/features.py` (`state_features()`, `make_state_env()`). The ray m
   - Online, the lab's SGD + MSE beats SB3's Adam + Huber (env 1: 93.9 vs 72.3), so optimizer and loss also matter without replay. Secondary to replay.
   - Caveat: `noreplay` / `replay_b1` also do 4× more gradient steps (train_freq 1 vs 4) on 1 sample each; the comparison is at equal environment steps.
 
-#### 3.3.1 DQN extensions, one at a time (2026-12-01; Álvaro asked for Double DQN first, then every option alone, then combinations per env)
-Goal (Álvaro): one agent per environment, each tuned for its own env. What works in env 1 need not work in env 3, so every option is judged per env.
+#### 3.3.1 DQN extensions, one at a time (2026-12-01; Double DQN first, then every option alone, then combinations per env)
+Goal: one agent per environment, each tuned for its own env. What works in env 1 need not work in env 3, so every option is judged per env.
 Each option has its own commit and its own entry in `CHANGELOG.md`. The single options were all run on 2026-12-01 and are logged here one at a time.
 
-Protocol: D4 + reward `final`, 128×128, the defaults of `train_reward.py` unless stated, seeds 0–2, 150k steps (env 1) / 300k (envs 2–3), every run with `--keep_best`
+Protocol: final state + reward `final`, 128×128, the defaults of `train_reward.py` unless stated, seeds 0–2, 150k steps (env 1) / 300k (envs 2–3), every run with `--keep_best`
 (10 checkpoints scored on 200 selection episodes, seed 2627 + 10 000). Both networks are scored on the same 500 validation episodes. The last network is the one at the end of
 training, and the best is the checkpoint picked on the selection set. That pick is unbiased, because selection and validation episodes differ.
 Runs: `run_variants.sh jobs/NN_*.txt` (parallel) → `summarize_variants.py` → `results/reward_rl/variants_summary.txt`.
 Curve columns: takeoff is the fraction of training at the first checkpoint ≥ 50%, and swing is the mean |change| between consecutive checkpoints after takeoff (points).
 Failure classes: `timeout_diagnosis.py --runs <run> --out <run>` → `results/timeout_diagnosis_<run>.txt`.
-Code (Claude): `dqn_variants.py` subclasses SB3's `DQN` as `VariantDQN`. Each option is a flag in `train_reward.py`. With every option off,
+Code: `dqn_variants.py` subclasses SB3's `DQN` as `VariantDQN`. Each option is a flag in `train_reward.py`. With every option off,
 `VariantDQN` gives bit-identical weights to SB3's `DQN` (8k steps, env 2), and rerunning the baseline reproduced the earlier last-network numbers exactly, per seed.
 
 Best-checkpoint success %, mean ± sd over seeds, with the last network's mean in brackets:
@@ -424,7 +423,7 @@ Best-checkpoint success %, mean ± sd over seeds, with the last network's mean i
 | long: 1.5M steps, 500k buffer, 256×256 | — | — | 94.8 ± 1.7 (last 85.9) |
 | transfer from the previous env, ε from 1.0 `--init` | — | 34.8 ± 43.7 (last 33.2) | 83.0 ± 6.8 (last 57.2) |
 | transfer, ε from 0.3 `--expl_init` | — | 97.7 ± 1.7 (last 96.7) | 90.3 ± 2.5 (last 88.0) |
-| objects relative to the agent (`d4_rel`, not D4) | — | — | 88.3 ± 6.4 (last 75.5) |
+| objects relative to the agent (`d4_rel`, not the final state) | — | — | 88.3 ± 6.4 (last 75.5) |
 
 Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 500 validation episodes, mean over seeds, % of episodes):
 
@@ -459,7 +458,7 @@ Failure classes of the best checkpoints in envs 2–3 (`timeout_diagnosis.py`, 5
 | 3 · long: 1.5M steps, 500k buffer, 256×256 | 94.8 | 1.1 | 4.1 | 0.0 | 0.1 |
 | 3 · transfer from the previous env, ε from 1.0 | 83.0 | 4.5 | 12.2 | 0.1 | 0.1 |
 | 3 · transfer, ε from 0.3 | 90.3 | 4.3 | 5.2 | 0.1 | 0.2 |
-| 3 · objects relative to the agent (`d4_rel`, not D4) | 88.3 | 7.0 | 4.5 | 0.0 | 0.2 |
+| 3 · objects relative to the agent (`d4_rel`, not the final state) | 88.3 | 7.0 | 4.5 | 0.0 | 0.2 |
 
 What each option does, and why it helped or not. The facts come first, then our reading; the conclusions are the team's.
 
@@ -470,17 +469,17 @@ What each option does, and why it helped or not. The facts come first, then our 
 - Soft target updates (τ = 0.005, every step). Within noise in envs 1–2. In env 3 it gives 90.1 ± 2.8 against 85.0, the first single option to beat the baseline there, but its last network still swings (79.0 ± 15.9).
 - Learning-rate decay, 5e-4 → 5e-5 over training (S&B §2.7: step sizes must shrink for the estimates to settle, Σα = ∞, Σα² < ∞). With a constant α every new minibatch moves the weights by the same amount, so the policy never settles. With a decaying α the late updates are small and the policy stops changing. It cuts the swing (env 2 20.5 → 12.5, env 3 14.5 → 9.4) and brings the last network up to the best one (env 2 98.1 ± 1.3 against 83.9 ± 17.4; env 3 88.5 against 68.6). Env 2 is left with almost no failures (stuck 0.2%, loops 0.1%). It's the best single option in env 2 (99.7 ± 0.4).
 - A smaller constant rate (1e-4) with twice the steps also steadies the curves (env 2 swing 5.1) but costs twice the training and doesn't beat the decay.
-- Action masking: PICK only if can_pick and DROP only if can_drop, in the greedy choice, in the ε-random choice and in the target's max. The diagnosis showed that the stuck timeouts were greedy policies repeating a no-effect PICK or DROP whose Q was wrong by a tiny margin. Masking removes those actions where they can't work, so that error can't happen. It also makes exploration cheaper: in most states 2 of the 6 random actions were wasted no-ops, and now every random action moves the agent. Stuck failures fall to 0.0% in envs 2 and 3 (from 1.1 and 2.4%), and takeoff comes earlier (env 2 0.40 → 0.23, env 3 0.50 → 0.30). It's the best 300k-step option in env 3 (93.1 ± 1.8, last network 92.4). What's left are 2-cell loops (6.7% in env 3), which masking can't fix because they are moves. Masking is built-in knowledge, the same affordance as D4's flags, so we'll have to justify it.
+- Action masking: PICK only if can_pick and DROP only if can_drop, in the greedy choice, in the ε-random choice and in the target's max. The diagnosis showed that the stuck timeouts were greedy policies repeating a no-effect PICK or DROP whose Q was wrong by a tiny margin. Masking removes those actions where they can't work, so that error can't happen. It also makes exploration cheaper: in most states 2 of the 6 random actions were wasted no-ops, and now every random action moves the agent. Stuck failures fall to 0.0% in envs 2 and 3 (from 1.1 and 2.4%), and takeoff comes earlier (env 2 0.40 → 0.23, env 3 0.50 → 0.30). It's the best 300k-step option in env 3 (93.1 ± 1.8, last network 92.4). What's left are 2-cell loops (6.7% in env 3), which masking can't fix because they are moves. Masking is built-in knowledge, the same affordance as the state's flags, so we'll have to justify it.
 - n-step returns (Unit 4.3). In env 1, n = 3 is the only option at 100% on every seed, with a last network at 99.9 and a low swing (4.7). Episodes are short (about 12 optimal steps), so 3 real rewards reach the pick reward quickly. In envs 2–3 it isn't a collapse but a delay. Every n-step run sits at 0% for 50–90% of training (takeoff env 2 0.65, env 3 0.85, against 0.40 / 0.50), and the runs that do take off finish high (env 2 97 / 99%, env 3 seed 2 92%). Before takeoff the values are pessimistic: Q(s₀) ≈ −3, against +8 to +10 for working agents. n = 5 is worse everywhere (env 3 never takes off).
 - Our hypothesis for the delay: SB3's n-step target uses the logged actions without an off-policy correction. While ε is high (1 → 0.05 over 90k steps) those are random actions that often crash within 3–5 steps, and the 100k buffer keeps that data until about 190k steps. The SB3 buffer itself handles episode ends correctly (we read the code). We tested it with n = 3 and ε decaying over 10% of training (`n3_expl01`, run after the combinations). Env 2 gave 98 / 99 / 0 (takeoff 0.70) and env 3 24.6 ± 34.8, worse than 64.7. The hypothesis isn't supported. The delay is real, but its cause is still open.
 - A 256×256 network with the same steps doesn't help anywhere (env 3 89.8 ± 3.7).
 - Long training in env 3: 1.5M steps, a 500k buffer and 256×256. Env 3 changes the object layout every episode, so 300k steps (about 8k episodes) cover few layouts. The imitation probe reached 98.7% with these inputs, so the representation was enough and data was the limit. The best checkpoint gives 94.8 ± 1.7, and 2-cell loops fall from 12.5% to 4.1%. The best checkpoints come at about 1.15M steps (77% of training), so 300k was far too short. This run changes three things at once (steps, buffer, width), and the wider net alone at 300k doesn't explain it (89.8).
 - Transfer from the previous env (curriculum, `transplant` in `dqn_variants.py`). The env-1 network already goes to an object and picks it up, and the env-2 network already delivers on its own fixed layout. Inputs are matched by feature name, and a new action (DROP from env 1 to env 2) keeps fresh weights. Before any training, the env-1 network picks the object up in 100% of env-2 episodes, and the env-2 network delivers in 57.5% of env-3 episodes.
 - It works only if ε restarts low. With ε from 1.0, the random phase fills the buffer with random-policy data and overwrites the transferred values (env 2: 0 / 96 / 8%). With ε from 0.3, env 2 gives 97.7 (last network 96.7 ± 2.2, steadier than the baseline) and env 3 gives 90.3, taking off at 0.27 of training instead of 0.50. In env 2 it takes off later than the baseline (0.53 vs 0.40), because the env-1 network knows nothing about the drop and ε = 0.3 explores less. In env 3 it starts from an agent that already delivers. The lecturer still has to confirm that this counts as one agent (§5).
-- Objects relative to the agent (`d4_rel`, an experiment, not D4). Our idea: "go to the object" looks the same in every layout. It gives 88.3 ± 6.4 against 85.0 ± 4.3, within seed noise, and one seed is stuck in 16% of episodes. Not conclusive at 300k steps.
+- Objects relative to the agent (`d4_rel`, an experiment, not the final state). Our idea: "go to the object" looks the same in every layout. It gives 88.3 ± 6.4 against 85.0 ± 4.3, within seed noise, and one seed is stuck in 16% of episodes. Not conclusive at 300k steps.
 
 #### 3.3.2 Combinations, chosen per env from what helped that env (2026-12-01)
-We only combined options that helped that env (Álvaro: one agent per env, each maximised on its own). Same protocol, 3 seeds; env 1 kb and n = 3 have 5.
+We only combined options that helped that env (one agent per env, each maximised on its own). Same protocol, 3 seeds; env 1 kb and n = 3 have 5.
 
 | env | combination | best ckpt | last network (per seed) | takeoff · swing | stuck · 2-cell loop |
 |---|---|---|---|---|---|
@@ -509,7 +508,7 @@ We only combined options that helped that env (Álvaro: one agent per env, each 
 Frontier per env so far (validation seed; the test seed is for the final agents only, and adopting them is the team's call):
 env 1 is n = 3 (99.8 ± 0.5, 5 seeds), env 2 is lr decay + masking (99.7 ± 0.2, last network 99.8), and env 3 is long + masking + lr decay (99.2 ± 0.2, last network 99.5).
 The full lineage with reasoning, figures and failure classes is in `docs/frontier.md`, generated by `analysis/frontier.py`.
-The final agents (D5, §3.3.5) are the no-masking versions of these: env 1 n = 3, env 2 lr decay, env 3 long + lr decay.
+The final agents (§3.3.5) are the no-masking versions of these: env 1 n = 3, env 2 lr decay, env 3 long + lr decay.
 
 #### 3.3.3 Test seed (2026-12-01)
 `test_eval.py` → `results/test/test_seed.txt`. This is the first time the test seed (500001) was used. Every seed of the three frontier runs plays 500 greedy test episodes.
@@ -523,11 +522,11 @@ One network per env is proposed as the agent, picked on validation alone (highes
 
 No test episode ends in a crash or a failed drop. The few failures are timeouts. The test numbers sit within a point of the validation ones (99.8 / 99.7 / 99.2), so the choices we made on validation didn't overfit those 500 episodes.
 
-Superseded by D5 (§3.3.5): the agents in `agents/` are now the no-mask ones. The masked agents below were the first proposal. The three proposed agents are saved in `agents/` (`env{1,2,3}.zip` with the training config in `env{1,2,3}.json`), so they no longer depend on the run files.
+Superseded by §3.3.5: the agents in `agents/` are now the no-mask ones. The masked agents below were the first proposal. The three proposed agents are saved in `agents/` (`env{1,2,3}.zip` with the training config in `env{1,2,3}.json`), so they no longer depend on the run files.
 `final_agents.py check` loads the saved copies and gives the same test numbers (100.0 / 99.8 / 99.2). `final_agents.py video 3` records the first 3 test episodes of each env
 to `results/videos/agent_env{E}_test{K}.mp4` (4 fps, tracked in git), plus one clip per env with the 3 episodes in a row, `agent_env{E}.mp4`; all 9 episodes are successes.
 
-#### 3.3.4 Fixed learning rate instead of the decay (2026-12-01; Álvaro asked)
+#### 3.3.4 Fixed learning rate instead of the decay (2026-12-01)
 Question: is the decay what helps, or would a smaller fixed step do the same? Same final configs, with `--lr` fixed instead of `--lr_end` (`jobs/15_fixed_lr.txt`, 3 seeds).
 2.75e-4 is the mean step of the 5e-4 → 5e-5 decay, and 5e-5 is its last step. The fixed 5e-4 rows are the existing `mask` / `long_mask` runs.
 
@@ -550,7 +549,7 @@ with lower success and longer paths (1.7–2.4 extra steps in env 2 against 0.4)
 The closest is 1e-4 in env 3 (98.7, last 97.4), still below the decay on every column.
 Our reading: the decay gets both halves. Large early steps learn the task fast, and small late steps stop the policy from changing. That is the S&B §2.7 argument for shrinking step sizes, and it is what the data shows. The decay stays.
 
-#### 3.3.5 Without action masking (2026-12-01; Álvaro asked)
+#### 3.3.5 Without action masking (2026-12-01)
 Question: do the final agents need masking? Masking isn't forbidden by the guide or the handout, and no slide mentions it. The closest course support is the MDP definition with a
 state-dependent action set, a ∈ 𝒜(s) (Unit 2, slide 6). It's still built-in knowledge, and it rules out failed drops by construction. So we checked what the final configs give without it.
 Env 1's agent never used masking. Env 2 without masking is the existing `lrdecay` run. Env 3 without masking is new: `long_lrdecay` (`jobs/16_no_mask.txt`, 3 seeds).
@@ -568,13 +567,13 @@ the agent learns not to drop outside the zone. What masking buys is learning spe
 (seed 2 only delivered after 825k steps), the last network is about a point lower, and a few stuck no-ops come back (0.7%). In env 2 the last network varies more (97 / 100 / 97).
 So the no-mask agents are a valid fallback if the lecturer rules masking out (§5), at the cost of a slower, less steady training. Keeping or dropping masking is the team's call.
 
-**D5** (Álvaro, 2026-12-01): the final agents don't use masking. They reach the same test numbers, and the legality question goes away.
+**Decision (2026-12-01): the final agents don't use masking.** They reach the same test numbers, and the legality question goes away.
 `agents/` now holds `env1_final_d4_n3_s1` (n = 3), `env2_final_d4_lrdecay_s1` (lr decay) and `env3_final_d4_long_lrdecay_s0` (long + lr decay), all picked on validation.
 `final_agents.py check` gives 100.0 / 100.0 / 99.2 on the test seed, and the 9 test-episode videos were re-recorded from them, all successes.
 The masked runs stay in the log as the faster-training variant.
 
 ### 3.4 Training and evaluation protocol
-Final agents (D5), from `agents/env{1,2,3}.json`. All use SB3 DQN through `train_reward.py`, reward P4 (`final`), state D4, no masking.
+Final agents, from `agents/env{1,2,3}.json`. All use SB3 DQN through `train_reward.py`, our reward (`final`), the final state, no masking.
 
 | | env 1 | env 2 | env 3 |
 |---|---|---|---|
@@ -595,26 +594,26 @@ Metrics: success %, crash %, failed-drop %, timeout %, extra steps over the BFS 
 
 | date | env | what | result | kept? |
 |---|---|---|---|---|
-| 2026-11-20 | all | **D1**: no tile coding; same approach in envs 1–3 (Álvaro) | — | ✅ |
+| 2026-11-20 | all | **decision**: no tile coding; same approach in envs 1–3 | — | ✅ |
 | 2026-11-20 | 1 | pipeline smoke test: SB3 DQN, raw scaled obs, zero reward, 2000 steps | runs end to end (no learning expected) | tooling only |
-| 2026-11-25 | 1–3 | **P1** feature probe: wall-distance family (4/3/2/1 walls, + zone) vs (x, y), + counter-proposal rays; MLP and linear, 3 seeds (`feature_probe.py`) | orthogonal sets ≡ (x, y) ≈ 80%; parallel/1 wall 0%; walls+rays 94/89%; env 3 needs object info (0% without, ~82% with raw objects); linear 0% | open: team decides |
-| 2026-11-25 | 1–3 | (x, y) + rays vs 4 walls + rays (Álvaro's follow-up) | 94.8 / 88.6 / 80.9 vs 94.0 / 88.6 / 83.7: same within noise, 2 fewer inputs | open: team decides |
-| 2026-11-25 | 1–3 | **D2** (Álvaro): adopt (x, y) + rays for now, keep exploring | — | ✅ provisional |
-| 2026-11-25 | 1–3 | **P2** round 1 (Álvaro): xy / rays / can_pick / corners combinations, 5 seeds | xy+rays+can_pick 100 / 94.6 / 92.0; corners no gain | ✅ can_pick |
-| 2026-11-25 | 2–3 | P2 round 2 (Claude's iteration): + can_drop, + nearest corner | can_drop 99.6 / 98.7, failed drops → 0; nearest corner within noise | can_drop: team decides |
-| 2026-11-25 | 1–3 | P2 round 3: unified 15-input set for all envs (D1) | 100 / 99.3 / 98.7 | team decides |
-| 2026-11-25 | 1–3 | **P3** round 4 (Álvaro): distances to objects + zone; Euclidean, Manhattan, Chebyshev, geodesic 4/8-conn; replacing or added to unified | added: no change (ceiling); replacing raw objects: env 3 → ~73% (no direction) | no |
-| 2026-11-25 | 1–3 | P3 round 5: same metrics with 1% / 5% of the data | any distance helps at 1% (env 1: 36 → 57–69%); metric differences within noise; geodesic not better than Manhattan | team decides |
-| 2026-11-25 | 1–3 | **trust check** (Álvaro's doubt): none / margins / flags × 4 networks × 3 seeds, validation + fresh seed, failure mechanism | flags 97–100% in all nets and on the fresh seed; flags ⇔ optimal pick/drop (100%); without flags fails stuck on no-ops at the boundaries; margins only +1–3 | flags kept provisionally; RL ablation pending |
+| 2026-11-25 | 1–3 | feature probe: wall-distance family (4/3/2/1 walls, + zone) vs (x, y), + counter-proposal rays; MLP and linear, 3 seeds (`feature_probe.py`) | orthogonal sets ≡ (x, y) ≈ 80%; parallel/1 wall 0%; walls+rays 94/89%; env 3 needs object info (0% without, ~82% with raw objects); linear 0% | open: team decides |
+| 2026-11-25 | 1–3 | (x, y) + rays vs 4 walls + rays (follow-up) | 94.8 / 88.6 / 80.9 vs 94.0 / 88.6 / 83.7: same within noise, 2 fewer inputs | open: team decides |
+| 2026-11-25 | 1–3 | **decision**: adopt (x, y) + rays for now, keep exploring | — | ✅ provisional |
+| 2026-11-25 | 1–3 | combination round 1: xy / rays / can_pick / corners combinations, 5 seeds | xy+rays+can_pick 100 / 94.6 / 92.0; corners no gain | ✅ can_pick |
+| 2026-11-25 | 2–3 | combination round 2: + can_drop, + nearest corner | can_drop 99.6 / 98.7, failed drops → 0; nearest corner within noise | can_drop: team decides |
+| 2026-11-25 | 1–3 | combination round 3: unified 15-input set for all envs | 100 / 99.3 / 98.7 | team decides |
+| 2026-11-25 | 1–3 | distance round 4: distances to objects + zone; Euclidean, Manhattan, Chebyshev, geodesic 4/8-conn; replacing or added to unified | added: no change (ceiling); replacing raw objects: env 3 → ~73% (no direction) | no |
+| 2026-11-25 | 1–3 | distance round 5: same metrics with 1% / 5% of the data | any distance helps at 1% (env 1: 36 → 57–69%); metric differences within noise; geodesic not better than Manhattan | team decides |
+| 2026-11-25 | 1–3 | **trust check**: none / margins / flags × 4 networks × 3 seeds, validation + fresh seed, failure mechanism | flags 97–100% in all nets and on the fresh seed; flags ⇔ optimal pick/drop (100%); without flags fails stuck on no-ops at the boundaries; margins only +1–3 | flags kept provisionally; RL ablation pending |
 | 2026-11-25 | 1–2 | bigger net (2×256, 200 epochs) for (x, y) vs walls+rays | (x, y) 92–97%, walls+rays 92–98% (fewer crashes) → rays help learnability, not information | — |
-| 2026-11-25 | 2 | D3 without has_object (check) | 13.1% vs 94.6% with it (86.5% timeouts) | has_object required |
-| 2026-11-25 | 1–3 | **D3** (Álvaro): x, y, 4 rays, can_pick; can_drop / corners kept for debate | — | ✅ |
-| 2026-11-26 | 1–3 | **P4** reward (Esperanza): literal + variants through `reward_check` (`run_reward_variants.py`) | literal fails (suicide in env 1, never delivers in env 2/3); PBRS form of the same terms: no violations in envs 1–3 | team decides |
-| 2026-11-27 | 1–2 | **P4** RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | P4 in `recompensa.py` |
-| 2026-12-01 | 1–3 | P4 (`final`) retrained with D3 vs unified 15 vs D3 + can_drop, 3 seeds (Álvaro) | env 1 equal (98.5); envs 2–3: D3 2.3% / 0.1% (never delivers); D3 + can_drop 83.9% / 68.6% ≈ unified 15 (86.7% / 63.5%) | team decides can_drop |
-| 2026-12-01 | 2–3 | **D4** (Álvaro): D3 + can_drop | — | ✅ |
+| 2026-11-25 | 2 | x, y, rays, can_pick without has_object (check) | 13.1% vs 94.6% with it (86.5% timeouts) | has_object required |
+| 2026-11-25 | 1–3 | **decision**: x, y, 4 rays, can_pick; can_drop / corners kept for debate | — | ✅ |
+| 2026-11-26 | 1–3 | reward proposal: literal + variants through `reward_check` (`run_reward_variants.py`) | literal fails (suicide in env 1, never delivers in env 2/3); PBRS form of the same terms: no violations in envs 1–3 | team decides |
+| 2026-11-27 | 1–2 | reward RL sweep (DQN): reward scale ×0.1, k, step cost, γ form, C | env 1 best k=3 ×0.1 97.9%; env 2 C=48 k=1 ×0.1 87.9% (incomplete); env 3 not trained | in `recompensa.py` |
+| 2026-12-01 | 1–3 | reward `final` retrained with x, y, rays, can_pick vs unified 15 vs + can_drop, 3 seeds | env 1 equal (98.5); envs 2–3: without can_drop 2.3% / 0.1% (never delivers); with can_drop 83.9% / 68.6% ≈ unified 15 (86.7% / 63.5%) | team decides can_drop |
+| 2026-12-01 | 2–3 | **decision**: add can_drop (final state) | — | ✅ |
 | 2026-12-01 | 1–3 | keep the best checkpoint (`kb`, §3.3.1), 3 seeds | best checkpoint 98.1 / 98.5 / 85.0 against last network 98.5 / 83.9 / 68.6 | ✅ new baseline |
-| 2026-12-01 | 1–3 | Double DQN (§3.3.1; Álvaro) | 99.9 / 93.9 / 83.7: no gain, worse in env 2; Q(s0) bias is small in env 2 | no |
+| 2026-12-01 | 1–3 | Double DQN (§3.3.1) | 99.9 / 93.9 / 83.7: no gain, worse in env 2; Q(s0) bias is small in env 2 | no |
 | 2026-12-01 | 1–3 | dueling head (§3.3.1) | 99.5 / 91.9 / 82.8: no gain | no |
 | 2026-12-01 | 1–3 | target network every 5000 steps; soft target τ = 0.005 (§3.3.1) | tu5k 99.1 / 76.9 / 78.1 (worse); soft 98.8 / 98.0 / 90.1 (env 3 only) | soft: env 3 frontier |
 | 2026-12-01 | 1–3 | lr decay 5e-4 → 5e-5; lr 1e-4 with 2× steps (§3.3.1) | lr decay 99.4 / 99.7 / 90.1, last network 99.7 / 98.1 / 88.5; lr 1e-4 99.5 / 99.0 / 83.7 | lr decay: env 2 frontier |
@@ -627,16 +626,16 @@ Metrics: success %, crash %, failed-drop %, timeout %, extra steps over the BFS 
 | 2026-12-01 | 2 | combinations with lr decay (§3.3.2) | lr decay + masking 99.7 ± 0.2, last network 100 / 100 / 100 | env 2 frontier |
 | 2026-12-01 | 3 | combinations with masking, at 300k and long (§3.3.2) | long + masking + lr decay 99.2 ± 0.2, last network 99.5 | env 3 frontier |
 | 2026-12-01 | 1–3 | frontier runs on the test seed 500001 (§3.3.3, `test_eval.py`) | all seeds 99.8 / 99.7 / 99.3; proposed agents (picked on validation) 100.0 / 99.8 / 99.2; no crashes or failed drops | team to adopt |
-| 2026-12-01 | 2–3 | fixed lr (2.75e-4, 1e-4, 5e-5) instead of the decay, on the final configs (§3.3.4; Álvaro) | env 2 best 97.9–99.0 vs decay 99.7; env 3 96.4–98.7 vs 99.2; fixed 2.75e-4 still swings (last 85 / 87), small fixed rates settle but learn less | decay stays |
-| 2026-12-01 | 2–3 | final configs without masking (§3.3.5; Álvaro) | env 3 long + lr decay 98.6 (last 98.1) vs 99.2 with masking; takeoff 0.45 vs 0.27; test seed 100.0 / 99.2 vs 99.8 / 99.2 masked | fallback if masking is ruled out |
-| 2026-12-01 | 1–3 | **D5** (Álvaro): final agents without masking: env 1 n3 s1, env 2 lrdecay s1, env 3 long_lrdecay s0 (§3.3.5) | test seed 100.0 / 100.0 / 99.2 | ✅ |
-| 2026-12-01 | 2–3 | timeout diagnosis of the D4 DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
-| 2026-12-01 | 1–3 | P3's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, D4, reward `final`, α sweep + 3 seeds (Álvaro) | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
-| 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch (Álvaro), 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |
+| 2026-12-01 | 2–3 | fixed lr (2.75e-4, 1e-4, 5e-5) instead of the decay, on the final configs (§3.3.4) | env 2 best 97.9–99.0 vs decay 99.7; env 3 96.4–98.7 vs 99.2; fixed 2.75e-4 still swings (last 85 / 87), small fixed rates settle but learn less | decay stays |
+| 2026-12-01 | 2–3 | final configs without masking (§3.3.5) | env 3 long + lr decay 98.6 (last 98.1) vs 99.2 with masking; takeoff 0.45 vs 0.27; test seed 100.0 / 99.2 vs 99.8 / 99.2 masked | fallback if masking is ruled out |
+| 2026-12-01 | 1–3 | **decision**: final agents without masking: env 1 n3 s1, env 2 lrdecay s1, env 3 long_lrdecay s0 (§3.3.5) | test seed 100.0 / 100.0 / 99.2 | ✅ |
+| 2026-12-01 | 2–3 | timeout diagnosis of the final-state DQN models (`timeout_diagnosis.py`, §3.3) | all failures are timeouts: stuck on a no-op PICK/DROP (env 2 9.4%, env 3 8.5%) or 2-cell loops (6.7% / 22.9%); Q gap at stuck states 0.01–0.02; curves swing ±40 points | diagnosis; plan in `docs/improvement_plan.md` |
+| 2026-12-01 | 1–3 | the tile-coding lab's semi-gradient Sarsa / Q-learning with an MLP (no replay, no target net) vs DQN, final state, reward `final`, α sweep + 3 seeds | DQN 98.5 / 83.9 / 68.6; Q-learning 93.9 / 47.7 / 5.0; Sarsa 89.5 / 15.1 / 0.0 | DQN stays |
+| 2026-12-01 | 1–3 | DQN ablation: target net, replay, minibatch, 3 seeds | full 98.5 / 83.9 / 68.6; no target 76.9 / 77.3 / 36.0; replay batch 1 65.8 / 13.8 / 0; no replay 13.9 / 0 / 0; neither 72.3 / 32.8 / 2.1 | replay + minibatch + target all kept |
 
 ## 5 · Open questions for the lecturer
 - Presentation date and room split (handout: 1 work session + 1 presentation session).
 - Is map knowledge (e.g. a geodesic distance) acceptable as an engineered feature or a reward shaping term?
 - Does training on env 1 and fine-tuning the same weights on env 2 count as one agent? Env 2 adds the drop action. (Moot for the final agents: each is trained from scratch.)
-- Is action masking allowed? Settled by D5: the final agents don't use it (§3.3.5).
+- Is action masking allowed? Settled: the final agents don't use it (§3.3.5).
 

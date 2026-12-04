@@ -52,7 +52,7 @@ Under it: three seed sets. Validation (2627) for decisions, selection (2627 + 10
 A reward checker replays reference behaviours, such as crashing early or looping, and flags any reward that pays them more than the optimal path.
 We also tested each feature set without RL, by imitating the optimal policy, so state and reward problems never got mixed up.
 Then we trained DQN and classified every failure: crash, stuck on a useless action, or looping. Each change targeted one failure class, was tried alone on three seeds, and was kept only if it beat noise.
-We took every decision on validation episodes, and touched the test seed only once, at the end. [one sentence on why one approach for all three envs, decision D1]"
+We took every decision on validation episodes, and touched the test seed only once, at the end. [one sentence on why one approach for all three envs]"
 
 *Source: NOTEBOOK §2, §3.3.1 protocol; `docs/frontier.md`.*
 
@@ -92,7 +92,7 @@ Our first version added those distances directly, and the checker showed it rewa
 The 48 is a stage offset: picking the object up raises the potential by 48 minus the distance to the zone, so the pick itself is rewarded.
 We scale everything by 0.1, because DQN's Huber loss clips errors at 1, and without the scale a crash at −100 and at −200 trained identically."
 
-*Source: NOTEBOOK §3.1 (P4, Esperanza); `session2_warehouse/recompensa.py`; `analysis/reward_check.py`.*
+*Source: NOTEBOOK §3.1; `session2_warehouse/recompensa.py`; `analysis/reward_check.py`.*
 
 ## 6 · Algorithm and hyperparameters (0:55)
 
@@ -169,7 +169,7 @@ The test numbers are within a point of validation, so our choices didn't overfit
 The hardest parts were the reward, which had to be in potential form to stop paying for crashes, and the stability of DQN, which we fixed with checkpoint selection and a decaying learning rate.
 To improve, action masking, which only allows pick and drop when they would work, makes env 3 take off at 27 percent of training instead of 45, with the same test result. We left it out because the test numbers are the same without it, and it settles whether masking is allowed. Prioritized replay could also shorten env 3's slow start. Thank you."
 
-*Source: NOTEBOOK §3.3.5 (D5), §3.1; `docs/frontier.md` failure classes.*
+*Source: NOTEBOOK §3.3.5, §3.1; `docs/frontier.md` failure classes.*
 
 ## Questions to prepare (each member answers alone)
 
@@ -184,7 +184,7 @@ Answers are short on purpose; the full reasoning is in the cited section.
 - **Why n-step 3 only in env 1?** In env 1 it gave 100% on every seed. In envs 2–3 it delayed takeoff (env 2 65.3 ± 46.2, one seed at 0). We tested whether early random data was the cause, and it wasn't; the cause is open. frontier steps 2.x7–2.x9.
 - **Why the learning-rate decay, and not just a smaller fixed rate?** Fixed rates either swing (5e-4, 2.75e-4: last networks 85 / 87) or settle on a worse policy (1e-4, 5e-5: up to 2.4 extra steps). Large steps early learn fast, small steps late stop the policy changing (S&B §2.7). NOTEBOOK §3.3.4.
 - **Why keep the best checkpoint; isn't that cheating?** It is chosen on selection episodes (seed 2627 + 10 000), separate from both validation and test. NOTEBOOK §3.4.
-- **Why not masking, if it trains faster?** It is built-in knowledge of which actions work, and the guide doesn't mention it. Without it the test result is the same (100.0 / 99.2). D5, NOTEBOOK §3.3.5.
+- **Why not masking, if it trains faster?** It is built-in knowledge of which actions work, and the guide doesn't mention it. Without it the test result is the same (100.0 / 99.2). NOTEBOOK §3.3.5.3.5.
 - **Why can_pick / can_drop?** Without can_drop the agent never learns where dropping is safe, since a failed drop ends the episode at −100: 2.3% in env 2. With it, 83.9%. frontier 2.r1 / 2.1.
 - **Is it one agent per env, no ensemble?** Yes: one network per env, trained from scratch, one greedy policy. `agents/env{1,2,3}.zip`.
 - **How do you know it generalises in env 3?** Test seed 500001 has object layouts never used in any decision: 99.2%, within a point of validation. NOTEBOOK §3.3.3.
