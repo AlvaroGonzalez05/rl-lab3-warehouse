@@ -4,6 +4,12 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## Deliverables
+
+`deliverables/` holds what we hand in, like the session-1 hand-in: the lab notebook as .docx and as the executed .ipynb, the presentation, `recompensa.py`,
+the three final agents (`agents/G3_env{1,2,3}.zip` + config), one video per env, and `PROMPTS.md` with the prompts given to the AI assistant, quoted from the session transcripts.
+The .docx now credits the reward to the team, the notebook typo is fixed, and NOTEBOOK.md says who wrote the code, as the notebook does. No numbers changed.
+
 ## Team credit, no decision codes
 
 The docs now credit the work to the whole team and describe decisions in words instead of D1–D5 / P1–P4 codes: NOTEBOOK.md, README, AGENTS.md,
