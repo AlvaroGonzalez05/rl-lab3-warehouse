@@ -4,6 +4,10 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## CLAUDE.md and PROMPTS.md kept local
+
+`CLAUDE.md` and `deliverables/PROMPTS.md` are no longer in the repository, and history was rewritten to remove them from every commit. Both stay on our machines (gitignored); the prompts are still part of the hand-in.
+
 ## Public repository and a new README
 
 The repository is now public. The README opens with what the project is, one GIF per env (made from the first test video of each final agent, `docs/media/`),

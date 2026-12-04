@@ -25,3 +25,7 @@ presentation/
 # course handouts from the lecturers: kept locally, not published
 /P3S2_RL_MUIINT_2627.pdf
 /P3_project_guide_2627.pdf
+
+# kept local, not published
+/CLAUDE.md
+/deliverables/PROMPTS.md

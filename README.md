@@ -73,10 +73,10 @@ To walk through the whole project, open [`lab_notebook.ipynb`](lab_notebook.ipyn
 | [`lab_notebook.ipynb`](lab_notebook.ipynb) | the whole project in order, executed, with every table, figure and video |
 | [`agents/`](agents) | the three final agents (SB3 weights + training config) |
 | [`analysis/`](analysis) | every tool: oracle, evaluation, reward checker, features, DQN variants, training, plots, videos |
-| [`deliverables/`](deliverables) | what we handed in: lab notebook (PDF and .ipynb), presentation, agents, videos, and the exact prompts we gave the AI assistant |
+| [`deliverables/`](deliverables) | what we handed in: lab notebook (PDF and .ipynb), presentation, agents and videos |
 | [`NOTEBOOK.md`](NOTEBOOK.md) | the working lab notebook: env facts, design decisions, experiment log |
 
-The design (reward, state, algorithm, training plan) is the team's. The code was written with an AI coding assistant, and every prompt we gave it is quoted in [`deliverables/PROMPTS.md`](deliverables/PROMPTS.md). The environment, `session2_warehouse/env.py`, comes from the course lecturers and is unchanged.
+The design (reward, state, algorithm, training plan) is the team's. The code was written with an AI coding assistant. The environment, `session2_warehouse/env.py`, comes from the course lecturers and is unchanged.
 
 # Reference
 
@@ -104,7 +104,7 @@ VS Code / Jupyter: pick `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`)
 | `agents/` | the final agent of each env, no masking (`env{1,2,3}.zip` + training config `.json`); load with `analysis/final_agents.py` |
 | `docs/presentation_script.md` | the 8-minute presentation: slides, spoken text, timing, and answers for the individual questions |
 | `docs/RL_Lab3_G3_Lab_Notebook.docx` | the Word source of the lab notebook; the PDF exported from it is in `deliverables/` |
-| `deliverables/` | **what we hand in**: lab notebook (PDF and executed .ipynb), presentation, `recompensa.py`, the three agents, videos, the prompts given to the AI assistant (`PROMPTS.md`) |
+| `deliverables/` | **what we hand in**: lab notebook (PDF and executed .ipynb), presentation, `recompensa.py`, the three agents, videos |
 | `lab_notebook.ipynb` | **the hand-in notebook**: the whole project in order (env, reward, state, algorithm, DQN options, final agents, test evaluation, videos, conclusions). Runs in about a minute with the project `.venv`; reads `analysis/results/` and runs the saved agents live |
 | `NOTEBOOK.md` | the working lab notebook the guide requires: env facts, tools, **design decisions**, experiment log. Everyone logs here. |
 
