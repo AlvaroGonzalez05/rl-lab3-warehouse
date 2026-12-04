@@ -4,6 +4,13 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## Hand-in notebook
+
+`lab_notebook.ipynb` tells the project in order for the hand-in: the env and its scale (BFS optimum, random policy), the reward P4 with a live `reward_check`, the state decisions D1 to D4 with the probe and RL evidence,
+why DQN (semi-gradient methods, replay and target ablation), every DQN option and combination per env, the fixed-lr and masking checks, the final agents D5 with their training curves,
+and a live test-seed evaluation (100.0 / 100.0 / 99.2), trajectories and the embedded videos. Every table is computed from `analysis/results/` or from the saved agents, so it matches NOTEBOOK.md.
+No new experiments and no numbers changed.
+
 ## Presentation script
 
 `docs/presentation_script.md` follows the guide's 8-minute structure: 9 slides with what goes on screen, the spoken text (about 1000 words), timing, and answers for the individual questions, each with its source.

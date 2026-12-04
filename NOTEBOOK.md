@@ -1,6 +1,7 @@
 # Lab 3 · Session 2 · Warehouse operation: lab notebook
 
 Handout: `P3S2_RL_MUIINT_2627.pdf` (4 pp.). Project guide: `P3_project_guide_2627.pdf` (2 pp.). Code: `session2_warehouse/`.
+Hand-in version: `lab_notebook.ipynb` (the same story, curated and runnable, with the tables recomputed from `analysis/results/`). This file stays the full working log.
 Tools (Claude's, outside the handout code): `analysis/`. Setup: see `README.md` (`uv sync`). Every number here comes from a script named next to it, run with `uv run python <script>` from `analysis/`.
 
 **How this notebook is split.** §1–2 are facts and measuring tools. They contain no design choices.

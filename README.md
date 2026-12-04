@@ -25,7 +25,8 @@ VS Code / Jupyter: pick `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`)
 | `docs/improvement_plan.md` | the DQN improvements we planned per env (all run; results in NOTEBOOK §3.3 and `docs/frontier.md`) |
 | `agents/` | the final agent of each env, D5, no masking (`env{1,2,3}.zip` + training config `.json`); load with `analysis/final_agents.py` |
 | `docs/presentation_script.md` | the 8-minute presentation: slides, spoken text, timing, and answers for the individual questions |
-| `NOTEBOOK.md` | the lab notebook the guide requires: env facts, tools, **design decisions**, experiment log. Everyone logs here. |
+| `lab_notebook.ipynb` | **the hand-in notebook**: the whole project in order (env, reward, state, algorithm, DQN options, final agents, test evaluation, videos, conclusions). Runs in about a minute with the project `.venv`; reads `analysis/results/` and runs the saved agents live |
+| `NOTEBOOK.md` | the working lab notebook the guide requires: env facts, tools, **design decisions**, experiment log. Everyone logs here. |
 
 ## Tools (`cd analysis`)
 ```bash
