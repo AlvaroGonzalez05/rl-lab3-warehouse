@@ -15,3 +15,8 @@ analysis/results/reward_rl/logs/
 
 analysis/results/semi_gradient/logs/
 !deliverables/videos/*.mp4
+
+# local working files: Office lock files, deck drafts (the final deck is in deliverables/), loose Word copies (the source is docs/)
+~$*
+presentation/
+/*.docx
