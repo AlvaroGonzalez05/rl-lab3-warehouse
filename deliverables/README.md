@@ -4,7 +4,7 @@ Ana Paula · Esperanza · Álvaro
 
 | file | what |
 |---|---|
-| `RL_Lab3_G3_Lab_Notebook.docx` | the lab notebook the guide asks for: what we did, in order, including what didn't work |
+| `RL_Lab3_G3_Lab_Notebook.pdf` | the lab notebook the guide asks for: what we did, in order, including what didn't work |
 | `RL_Lab3_G3_Lab_Notebook.ipynb` | the same project as a runnable notebook, executed, with every table, figure and video |
 | `RL_Lab3_G3_Presentation.pptx` | the presentation |
 | `recompensa.py` | our reward functions, `recompensa_1/2/3` (the file with gaps from the handout) |

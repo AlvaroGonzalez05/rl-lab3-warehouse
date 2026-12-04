@@ -4,6 +4,10 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## Lab notebook as PDF
+
+We hand in the lab notebook as a PDF, not a .docx. The Word file moved to `docs/` as the source, and `deliverables/RL_Lab3_G3_Lab_Notebook.pdf` was exported from it with Word (5 pages).
+
 ## Deliverables
 
 `deliverables/` holds what we hand in, like the session-1 hand-in: the lab notebook as .docx and as the executed .ipynb, the presentation, `recompensa.py`,
