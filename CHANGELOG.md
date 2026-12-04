@@ -8,6 +8,7 @@ All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seed
 
 The repository is now public. The README opens with what the project is, one GIF per env (made from the first test video of each final agent, `docs/media/`),
 the test results, the training curves, a short account of the reward, state, algorithm and tuning, and how to run the agents. The setup, layout and tools sections follow under "Reference".
+The two handout PDFs belong to the lecturers, so they are no longer tracked (still in old commits); `env.py` stays because the code needs it.
 The repo link in the deliverables README and the notebook now says public. No numbers changed.
 
 ## Lab notebook as PDF

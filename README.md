@@ -80,6 +80,8 @@ The design (reward, state, algorithm, training plan) is the team's. The code was
 
 # Reference
 
+The task is in the course handout (`P3S2_RL_MUIINT_2627.pdf`) and the rules in the project guide (`P3_project_guide_2627.pdf`). Both belong to the lecturers, so they are not in this repository; the docs cite them by name.
+
 ## Setup
 Install [uv](https://docs.astral.sh/uv/), then from the repo root:
 ```bash
