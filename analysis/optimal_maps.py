@@ -1,7 +1,7 @@
 """Exact cost-to-go and optimal action sets on a whole 0.25 m lattice at once (no reward involved).
 
 ctg[l][i, j] = fewest actions to succeed from lattice node (i, j) with has_object = l.
-Used by feature_probe.py as a supervised target. Cross-checked against oracle.optimal_steps.
+Used by feature_probe.py as a supervised target. Cross-checked against optimum.optimal_steps.
 """
 
 from __future__ import annotations

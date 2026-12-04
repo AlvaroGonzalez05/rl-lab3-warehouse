@@ -20,7 +20,7 @@ object 1: x in [np.float32(1.95), np.float32(2.05)], y 1.50-5.50
 object 2: x in [np.float32(4.95), np.float32(5.05)], y 1.50-5.50
 object 3: x in [np.float32(7.95), np.float32(8.05)], y 1.50-5.50
 
-== optimal steps (oracle), 2000 validation episodes ==
+== optimal steps (exact), 2000 validation episodes ==
 env 1: mean 12.3  median 11  p95 26  max 32  min 1
         starts already in pick range: 3.9%
 env 2: mean 37.3  median 37  p95 51  max 59  min 21

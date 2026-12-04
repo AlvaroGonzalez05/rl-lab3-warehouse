@@ -29,7 +29,7 @@ Final project of *Reinforcement Learning* (Comillas ICAI, MUIINT 2026/27), group
 | 2 | pick up and deliver, fixed objects | 100.0 % | 0 | 0 | 38.0 | 37.5 |
 | 3 | pick up and deliver, objects placed at random | 99.2 % | 0 | 0 | 37.9 | 35.4 |
 
-The optimal length comes from an exact shortest-path search over the 0.25 m lattice (`analysis/oracle.py`), and successful episodes take less than one step more than the shortest path on average (0.63 / 0.45 / 0.33). The four env-3 failures are timeouts.
+The optimal length comes from an exact shortest-path search over the 0.25 m lattice (`analysis/optimum.py`), and successful episodes take less than one step more than the shortest path on average (0.63 / 0.45 / 0.33). The four env-3 failures are timeouts.
 
 ![Training curves of the final agents](analysis/results/presentation/curves.png)
 
@@ -72,7 +72,7 @@ To walk through the whole project, open [`lab_notebook.ipynb`](lab_notebook.ipyn
 |---|---|
 | [`lab_notebook.ipynb`](lab_notebook.ipynb) | the whole project in order, executed, with every table, figure and video |
 | [`agents/`](agents) | the three final agents (SB3 weights + training config) |
-| [`analysis/`](analysis) | every tool: oracle, evaluation, reward checker, features, DQN variants, training, plots, videos |
+| [`analysis/`](analysis) | every tool: exact optimum, evaluation, reward checker, features, DQN variants, training, plots, videos |
 | [`deliverables/`](deliverables) | what we handed in: lab notebook (PDF and .ipynb), presentation, agents and videos |
 | [`NOTEBOOK.md`](NOTEBOOK.md) | the working lab notebook: env facts, design decisions, experiment log |
 
@@ -111,7 +111,7 @@ VS Code / Jupyter: pick `.venv/bin/python` (Windows: `.venv\Scripts\python.exe`)
 ## Tools (`cd analysis`)
 ```bash
 uv run python probe_env.py                              # verified env facts → results/probe_env.txt
-uv run python evaluate.py                               # harness self-test: oracle 100 %, random baseline
+uv run python evaluate.py                               # harness self-test: optimal policy 100 %, random baseline
 uv run python reward_check.py --env 2 --fn recompensa_2 # does max return ⇔ succeed fast without crashing?
 MPLBACKEND=Agg uv run python feature_probe.py           # reward-free test of the feature sets (~10 min, 10 cores)
 uv run python plot_feature_probe.py                     # → results/feature_probe/probe_outcomes.png
@@ -123,7 +123,7 @@ uv run python final_agents.py check                     # the saved agents on th
 uv run python final_agents.py video 3                   # → results/videos/agent_env{E}.mp4
 MPLBACKEND=Agg uv run python presentation.py            # → results/presentation/{metrics.txt, curves.png}
 ```
-- `oracle.py`: exact minimum steps per episode; `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
+- `optimum.py`: exact minimum steps per episode; `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
 - `feature_sets.py`: every representation we tested (experiment record); `feature_probe.py` scores each by imitating the exact optimal policy (`optimal_maps.py`), no reward needed.
 - `geodesic.py`: shortest-path distance fields around the shelves (used by the distance features).
 - `features.py`: **the current state**. `make_team_env(env_id, recompensa=...)` gives a wrapped env for any agent (own or SB3); `team_state(env_id)` returns (phi, names); `state_features(...)` builds any other combination. `video.py`: GIF/MP4 for the presentation.

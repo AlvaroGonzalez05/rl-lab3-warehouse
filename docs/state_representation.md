@@ -113,7 +113,7 @@ too early gets `sin_efecto`, stays in the same state, and repeats it forever (§
 ## 5 · Evidence trail (feature probe, reward-free)
 
 Method (`analysis/feature_probe.py`): an MLP (2×128 ReLU) imitates the **exact optimal policy and cost-to-go** (Dijkstra on the 0.25 m lattice,
-`optimal_maps.py`, which matches the oracle on 450/450 episodes). It trains on some lattices or layouts, is tested on unseen ones, and then its
+`optimal_maps.py`, which matches the exact optimum on 450/450 episodes). It trains on some lattices or layouts, is tested on unseen ones, and then its
 argmax policy runs 300 validation episodes (seed 2627) in the real env. It is an **upper bound**: a set that fails here can't be rescued by a reward
 or an algorithm. A set that passes may still be hard for RL.
 

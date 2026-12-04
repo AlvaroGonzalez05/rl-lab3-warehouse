@@ -79,22 +79,22 @@ Tools (outside the handout code): `analysis/`. The work is the whole team's; the
 | file | what it does | checked |
 |---|---|---|
 | `common.py` | path to the handout code, `make_env`, reproducible `episodes(env, n, seed)`, `start_episode` (restores the exact objects in env 3) | — |
-| `oracle.py` | `optimal_steps(env, ep)`: exhaustive shortest-path search over (lattice position, holding), using the env's own `is_collision`, `can_pick` and `in_delivery` | its plans replayed in the real env: 900/900 successes |
-| `evaluate.py` | `evaluate(policy, env, n, seed)`: greedy, 300-step cap. Outcome success / crash / failed_drop / timeout, steps, **extra over the optimum**, return | oracle policy 100%, 0 extra in all 3 envs |
+| `optimum.py` | `optimal_steps(env, ep)`: exhaustive shortest-path search over (lattice position, holding), using the env's own `is_collision`, `can_pick` and `in_delivery` | its plans replayed in the real env: 900/900 successes |
+| `evaluate.py` | `evaluate(policy, env, n, seed)`: greedy, 300-step cap. Outcome success / crash / failed_drop / timeout, steps, **extra over the optimum**, return | optimal policy 100%, 0 extra in all 3 envs |
 | `reward_check.py` | replays reference behaviours through *your* reward: optimal, +2 detour, idle, oscillate, crash now or late, pick then drop outside, pick then loop, loop in the zone. Flags any that earn ≥ the optimal path | mechanics tested with constant rewards only |
 | `features.py` | `FeatureWrapper(env, phi, dim)` (a gymnasium wrapper: works with your own agents and with SB3), `raw_scaled` | SB3 DQN runs 2000 steps through it (pipeline smoke test with raw inputs, not a design) |
-| `optimal_maps.py` | exact cost-to-go and optimal action set for every node of a 0.25 m lattice (Dijkstra over (position, holding)) | equals `oracle.py` on 450/450 episodes (envs 1–3) |
+| `optimal_maps.py` | exact cost-to-go and optimal action set for every node of a 0.25 m lattice (Dijkstra over (position, holding)) | equals `optimum.py` on 450/450 episodes (envs 1–3) |
 | `feature_sets.py` | the candidate representations of §3.2 (the wall-distance family, plus the counter-proposals we tested against it) | `rays` vs real env crash step: 0/12 000 mismatches |
 | `feature_probe.py` | reward-free representation test (§3.2): imitate the optimal policy with a fixed MLP, score on unseen states and in real rollouts | — |
-| `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs the oracle, mean error 0.1 step |
+| `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs the exact optimum, mean error 0.1 step |
 | `trust_check.py` | flags vs margins vs none across 4 network shapes, validation + fresh seed 31415, failures classified by mechanism | reproduces earlier probe runs bit for bit (`fit` refactor) |
-| `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
+| `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an optimal run |
 | `timeout_diagnosis.py` | classifies every greedy failure of saved DQN models: stuck on a no-op PICK/DROP, 2-cell loop, longer loop, holding or not, Q gap at stuck states | — |
 | `test_eval.py` | the frontier runs of each env on the test seed (500001, 500 episodes per network); names one network per env, picked on validation only | — |
 | `presentation.py` | the presentation's numbers and figure: test-seed metrics of the final agents (success, crash, length, return) and the training curves of their configs | — |
 | `final_agents.py` | saves the proposed agents to `agents/`, loads them (`load(env_id)` → greedy policy), checks them on the test seed, records MP4s | saved copies reproduce the test numbers exactly |
 
-- The oracle **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
+- The optimal-path search **uses the map**, so it's a measuring stick. Whether map knowledge goes into a reward or a feature is a §3 decision.
   In S1, PBRS geodesic did exactly that, and the methodological question was noted then.
 - Splits: validation `VALIDATION_SEED = 2627` for decisions, test `TEST_SEED = 500001` only for final numbers (same discipline as S1 §10).
 

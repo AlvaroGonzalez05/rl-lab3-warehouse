@@ -16,7 +16,7 @@ import importlib
 import numpy as np
 
 from common import W, episodes, make_env, start_episode
-from oracle import optimal_steps
+from optimum import optimal_steps
 
 PAIRS = ((W.UP, W.DOWN), (W.DOWN, W.UP), (W.LEFT, W.RIGHT), (W.RIGHT, W.LEFT))
 

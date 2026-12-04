@@ -16,7 +16,7 @@ from functools import lru_cache
 import numpy as np
 
 from common import VALIDATION_SEED, episodes, make_env, start_episode
-from oracle import optimal_steps
+from optimum import optimal_steps
 
 EVAL_MAX_STEPS = 300  # the worst optimum seen is 69 steps (env 3)
 OUTCOME = {"recogida": "success", "entrega": "success", "choque": "crash",
@@ -81,9 +81,9 @@ def save_csv(rows, path):
 
 
 if __name__ == "__main__":
-    from oracle import optimal_steps as _o
+    from optimum import optimal_steps as _o
 
-    class OraclePolicy:
+    class OptimalPolicy:
         """Sanity check of the harness: follows the optimal plan, must score 100% and 0 extra."""
 
         def __init__(self, env_id, n, seed):
@@ -99,6 +99,6 @@ if __name__ == "__main__":
 
     rng = np.random.default_rng(0)
     for e in (1, 2, 3):
-        print(f"env {e} oracle: {fmt(summarize(evaluate(OraclePolicy(e, 200, VALIDATION_SEED), e, 200)))}")
+        print(f"env {e} optimal: {fmt(summarize(evaluate(OptimalPolicy(e, 200, VALIDATION_SEED), e, 200)))}")
         n_act = 5 if e == 1 else 6
         print(f"env {e} random: {fmt(summarize(evaluate(lambda o: rng.integers(n_act), e, 200)))}")

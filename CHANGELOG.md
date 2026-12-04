@@ -6,7 +6,7 @@ All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seed
 
 ## Wording: the exact optimum
 
-The docs, notebook, docstrings and lab notebook (.docx and PDF) now call the reference the exact optimum or an exact shortest-path search, without naming the search algorithm. No code behaviour or numbers changed.
+The docs, notebook, docstrings and lab notebook (.docx and PDF) now call the reference the exact optimum or an exact shortest-path search, without naming the search algorithm. `analysis/oracle.py` is now `analysis/optimum.py` (same `optimal_steps`), and the prose says exact optimum instead of oracle; `evaluate.py` still scores the optimal policy at 100 % in every env. No code behaviour or numbers changed.
 
 ## CLAUDE.md and PROMPTS.md kept local
 
