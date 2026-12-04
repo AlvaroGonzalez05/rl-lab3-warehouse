@@ -2,6 +2,8 @@
 
 Ana Paula · Esperanza · Álvaro
 
+Repository with all the code, results and history: <https://github.com/AlvaroGonzalez05/rl-lab3-warehouse> (private; we can give access on request).
+
 | file | what |
 |---|---|
 | `RL_Lab3_G3_Lab_Notebook.pdf` | the lab notebook the guide asks for: what we did, in order, including what didn't work |
