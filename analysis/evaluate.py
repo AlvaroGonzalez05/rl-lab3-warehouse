@@ -1,7 +1,7 @@
 """Greedy evaluation of any policy obs -> action on a fixed set of episodes.
 
 Outcomes: success (pick in env 1, delivery in env 2/3), crash, failed_drop, timeout (no end in
-max_steps: the policy loops). Steps are compared with the BFS optimum of each episode.
+max_steps: the policy loops). Steps are compared with the exact optimum of each episode.
 
     from evaluate import evaluate, summarize
     rows = evaluate(policy, env_id=2, n=500)
@@ -84,7 +84,7 @@ if __name__ == "__main__":
     from oracle import optimal_steps as _o
 
     class OraclePolicy:
-        """Sanity check of the harness: follows the BFS plan, must score 100% and 0 extra."""
+        """Sanity check of the harness: follows the optimal plan, must score 100% and 0 extra."""
 
         def __init__(self, env_id, n, seed):
             self.plans = [_o(env_id, ep, True)[1] for ep in episodes(env_id, n, seed)]

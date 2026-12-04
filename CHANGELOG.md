@@ -4,6 +4,10 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## Wording: the exact optimum
+
+The docs, notebook, docstrings and lab notebook (.docx and PDF) now call the reference the exact optimum or an exact shortest-path search, without naming the search algorithm. No code behaviour or numbers changed.
+
 ## CLAUDE.md and PROMPTS.md kept local
 
 `CLAUDE.md` and `deliverables/PROMPTS.md` are no longer in the repository, and history was rewritten to remove them from every commit. Both stay on our machines (gitignored); the prompts are still part of the hand-in.
@@ -33,7 +37,7 @@ The docs now credit the work to the whole team and describe decisions in words i
 
 ## Hand-in notebook
 
-`lab_notebook.ipynb` tells the project in order for the hand-in: the env and its scale (BFS optimum, random policy), the reward with a live `reward_check`, the state decisions with the probe and RL evidence,
+`lab_notebook.ipynb` tells the project in order for the hand-in: the env and its scale (exact optimum, random policy), the reward with a live `reward_check`, the state decisions with the probe and RL evidence,
 why DQN (semi-gradient methods, replay and target ablation), every DQN option and combination per env, the fixed-lr and masking checks, the final agents with their training curves,
 and a live test-seed evaluation (100.0 / 100.0 / 99.2), trajectories and the embedded videos. Every table is computed from `analysis/results/` or from the saved agents, so it matches NOTEBOOK.md.
 No new experiments and no numbers changed.

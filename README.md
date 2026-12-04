@@ -29,7 +29,7 @@ Final project of *Reinforcement Learning* (Comillas ICAI, MUIINT 2026/27), group
 | 2 | pick up and deliver, fixed objects | 100.0 % | 0 | 0 | 38.0 | 37.5 |
 | 3 | pick up and deliver, objects placed at random | 99.2 % | 0 | 0 | 37.9 | 35.4 |
 
-The optimal length comes from an exact breadth-first search over the 0.25 m lattice (`analysis/oracle.py`), and successful episodes take less than one step more than the shortest path on average (0.63 / 0.45 / 0.33). The four env-3 failures are timeouts.
+The optimal length comes from an exact shortest-path search over the 0.25 m lattice (`analysis/oracle.py`), and successful episodes take less than one step more than the shortest path on average (0.63 / 0.45 / 0.33). The four env-3 failures are timeouts.
 
 ![Training curves of the final agents](analysis/results/presentation/curves.png)
 
@@ -123,7 +123,7 @@ uv run python final_agents.py check                     # the saved agents on th
 uv run python final_agents.py video 3                   # → results/videos/agent_env{E}.mp4
 MPLBACKEND=Agg uv run python presentation.py            # → results/presentation/{metrics.txt, curves.png}
 ```
-- `oracle.py`: exact minimum steps per episode (BFS); `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
+- `oracle.py`: exact minimum steps per episode; `evaluate.py`: success / crash / failed drop / timeout and steps over the optimum.
 - `feature_sets.py`: every representation we tested (experiment record); `feature_probe.py` scores each by imitating the exact optimal policy (`optimal_maps.py`), no reward needed.
 - `geodesic.py`: shortest-path distance fields around the shelves (used by the distance features).
 - `features.py`: **the current state**. `make_team_env(env_id, recompensa=...)` gives a wrapped env for any agent (own or SB3); `team_state(env_id)` returns (phi, names); `state_features(...)` builds any other combination. `video.py`: GIF/MP4 for the presentation.

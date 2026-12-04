@@ -48,7 +48,7 @@ Both Sarsa and Q-learning reached every goal on 3000 unseen starts, less than a 
 Under it: three seed sets. Validation (2627) for decisions, selection (2627 + 10 000) for picking checkpoints, test (500001) used once at the end.
 
 **Say.**
-"Before training anything we built measuring tools. A breadth-first search gives the exact shortest path for every start, so we can report extra steps over the optimum, not only success.
+"Before training anything we built measuring tools. An exhaustive search gives the exact shortest path for every start, so we can report extra steps over the optimum, not only success.
 A reward checker replays reference behaviours, such as crashing early or looping, and flags any reward that pays them more than the optimal path.
 We also tested each feature set without RL, by imitating the optimal policy, so state and reward problems never got mixed up.
 Then we trained DQN and classified every failure: crash, stuck on a useless action, or looping. Each change targeted one failure class, was tried alone on three seeds, and was kept only if it beat noise.

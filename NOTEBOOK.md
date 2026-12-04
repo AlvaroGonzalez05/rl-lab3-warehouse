@@ -64,7 +64,7 @@ Tools (outside the handout code): `analysis/`. The work is the whole team's; the
 - Is the observation Markov? Env 1 and env 2 have fixed objects, so (x, y, has_object) is the whole state. Env 3 is Markov too, since the object positions are in `obs[2:8]`.
   Which object is held is implicit: the one whose coordinates equal the agent's.
 
-**Scale of the problem** (2000 validation episodes, seed 2627, exact BFS optimum on the 0.25 m lattice)
+**Scale of the problem** (2000 validation episodes, seed 2627, exact optimum on the 0.25 m lattice)
 | env | optimal steps mean · median · p95 · max · min | random policy, 200 episodes |
 |---|---|---|
 | 1 | 12.3 · 11 · 26 · 32 · 1 (3.9% start in range) | 9% pick, 91% crash, 79 steps on average |
@@ -79,14 +79,14 @@ Tools (outside the handout code): `analysis/`. The work is the whole team's; the
 | file | what it does | checked |
 |---|---|---|
 | `common.py` | path to the handout code, `make_env`, reproducible `episodes(env, n, seed)`, `start_episode` (restores the exact objects in env 3) | — |
-| `oracle.py` | `optimal_steps(env, ep)`: BFS over (lattice position, holding), using the env's own `is_collision`, `can_pick` and `in_delivery` | its plans replayed in the real env: 900/900 successes |
+| `oracle.py` | `optimal_steps(env, ep)`: exhaustive shortest-path search over (lattice position, holding), using the env's own `is_collision`, `can_pick` and `in_delivery` | its plans replayed in the real env: 900/900 successes |
 | `evaluate.py` | `evaluate(policy, env, n, seed)`: greedy, 300-step cap. Outcome success / crash / failed_drop / timeout, steps, **extra over the optimum**, return | oracle policy 100%, 0 extra in all 3 envs |
 | `reward_check.py` | replays reference behaviours through *your* reward: optimal, +2 detour, idle, oscillate, crash now or late, pick then drop outside, pick then loop, loop in the zone. Flags any that earn ≥ the optimal path | mechanics tested with constant rewards only |
 | `features.py` | `FeatureWrapper(env, phi, dim)` (a gymnasium wrapper: works with your own agents and with SB3), `raw_scaled` | SB3 DQN runs 2000 steps through it (pipeline smoke test with raw inputs, not a design) |
 | `optimal_maps.py` | exact cost-to-go and optimal action set for every node of a 0.25 m lattice (Dijkstra over (position, holding)) | equals `oracle.py` on 450/450 episodes (envs 1–3) |
 | `feature_sets.py` | the candidate representations of §3.2 (the wall-distance family, plus the counter-proposals we tested against it) | `rays` vs real env crash step: 0/12 000 mismatches |
 | `feature_probe.py` | reward-free representation test (§3.2): imitate the optimal policy with a fixed MLP, score on unseen states and in real rollouts | — |
-| `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs BFS, mean error 0.1 step |
+| `geodesic.py` | geodesic distance fields (0.05 m grid, 4- or 8-connected, scipy Dijkstra) to the pick discs (incl. every env-3 object position) and the zone; cached in `results/geodesic/` | geo4 → steps exact in 89–90% vs the oracle, mean error 0.1 step |
 | `trust_check.py` | flags vs margins vs none across 4 network shapes, validation + fresh seed 31415, failures classified by mechanism | reproduces earlier probe runs bit for bit (`fit` refactor) |
 | `video.py` | `record(policy, env, ep, "x.gif" / "x.mp4")` for the presentation (ffmpeg present) | MP4 of an oracle run |
 | `timeout_diagnosis.py` | classifies every greedy failure of saved DQN models: stuck on a no-op PICK/DROP, 2-cell loop, longer loop, holding or not, Q gap at stuck states | — |
@@ -234,7 +234,7 @@ Implemented (`feature_sets.distances`, `geodesic.py`): 4 numbers per metric = di
 - Point metrics to the object's centre and to the nearest reachable point of the zone (x 2.5–7.5, y 9–9.8): **Euclidean, Manhattan (L1), Chebyshev (L∞)**.
 - Geodesic = shortest path for the centre around the shelves to the pick disc or the zone, on a 0.05 m grid, no corner cutting:
   **geo4** (axis moves only, like the agent) and **geo8** (with diagonals ≈ Euclidean path around shelves). Env 3: one field per allowed object position (2 x × 81 y per shelf).
-- Validated against the BFS optimum of the pick task: geo4 → steps = ⌈geo4/0.25⌉ + 1 is exact in 90% (env 1) / 89% (env-3 layouts), mean error 0.11 / 0.12 steps, corr 0.999.
+- Validated against the exact optimum of the pick task: geo4 → steps = ⌈geo4/0.25⌉ + 1 is exact in 90% (env 1) / 89% (env-3 layouts), mean error 0.11 / 0.12 steps, corr 0.999.
   geo8 under-counts by 1.2–1.4 steps (the agent can't move diagonally). geo8 ≤ geo4 and ≥ Euclidean-to-disc: 0 violations in 13 497 checks.
 - Challenge before testing: **geo4 to the nearest pick disc is almost the optimal cost-to-go of env 1** (the S1 "PBRS geodesic" idea as a feature). It hands the agent much of the solution.
 
@@ -588,7 +588,7 @@ Shared: γ = 0.99, batch 128, train every 4 steps, learning starts at 2000, hard
 gradient clipping 10, training episodes capped at 200 steps (`max_steps`; the env default is 20 000).
 Keep-best: the network handed over is the best checkpoint on 200 selection episodes (seed 2627 + 10 000), so neither validation nor test is used to pick it.
 Evaluation: 500 greedy validation episodes (seed 2627) for every decision, 3 training seeds per config (5 for env 1's final). The test seed (500001, 500 episodes) was used only for §3.3.3 and §3.3.5.
-Metrics: success %, crash %, failed-drop %, timeout %, extra steps over the BFS optimum (`evaluate.py`), failure classes (`timeout_diagnosis.py`), learning curves and videos.
+Metrics: success %, crash %, failed-drop %, timeout %, extra steps over the exact optimum (`evaluate.py`), failure classes (`timeout_diagnosis.py`), learning curves and videos.
 
 ## 4 · Experiment log
 

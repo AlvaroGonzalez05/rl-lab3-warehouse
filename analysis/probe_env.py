@@ -69,7 +69,7 @@ def main():
         xs, ys = objs[:, 2 * k], objs[:, 2 * k + 1]
         print(f"object {k + 1}: x in {sorted(set(np.round(xs, 3)))}, y {ys.min():.2f}-{ys.max():.2f}")
 
-    print("\n== optimal steps (BFS), 2000 validation episodes ==")
+    print("\n== optimal steps (oracle), 2000 validation episodes ==")
     for e in (1, 2, 3):
         eps = episodes(e, 2000)
         o = np.array([optimal_steps(e, ep) for ep in eps])

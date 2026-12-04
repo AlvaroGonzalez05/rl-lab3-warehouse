@@ -1,4 +1,4 @@
-"""Exact minimum number of steps for an episode (BFS on the 0.25 m lattice through the start).
+"""Exact minimum number of steps for an episode (exhaustive shortest-path search on the 0.25 m lattice through the start).
 
 Used only to score agents (extra steps over the optimum). It reads the map, so it is a measuring
 tool: whether any of this goes into a reward or a feature is a design decision, not a default.

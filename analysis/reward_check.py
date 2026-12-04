@@ -1,7 +1,7 @@
 """Does maximising the return of a reward really mean "succeed, without crashing, in the fewest steps"?
 
 It replays reference behaviours in the real env with your reward and compares discounted returns
-with the optimal (BFS) path, episode by episode. It checks a design; it does not propose one.
+with the optimal path, episode by episode. It checks a design; it does not propose one.
 
     uv run python reward_check.py --env 2 --fn recompensa_2 [--gamma 0.99] [--n 200]
 
