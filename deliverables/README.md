@@ -2,7 +2,7 @@
 
 Ana Paula · Esperanza · Álvaro
 
-Repository with all the code, results and history: <https://github.com/AlvaroGonzalez05/rl-lab3-warehouse> (private; we can give access on request).
+Repository with all the code, results and history: <https://github.com/AlvaroGonzalez05/rl-lab3-warehouse> (public).
 
 | file | what |
 |---|---|
