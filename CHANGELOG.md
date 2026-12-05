@@ -4,6 +4,10 @@ One entry per commit, newest first. Each entry says what changed, why, and what 
 `NOTEBOOK.md` §3.3.1–3.3.5, and the lineage of the best model per env, with figures, is in `docs/frontier.md`.
 All numbers are the validation seed (2627), 500 episodes, mean ± sd over 3 seeds unless stated; the test seed (500001) appears only in the test and final-agent entries.
 
+## Deck without speaker notes
+
+The speaker notes were removed from all 15 slides of `deliverables/RL_Lab3_G3_Presentation.pptx`; the slides themselves are unchanged. The spoken text is still in `docs/presentation_script.md`.
+
 ## Wording: the exact optimum
 
 The docs, notebook, docstrings and lab notebook (.docx and PDF) now call the reference the exact optimum or an exact shortest-path search, without naming the search algorithm. The search module is now `analysis/optimum.py` (same `optimal_steps`); `evaluate.py` still scores the optimal policy at 100 % in every env. No code behaviour or numbers changed.
